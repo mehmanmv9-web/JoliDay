@@ -1,5 +1,5 @@
 const prefix = 'joliday:' + self.registration.scope + ':';
-const coreCache = prefix + 'core-4';
+const coreCache = prefix + 'core-5';
 const dataCache = prefix + 'data-1';
 const core = ['index.html', 'editorial.css', 'journey.js', 'speech.js', 'joliday-coast.jpg',
   'vault.html', 'vault.js', 'vault.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];

@@ -243,7 +243,7 @@ async function offlineProbe() {
 
 function showOfflineReadiness() {
  const trip=T;
- page('Готово к поездке','<p class="j-section-note">Включите авиарежим и нажмите «Проверить». Jolly Day покажет, какие сведения действительно сохранены в этом браузере.</p>'+
+ page('Готово к поездке','<p class="j-section-note">Включите авиарежим и нажмите «Проверить». JoliDay покажет, какие сведения действительно сохранены в этом браузере.</p>'+
   '<div class="card" id="j-offline-report" aria-live="polite"><p>Проверяем сохранённые данные…</p></div>'+
   '<div class="acts2"><button class="act pri" id="j-off-check">Проверить</button><button class="act" id="j-off-save">Обновить для офлайна</button></div>'+
   '<p class="foot" id="j-off-note" role="status"></p><div class="li"><b>Паспорта</b><p>Хранилище доступно отдельно. Проверьте нужную копию после разблокировки.</p><a class="act" href="vault.html">Хранилище паспортов</a></div>'+
