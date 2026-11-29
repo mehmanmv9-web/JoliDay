@@ -1,6 +1,55 @@
-const V='voyalo-v32';const CORE=['./','index.html','manifest.webmanifest','icon.svg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
- if(r.mode==='navigate'){const net=fetch(r).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(cc=>cc.put('index.html',c))}return x});e.waitUntil(net.catch(()=>{}));e.respondWith(caches.match('index.html').then(m=>m||net).catch(()=>net));return}
- if(/unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com|wikimedia\.org/.test(u.host)||u.origin===location.origin){e.respondWith(caches.match(r).then(m=>m||fetch(r).then(x=>{if(x.ok||x.type==='opaque'){const c=x.clone();caches.open(V).then(cc=>cc.put(r,c))}return x}).catch(()=>m)))}});
+const prefix = 'joliday:' + self.registration.scope + ':';
+const coreCache = prefix + 'core-2';
+const dataCache = prefix + 'data-1';
+const core = ['index.html', 'editorial.css', 'speech.js', 'joliday-coast.jpg',
+  'vault.html', 'vault.js', 'vault.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+const indexUrl = new URL('index.html', self.registration.scope).href;
+const vaultUrl = new URL('vault.html', self.registration.scope).href;
+const coreUrls = new Set(core.map(file => new URL(file, self.registration.scope).href));
+const resources = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com|wikimedia\.org)$/;
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(coreCache).then(cache => cache.addAll(core)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith(prefix) && key !== coreCache && key !== dataCache)
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+
+async function offlineShell(request) {
+  const cache = await caches.open(coreCache);
+  try {
+    const response = await fetch(request);
+    if (response.ok) return response;
+  } catch (error) {
+    // The installed app shell covers loss of connectivity.
+  }
+  const page = new URL(request.url).pathname === new URL(vaultUrl).pathname ? vaultUrl : indexUrl;
+  return (await cache.match(page)) || Response.error();
+}
+
+async function cachedResource(request, name) {
+  const cache = await caches.open(name);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok || response.type === 'opaque') {
+    await cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (request.mode === 'navigate' && url.href.startsWith(self.registration.scope)) {
+    event.respondWith(offlineShell(request));
+  } else if (coreUrls.has(url.href)) {
+    event.respondWith(cachedResource(request, coreCache));
+  } else if (resources.test(url.hostname)) {
+    event.respondWith(cachedResource(request, dataCache));
+  }
+});
