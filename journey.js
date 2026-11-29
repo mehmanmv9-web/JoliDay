@@ -206,7 +206,7 @@ function showMapPlaces(category) {
  }
 }
 
-const offlineCore = ['index.html','editorial.css','journey.js','speech.js','vault.html','vault.css','vault.js'];
+const offlineCore = ['index.html','editorial.css','journey.js','experiences.js','place-catalog.js','trip-film.js','speech.js','vault.html','vault.css','vault.js'];
 
 async function readOfflineReadiness(trip) {
  let shell=false, documents=null;
@@ -275,7 +275,7 @@ function showOfflineReadiness() {
    for(let i=0;i<categories.length;i+=2){
     if(!save.isConnected||T!==trip||!navigator.onLine)break;
     note.textContent='Сохраняем места поблизости · '+Math.min(i+2,categories.length)+' из '+categories.length+' категорий';
-    await Promise.allSettled(categories.slice(i,i+2).map(nearLoad));
+    await Promise.allSettled(categories.slice(i,i+2).map(key=>nearLoad(key)));
    }
    await paint(false);
    if (note.isConnected)note.textContent='Проверка завершена. В отчёте указано, что удалось сохранить.';

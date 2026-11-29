@@ -1,0 +1,211 @@
+/* Category browser. Nearby data is open; review scores come from Google Places when configured. */
+const mainPlaceCategories=[
+ ['food','🍽️','Рестораны'],['shop','🛒','Магазины'],['kids','🎠','Детям'],
+ ['beach','🏖️','Пляжи'],['sight','📍','Что посмотреть'],['pharm','✚','Аптеки']
+];
+const placesLanguage='ru';
+let placesLibraryPromise;
+
+function placeDirectory(trip,category){
+ const cache=trip.cache||{};
+ const base=trip.hotel&&!trip.hotel.approx?trip.hotel:trip.dest;
+ const categoryMap={kids:['kids','park'],beach:['beach'],sight:['sight','view','park','wiki'],museum:['museum'],culture:['culture','show'],mall:['mall','market'],food:['food','halal','home'],shop:['shop']};
+ const places=new Map();
+ const include=item=>{
+  const normalized=plannerPlace(item);
+  if(!normalized||!Number.isFinite(normalized.lat)||places.has(normalized.id))return;
+  places.set(normalized.id,{...item,...normalized,distance:dist(base.lat,base.lng,normalized.lat,normalized.lng)});
+ };
+ for(const item of cache.near?.[category]?.d||[])include(item);
+ for(const item of cache.pool?.d||[]){
+  if(categoryMap[category]?.includes(item.k))include(item);
+ }
+ if(category==='sight')for(const item of cache.sights||[])include(item);
+ return [...places.values()].sort((a,b)=>a.distance-b.distance);
+}
+
+function mapsRatingSearch(trip,term){
+ const params=new URLSearchParams({api:'1',query:'best '+term+' in '+(trip.cache?.enName||trip.dest.name)+' '+(trip.dest.country||'')});
+ return 'https://www.google.com/maps/search/?'+params;
+}
+
+function officialMapUrl(value){
+ try{
+  const url=new URL(value);
+  return url.protocol==='https:'&&['maps.google.com','www.google.com','maps.app.goo.gl'].includes(url.hostname)?url.href:'';
+ }catch(error){return ''}
+}
+
+function getGooglePlaces(key){
+ if(window.google?.maps?.importLibrary)return window.google.maps.importLibrary('places');
+ if(placesLibraryPromise)return placesLibraryPromise;
+ placesLibraryPromise=new Promise((resolve,reject)=>{
+  const params=new URLSearchParams({key,v:'weekly',loading:'async',language:placesLanguage,callback:'joliDayPlacesReady'});
+  const script=document.createElement('script');
+  script.src='https://maps.googleapis.com/maps/api/js?'+params;
+  script.async=true;
+  let timer;
+  const fail=()=>{
+   clearTimeout(timer);
+   delete window.joliDayPlacesReady;
+   script.remove();
+   placesLibraryPromise=null;
+   reject(new Error('places unavailable'));
+  };
+  window.joliDayPlacesReady=()=>{
+   clearTimeout(timer);
+   delete window.joliDayPlacesReady;
+   window.google.maps.importLibrary('places').then(resolve,fail);
+  };
+  script.onerror=fail;
+  timer=setTimeout(fail,12000);
+  document.head.appendChild(script);
+ });
+ return placesLibraryPromise;
+}
+
+function rankGooglePlaces(places){
+ const valid=places.filter(place=>Number.isFinite(place.rating)&&place.rating>=1&&place.rating<=5&&
+  Number.isInteger(place.userRatingCount)&&place.userRatingCount>0&&officialMapUrl(place.googleMapsURI));
+ const trusted=place=>(place.rating*place.userRatingCount+4.1*35)/(place.userRatingCount+35);
+ return [...valid].sort((a,b)=>trusted(b)-trusted(a)||b.userRatingCount-a.userRatingCount);
+}
+
+function placeCatalog(initial='food'){
+ const trip=T;
+ const definition=new Map(mainPlaceCategories.map(([key,icon,label])=>[key,{icon,label}]));
+ for(const [key,item] of Object.entries(NEAR)){
+  if(!definition.has(key))definition.set(key,{icon:item[0],label:item[1]});
+ }
+ let category=definition.has(initial)?initial:'food', mode='near', nearbyRun=0, reviewRun=0;
+ let location=null;
+ const locationLists=new Map();
+ const placeTerm=key=>key==='shop'?'shops and supermarkets':gTerm(key);
+ const defaultOrigin=trip.hotel&&!trip.hotel.approx?'отеля':'центра города';
+ const apiKey=document.querySelector('meta[name="google-maps-browser-key"]')?.content.trim();
+ page('Найти место',`<div class="j-editorial-head j-place-intro"><p class="j-kicker">${esc(trip.dest.name)}</p><h3>Что ищем?</h3></div>
+  <div class="j-category-buttons" aria-label="Категории">${mainPlaceCategories.map(([key,icon,label])=>`<button type="button" class="act" data-place-category="${key}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}</div>
+  <details class="j-category-more"><summary>Все категории</summary><div class="j-category-buttons">${[...definition].filter(([key])=>!mainPlaceCategories.some(item=>item[0]===key)).map(([key,{icon,label}])=>`<button class="act" data-place-category="${key}"><span aria-hidden="true">${icon}</span>${esc(label)}</button>`).join('')}</div></details>
+  <div class="j-find-toggle" aria-label="Способ подбора"><button class="act" type="button" data-place-mode="near">Поблизости</button><button class="act" type="button" data-place-mode="rating">По рейтингу</button></div>
+  <div id="j-place-catalog" class="j-place-catalog">
+   <section class="j-catalog-near" aria-labelledby="j-nearby-title"><h3 id="j-nearby-title">Поблизости</h3><p class="j-section-note" id="j-nearby-origin">От ${defaultOrigin} · ближайшие первыми</p><button class="act j-location-control" id="j-search-location">Рядом со мной</button><p class="j-section-note" id="j-location-status" role="status"></p>
+   <div id="j-catalog-near-list" aria-live="polite"></div><a class="act" id="j-google-near-link" target="_blank" rel="noopener noreferrer">Ещё места в Google Maps ↗</a></section>
+   <section class="j-catalog-rating" aria-labelledby="j-rating-title"><h3 id="j-rating-title">По рейтингу</h3><p class="j-section-note">Оценки и отзывы в Google Maps</p>
+   <a class="act pri" id="j-google-rating-link" target="_blank" rel="noopener noreferrer">Открыть отзывы в Google Maps ↗</a>
+   ${apiKey?'<button class="act" id="j-ratings-load">Показать оценки здесь</button>':''}
+   <div id="j-catalog-rating-list" aria-live="polite"></div></section>
+  </div><button class="act j-timed-link" data-v="explore">Подобрать по времени и погоде</button>`);
+ const panel=$('#j-place-catalog'), near=$('#j-catalog-near-list'), reviews=$('#j-catalog-rating-list');
+ const mapLink=$('#j-google-rating-link'), nearLink=$('#j-google-near-link'), loadRatings=$('#j-ratings-load');
+ const chooseLocation=$('#j-search-location'), locationStatus=$('#j-location-status'), originText=$('#j-nearby-origin');
+ const currentPlaces=key=>location?locationLists.get(key)||[]:placeDirectory(trip,key);
+ const renderNearby=info=>{
+  const candidates=currentPlaces(category).slice(0,12);
+  near.innerHTML=(candidates.length?candidates.map(place=>{
+   const map=gm(place.lat,place.lng);
+   const reviewsUrl=new URL('https://www.google.com/maps/search/');
+   reviewsUrl.searchParams.set('api','1');
+   reviewsUrl.searchParams.set('query',place.name+' '+trip.dest.name);
+   return `<article class="card j-directory-place"><small>${esc(dTxt(place.distance))} по прямой</small><h4>${esc(place.name)}</h4>
+    ${place.address?`<p>${esc(place.address)}</p>`:''}
+    <div class="j-stage-actions"><a class="act pri" href="${map}" target="_blank" rel="noopener noreferrer">На карте ↗</a>
+    <a class="act" href="${esc(reviewsUrl.href)}" target="_blank" rel="noopener noreferrer">Отзывы ↗</a></div>
+    ${plannerSaveButton({n:place.name,lat:place.lat,lng:place.lng,addr:place.address})}</article>`;
+  }).join(''):'')+(info?`<p class="j-section-note" role="status">${info}</p>`:'');
+ };
+ async function showNearby(){
+  const seq=++nearbyRun, key=category, here=location;
+  const point=here||HB();
+  nearLink.href='https://www.google.com/maps/search/?'+new URLSearchParams({api:'1',query:placeTerm(key)+' near '+point.lat+','+point.lng});
+  const places=currentPlaces(key);
+  renderNearby(places.length?'':navigator.onLine?'Ищем места рядом…':'Здесь появятся места, сохранённые в этой поездке.');
+  if(!navigator.onLine||!NEAR[key])return;
+  try{
+   const found=here&&locationLists.has(key)?locationLists.get(key):await nearLoad(key,here);
+   if(!panel.isConnected||T!==trip||seq!==nearbyRun)return;
+   if(here)locationLists.set(key,found.map(item=>({...item,name:item.n,address:item.addr||'',distance:item.m})));
+   renderNearby(currentPlaces(key).length?'':'В этой категории рядом ничего не найдено.');
+  }catch(error){
+   if(panel.isConnected&&T===trip&&seq===nearbyRun)renderNearby(places.length?'Показаны сохранённые места.':'Поиск рядом временно недоступен. Откройте места в Google Maps.');
+  }
+ }
+ chooseLocation.onclick=()=>{
+  if(location){
+   location=null;
+   locationLists.clear();
+   originText.textContent='От '+defaultOrigin+' · ближайшие первыми';
+   chooseLocation.textContent='Рядом со мной';
+   locationStatus.textContent='';
+   showNearby();
+   return;
+  }
+  if(!navigator.geolocation){locationStatus.textContent='Геолокация недоступна. Места уже показаны от '+defaultOrigin+'.';return}
+  if(!navigator.onLine){locationStatus.textContent='Для поиска рядом с вами нужен интернет.';return}
+  chooseLocation.disabled=true;
+  locationStatus.textContent='Определяем местоположение…';
+  navigator.geolocation.getCurrentPosition(position=>{
+   if(!panel.isConnected||T!==trip)return;
+   locationLists.clear();
+   location={lat:+position.coords.latitude.toFixed(3),lng:+position.coords.longitude.toFixed(3)};
+   originText.textContent='Рядом с вами · ближайшие первыми';
+   chooseLocation.textContent='Показать от '+defaultOrigin;
+   chooseLocation.disabled=false;
+   locationStatus.textContent='';
+   showNearby();
+  },()=>{
+   if(!panel.isConnected)return;
+   chooseLocation.disabled=false;
+   locationStatus.textContent='Местоположение недоступно. Места показаны от '+defaultOrigin+'.';
+  },{enableHighAccuracy:false,timeout:10000,maximumAge:120000});
+ };
+ function ratingState(){
+  reviewRun++;
+  mapLink.href=mapsRatingSearch(trip,placeTerm(category));
+  reviews.replaceChildren();
+  if(loadRatings)loadRatings.disabled=false;
+ }
+ if(loadRatings)loadRatings.onclick=async()=>{
+  const seq=++reviewRun, term=placeTerm(category);
+  loadRatings.disabled=true;
+  reviews.textContent='Загружаем оценки…';
+  try{
+   const {Place}=await getGooglePlaces(apiKey);
+   const request={textQuery:term+' in '+(trip.cache?.enName||trip.dest.name),language:placesLanguage,maxResultCount:20,
+    fields:['displayName','formattedAddress','googleMapsURI','rating','userRatingCount']};
+   const {places=[]}=await Place.searchByText(request);
+   if(!reviews.isConnected||seq!==reviewRun)return;
+   const sorted=rankGooglePlaces(places).slice(0,10);
+   reviews.innerHTML=sorted.length?'<p class="j-google-attribution" translate="no">Google Maps</p>'+sorted.map(place=>`<article class="card j-directory-place">
+    <span class="j-actual-rating">★ ${place.rating.toLocaleString('ru',{minimumFractionDigits:1,maximumFractionDigits:1})}</span>
+    <small>${place.userRatingCount.toLocaleString('ru')} ${plural(place.userRatingCount,'оценка','оценки','оценок')}</small><h4>${esc(place.displayName||'Место')}</h4>
+    <p>${esc(place.formattedAddress||'')}</p><a class="act" href="${esc(officialMapUrl(place.googleMapsURI))}" target="_blank" rel="noopener noreferrer">Читать отзывы ↗</a></article>`).join('')+
+    '<p class="foot">Учитываем средний балл и число оценок.</p>':'<p class="j-section-note">Оценки не найдены. Откройте результаты в Google Maps.</p>';
+  }catch(error){
+   if(reviews.isConnected&&seq===reviewRun)reviews.textContent='Оценки временно доступны по ссылке в Google Maps.';
+  }finally{if(seq===reviewRun)loadRatings.disabled=false}
+ };
+ const paintButtons=()=>{
+  panel.dataset.mode=mode;
+  for(const button of $('#s-page').querySelectorAll('[data-place-mode],[data-place-category]')){
+   const selected=button.dataset.placeCategory===category||button.dataset.placeMode===mode;
+   button.setAttribute('aria-pressed',String(selected));
+   button.classList.toggle('pri',selected);
+  }
+ };
+ $('#s-page').onclick=event=>{
+  const control=event.target.closest('[data-place-category],[data-place-mode]');
+  if(!control)return;
+  if(control.dataset.placeMode){mode=control.dataset.placeMode;paintButtons();return}
+  if(category===control.dataset.placeCategory)return;
+  category=control.dataset.placeCategory;
+  if(control.closest('details')){
+   control.closest('details').open=false;
+   control.closest('details').querySelector('summary').focus();
+  }
+  paintButtons();ratingState();
+  showNearby();
+ };
+ paintButtons();
+ ratingState();
+ showNearby();
+}
