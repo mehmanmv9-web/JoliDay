@@ -6,6 +6,7 @@ const content = get('vault-content');
 const status = get('vault-status');
 const fileInput = get('vault-file');
 const preview = get('vault-preview');
+const migration = get('import');
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const settingsId = 'configuration';
@@ -97,6 +98,8 @@ function lock(message = '') {
   content.hidden = true;
   fileInput.value = '';
   get('vault-files').replaceChildren();
+  get('legacy-files').replaceChildren();
+  migration.open = false;
   auth.reset();
   status.textContent = message;
   if (database) void showLock().catch(() => {
@@ -152,6 +155,7 @@ auth.onsubmit = async event => {
     status.textContent = '';
     resetLockTimer();
     await renderFiles(access);
+    if (location.hash==='#import' && key===access) {migration.open=true;migration.scrollIntoView({block:'nearest'})}
   } catch (error) {
     if (revision !== generation) return;
     status.textContent = 'Не удалось открыть хранилище. Попробуйте ещё раз.';
@@ -170,40 +174,149 @@ function detectType(bytes) {
   return '';
 }
 
-fileInput.onchange = async () => {
-  const [file] = fileInput.files;
-  fileInput.value = '';
-  const access = key;
-  if (!file || !access) return;
-  if (!file.size || file.size > limit) {
-    status.textContent = 'Выберите непустой файл до 12 МБ.';
-    return;
-  }
-  fileInput.disabled = true;
-  status.textContent = 'Шифруем на устройстве…';
-  let bytes;
+async function saveEncryptedFile(access,blob,name,legacy=null) {
+  if (!blob.size || blob.size>limit) throw new Error('size');
+  const bytes=new Uint8Array(await blob.arrayBuffer());
   try {
-    bytes = new Uint8Array(await file.arrayBuffer());
-    const type = detectType(bytes);
-    if (!type) {
-      status.textContent = 'Формат файла не поддерживается. Выберите JPG, PNG, WebP или PDF.';
-      return;
-    }
-    const id = crypto.randomUUID();
-    const info = await encrypt(access,encoder.encode(JSON.stringify({name:file.name,type})),id+':metadata');
-    const document = await encrypt(access,bytes,id+':document');
-    if (key !== access) return;
-    await dbRequest('files','readwrite',store => store.add({id,info,document}));
-    if (key !== access) return;
-    await renderFiles(access);
-    status.textContent = 'Документ сохранён в зашифрованном виде.';
-  } catch (error) {
-    if (key === access) status.textContent = 'Не удалось сохранить документ. Проверьте свободное место.';
+    const type=detectType(bytes);
+    if (!type) throw new Error('format');
+    const id=crypto.randomUUID();
+    const info=await encrypt(access,encoder.encode(JSON.stringify({name,type,...(legacy?{legacy}:{})})),id+':metadata');
+    const document=await encrypt(access,bytes,id+':document');
+    if (key!==access) throw new Error('locked');
+    await dbRequest('files','readwrite',store=>store.add({id,info,document}));
   } finally {
-    bytes?.fill(0);
-    fileInput.disabled = false;
+    bytes.fill(0);
+  }
+}
+
+fileInput.onchange = async () => {
+  const [file]=fileInput.files;
+  fileInput.value='';
+  const access=key;
+  if (!file||!access) return;
+  fileInput.disabled=true;
+  status.textContent='Шифруем на устройстве…';
+  try {
+    await saveEncryptedFile(access,file,file.name);
+    if (key!==access) return;
+    await renderFiles(access);
+    if (key===access) status.textContent='Документ сохранён в зашифрованном виде.';
+  } catch (error) {
+    if (key===access) showSaveError(error);
+  } finally {
+    fileInput.disabled=false;
   }
 };
+
+function showSaveError(error) {
+  status.textContent=error.message==='size'?'Выберите непустой файл до 12 МБ.':
+    error.message==='format'?'Формат файла не поддерживается. Выберите JPG, PNG, WebP или PDF.':
+    'Не удалось сохранить документ. Проверьте свободное место.';
+}
+
+function openLegacy() {
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('voyalo');
+    request.onupgradeneeded=()=>{request.transaction.abort();resolve(null)};
+    request.onerror=()=>reject(request.error);
+    request.onsuccess=()=>{
+      const db=request.result;
+      if (!db.objectStoreNames.contains('docs')) {db.close();resolve(null);return}
+      resolve(db);
+    };
+  });
+}
+
+async function legacyRequest(mode,operation) {
+  const db=await openLegacy();
+  if (!db) return null;
+  try {
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('docs',mode);
+      const result=operation(tx.objectStore('docs'));
+      tx.oncomplete=()=>resolve(result());
+      tx.onabort=()=>reject(tx.error);
+    });
+  } finally {db.close()}
+}
+
+async function renderLegacy(access) {
+  if (!migration.open||key!==access) return;
+  const list=get('legacy-files'), empty=get('legacy-empty');
+  try {
+    const entries=await legacyRequest('readonly',store=>{
+      const request=store.getAll();
+      return ()=>request.result;
+    })||[];
+    if (key!==access||!migration.open) return;
+    const supported=entries.filter(entry=>entry.blob instanceof Blob && entry.blob.size>0 && entry.blob.size<=limit &&
+       (/\.(?:pdf|jpe?g|png|webp)$/i.test(entry.name) || /^(?:application\/pdf|image\/(?:jpeg|png|webp))$/.test(entry.type)));
+    const migrated=new Set([...get('vault-files').querySelectorAll('[data-legacy]')].map(row=>row.dataset.legacy));
+    const rows=supported.map(entry=>{
+      const row=document.createElement('li');
+      const name=document.createElement('strong');
+      name.textContent=entry.name;
+      const copied=migrated.has(entry.id);
+      const button=makeButton(copied?'Копия в хранилище':'Скопировать',async()=>{
+        if (key!==access||button.disabled) return;
+        button.disabled=true;
+        status.textContent='Шифруем копию…';
+        try {
+          await saveEncryptedFile(access,entry.blob,entry.name,{id:entry.id,stamp:entry.t,size:entry.blob.size});
+          if (key!==access) return;
+          await renderFiles(access);
+          if (key===access) status.textContent='Копия зашифрована. Откройте её в списке выше и проверьте перед удалением старого файла.';
+        } catch (error) {
+          if (key===access) {showSaveError(error);button.disabled=false}
+        }
+      });
+      button.disabled=copied;
+      row.append(name,button);
+      return row;
+    });
+    list.replaceChildren(...rows);
+    empty.textContent='Подходящих старых фото и PDF на этом устройстве нет.';
+    empty.hidden=rows.length>0;
+  } catch (error) {
+    if (key===access) {empty.textContent='Не удалось проверить старые документы.';empty.hidden=false}
+  }
+}
+
+function withFileLock(id,operation) {
+  return navigator.locks ? navigator.locks.request('joliday-vault-file:'+id,operation) : operation();
+}
+
+async function removeLegacyCopy(access,id,legacy) {
+  const removed=await withFileLock(id,async()=>{
+    if (key!==access) return false;
+    const copy=await dbRequest('files','readonly',store=>store.get(id));
+    if (!copy) throw new Error('missing copy');
+    const verified=await decrypt(access,copy.document,id+':document');
+    verified.fill(0);
+    if (key!==access) return false;
+    return legacyRequest('readwrite',store=>{
+      const request=store.get(legacy.id);
+      let removed=false;
+      request.onsuccess=()=>{
+        const record=request.result;
+        if (key===access && record && record.t===legacy.stamp && record.blob?.size===legacy.size) {
+          store.delete(legacy.id);
+          removed=true;
+        }
+      };
+      return ()=>removed;
+    });
+  });
+  if (key!==access) return;
+  await renderLegacy(access);
+  if (key===access) status.textContent=removed?'Старая копия удалена. Зашифрованная сохранена.':'Старая копия уже удалена или изменена.';
+}
+
+migration.addEventListener('toggle',()=>{
+  if (migration.open&&key) void renderLegacy(key);
+  else get('legacy-files').replaceChildren();
+});
 
 async function renderFiles(access) {
   const ids = await dbRequest('files','readonly',store => store.getAllKeys());
@@ -221,6 +334,7 @@ async function renderFiles(access) {
       metadata.fill(0);
     }
     const row = document.createElement('li');
+    if (info.legacy) row.dataset.legacy=info.legacy.id;
     const name = document.createElement('strong');
     name.textContent = info.name;
     row.append(name,
@@ -231,6 +345,7 @@ async function renderFiles(access) {
   if (key !== access) return;
   list.replaceChildren(...rows);
   get('vault-empty').hidden = rows.length > 0;
+  if (migration.open) await renderLegacy(access);
 }
 
 function makeButton(label, action, extra = '') {
@@ -270,12 +385,33 @@ async function openPreview(access,id,info) {
       holder.replaceChildren(image);
     }
     get('vault-preview-title').textContent = info.name;
+    if (info.legacy) {
+      const source=await legacyRequest('readonly',store=>{
+        const request=store.get(info.legacy.id);
+        return ()=>Boolean(request.result);
+      }).catch(()=>false);
+      if (key!==access||pending!==previewEpoch) return;
+      if (source) holder.append(makeButton('Удалить старую копию…',()=>confirmLegacyRemoval(access,id,info.legacy),'vault-danger'));
+    }
     preview.showModal();
   } catch (error) {
     if (key === access) status.textContent = 'Этот документ не удалось открыть.';
   } finally {
     bytes?.fill(0);
   }
+}
+
+function confirmLegacyRemoval(access,id,legacy) {
+  clearPreview();
+  get('vault-preview-title').textContent='Удалить старую копию?';
+  const description=document.createElement('p');
+  description.textContent='Убедитесь, что зашифрованная копия открылась и хорошо читается. Удаление старой копии необратимо.';
+  get('vault-preview-body').replaceChildren(description,makeButton('Удалить старую копию',async()=>{
+    clearPreview();
+    try {await removeLegacyCopy(access,id,legacy)}
+    catch (error) {if (key===access) status.textContent='Не удалось удалить старую копию.'}
+  },'vault-danger'));
+  preview.showModal();
 }
 
 function confirmRemoval(access,id,name) {
@@ -286,7 +422,7 @@ function confirmRemoval(access,id,name) {
   get('vault-preview-body').replaceChildren(description, makeButton('Удалить копию',async () => {
     if (key !== access) return;
     try {
-      await dbRequest('files','readwrite',store => store.delete(id));
+      await withFileLock(id,()=>key===access?dbRequest('files','readwrite',store=>store.delete(id)):undefined);
       clearPreview();
       await renderFiles(access);
       if (key === access) status.textContent = 'Копия удалена.';

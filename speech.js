@@ -1,4 +1,4 @@
-/* Joliday's browser-provided speech and translation adapters. */
+/* Jolly Day's browser-provided speech and translation adapters. */
 const travelSpeech = (() => {
   const synthesis = window.speechSynthesis;
   const normalize = lang => lang.replaceAll('_', '-').toLowerCase();

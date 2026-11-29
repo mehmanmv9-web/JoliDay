@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<title>Joliday — Smart Trip Guide</title>
+<title>Jolly Day</title>
 <meta name="description" content="Купили путёвку? Введите поездку — и получите красочный путеводитель для всей семьи: погода, карта, места рядом с отелем, календарь, рейс, фразы, игры для детей.">
-<meta name="theme-color" content="#16463f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Joliday">
+<meta name="theme-color" content="#16463f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Jolly Day">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--c1:#7048e8;--c2:#e64980;--c3:#1c7ed6;--ink:#14213d;--mut:#6b7486;--bg:#f6f3ee;--card:#fff;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
@@ -233,7 +233,7 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <section class="scr" id="s-build"></section>
  <section class="scr" id="s-home"></section>
  <section class="scr" id="s-page"></section>
- <section class="scr" id="s-map"><div class="ph"><h2>🗺️ Карта</h2></div><div class="chiprow pg" id="mapcats"></div><div id="map"></div><div class="acts2 pg" id="mapgo" style="margin-top:8px"></div></section>
+ <section class="scr" id="s-map"><div class="ph"><h2>🗺️ Карта</h2></div><div class="chiprow pg" id="mapcats"></div><div id="map"></div><div class="acts2 pg" id="mapgo" style="margin-top:8px"></div><section class="pg" id="j-map-places"></section></section>
  <section class="scr" id="s-kids"></section>
  <section class="scr" id="s-cab"></section>
  <nav class="tabs" id="tabs" style="display:none"><button data-tab="home" class="on"><i>🏠</i>Главная</button><button data-tab="map"><i>🗺️</i>Карта</button><button data-tab="chat"><i>💬</i>Чат</button><button data-tab="kids"><i>🧸</i>Дети</button><button data-tab="cab"><i>👤</i>Кабинет</button></nav>
@@ -242,6 +242,7 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <div class="toast" id="toast"></div>
 </div>
 <script src="speech.js"></script>
+<script src="journey.js"></script>
 <script>
 /* ---------- Наборы стран ---------- */
 const PACKS={
@@ -694,7 +695,7 @@ function gCroc(){let bad,left;const st=gStage('🐊 Крокодил‑зуба�
  const reset=()=>{bad=rnd(10);left=10;st.querySelector('#cr').classList.remove('bite');st.querySelector('#cm').textContent='Чей ход?';t.innerHTML=[...Array(10)].map((_,i)=>`<button data-t="${i}">🦷</button>`).join('')};
  t.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled||st.querySelector('#cr').classList.contains('bite'))return;b.disabled=true;b.textContent='';if(+b.dataset.t===bad){st.querySelector('#cr').classList.add('bite');beep(120,.4,'sawtooth',.25);sayKid('Ам! Попался!');st.querySelector('#cm').textContent='🐊 АМ! Попался!'}else{left--;beep(700,.05);st.querySelector('#cm').textContent='Фух! Следующий'}};st.querySelector('#cb').onclick=reset;reset()}
 GAMES.push(['🔺','Найди фигуру','#74c0fc',gShapes],['🌈','Найди цвет','#f783ac',gColors],['📏','Что больше?','#94d82d',gBigger],['🍌','Съешь бананы (−)','#ffd43b',gMinus],['✖️','Умножение','#748ffc',gMult],['🔢','Что дальше?','#38d9a9',gSeq],['🕐','Который час?','#ffa94d',gClock],['🔤','Первая буква','#3bc9db',gFirst],['🇬🇧','Английские слова','#da77f2',gEng],['🌍','Флаги стран','#4dabf7',gFlags],['🍼','Чей малыш?','#faa2c1',gBabies],['🏡','Кто где живёт?','#69db7c',gHome],['😀','Настроение','#ffd43b',gFeel],['🔁','Наоборот','#9775fa',gOpp],['🧵','Продолжи узор','#66d9e8',gPattern],['🎲','Кубики','#ff922b',gDice],['❓','Загадки','#cc5de8',gRiddle],['🎈','Лопни шарики','#ff6b6b',gBalloons],['⏱️','Ровно 10 секунд','#868e96',gStop],['👀','Найди другого','#fab005',gSpot],['🧠','Запомни','#845ef7',gRemember],['🔢','По порядку','#20c997',gOrder],['🥁','Барабаны','#e8590c',gDrums],['🧱','Построй башню','#339af0',gTower],['👆','Кто больше нажмёт','#fa5252',gTapDuel],['🃏','Больше или меньше','#51cf66',gHiLo],['💣','Сапёр','#495057',gMines],['🔴','Четыре в ряд','#1c7ed6',gFour],['🐊','Крокодил‑зубастик','#40c057',gCroc]);
-/* ===================== Joliday ===================== */
+/* ===================== Jolly Day ===================== */
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('voy_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('voy_'+k,JSON.stringify(v))}catch(e){}}};
@@ -766,8 +767,8 @@ let TABOF='home';
 function renderLand(){
  $('#s-land').innerHTML=`
  <header class="j-header j-shell">
-   <div class="j-brand notranslate"><span class="j-mark" aria-hidden="true"></span>Joliday</div>
-   <nav class="j-toplinks" aria-label="Joliday">
+   <div class="j-brand notranslate"><span class="j-mark" aria-hidden="true"></span>Jolly Day</div>
+   <nav class="j-toplinks" aria-label="Jolly Day">
      ${TRIPS.length?`<button data-go="cab">Мои поездки</button>`:''}
      <a href="vault.html">Паспорта</a>
      <button data-langpick aria-label="Выбрать язык">Язык</button>
@@ -826,7 +827,9 @@ function renderWiz(){setSteps();const st=WSTEPS[WS];let h='';
  if(st==='dest')h=`<h2>Куда летите? 🌍</h2><p class="hint">${W.purpose==='biz'?'Город: Гуанчжоу, Иу, Шанхай, Дубай, Стамбул…':'Город или курорт: Пхукет, Анталья, Дубай, Нью‑Йорк…'}</p><div class="j-cities" aria-label="Популярные направления">${QUICK_CITIES.map((city,i)=>`<button data-city="${i}">${esc(city.name)}</button>`).join('')}</div><input class="inp" id="wq" aria-label="Город назначения" placeholder="Например, Пхукет" value="${esc(W.dest?W.dest.name:'')}" autocomplete="off"><div class="res" id="wres">${W.dest?resBtn(W.dest,true):''}</div>
   <label class="lab" for="whq">Город отправления</label><input class="inp" id="whq" value="${esc(W.home.name)}" autocomplete="off"><div class="res" id="whres"></div>`;
  if(st==='dates')h=`<h2>Когда? 📅</h2><p class="hint">Даты по путёвке: заезд и выезд из отеля.</p><div class="row"><div><label class="lab" for="wfrom">Заезд</label><input class="inp" type="date" id="wfrom" value="${W.from}"></div><div><label class="lab" for="wto">Выезд</label><input class="inp" type="date" id="wto" value="${W.to}"></div></div>`;
- if(st==='hotel')h=`<h2>Ваш отель 🏨</h2><p class="hint">Название как в ваучере. Найдём его на карте — от него считаются все места «рядом».</p><input class="inp" id="whot" aria-label="Название отеля" placeholder="Например, The Marin Phuket" value="${esc(W.hotel?W.hotel.name:'')}"><button class="act pri" id="whfind" style="width:100%;margin-top:8px">🔎 Найти на карте</button><div class="res" id="whotres">${W.hotel?resBtn({name:W.hotel.name,country:W.hotel.addr||''},true,'🏨'):''}</div><p class="foot">Не нашли? Нажмите «Далее» — возьмём центр города, отель можно поменять позже.</p>`;
+ if(st==='hotel')h=`<h2>Ваш отель 🏨</h2><p class="hint">Название как в ваучере. Найдём его на карте — от него считаются все места «рядом».</p><input class="inp" id="whot" aria-label="Название отеля" placeholder="Например, The Marin Phuket" value="${esc(W.hotel?W.hotel.name:'')}"><button class="act pri" id="whfind" style="width:100%;margin-top:8px">🔎 Найти на карте</button><div class="res" id="whotres">${W.hotel?resBtn({name:W.hotel.name,country:W.hotel.addr||''},true,'🏨'):''}</div><p class="foot">Не нашли? Можно продолжить и уточнить отель позже.</p>
+  <label class="lab" for="j-hotel-local">Адрес на местном языке (необязательно)</label><input class="inp" id="j-hotel-local" dir="auto" maxlength="250" value="${esc(W.hotel?.localAddress||'')}">
+  <label class="lab" for="j-hotel-check">Время заселения (необязательно)</label><input class="inp" id="j-hotel-check" type="time" value="${esc(W.hotel?.checkIn||'')}">`;
  if(st==='people')h=`<h2>Кто едет? 👨‍👩‍👧‍👦</h2><p class="hint">Имена увидят все в путеводителе. Возраст детей нужен для советов и игр.</p><div id="wpp">${W.people.map((p,i)=>`<div class="person"><button class="av" data-av="${i}">${p.e}</button><input data-pn="${i}" placeholder="Имя" value="${esc(p.n)}"><select data-pa="${i}">${[['a','взрослый'],['0','до 2 лет'],['3','3–5 лет'],['6','6–9 лет'],['10','10–13'],['14','14–17']].map(([v,t])=>`<option value="${v}" ${p.age===v?'selected':''}>${t}</option>`).join('')}</select><button class="del" data-pd="${i}">✕</button></div>`).join('')}</div><button class="act" id="wadd" style="width:100%">＋ Добавить человека</button><label class="lab">Название поездки (необязательно)</label><input class="inp" id="wtitle" placeholder="Например, Семьи Ахметовых" value="${esc(W.title)}">`;
  if(st==='about')h=`<h2>О вас 🪪</h2><p class="hint">Покажем посольство и консульство вашей страны, рестораны вашей кухни и места для молитвы рядом.</p><label class="lab">Гражданство</label><select class="inp" id="wcit">${CITS.map(([c,n])=>`<option value="${c}" ${(W.cit||W.home.cc)===c?'selected':''}>${flagE(c)} ${n}</option>`).join('')}</select><label class="lab">Вероисповедание</label><div class="pchips" id="wrel">${RELS.map(([k,t])=>`<button data-rel="${k}" class="${(W.rel||'none')===k?'on':''}">${t}</button>`).join('')}</div>`;
  if(st==='flight')h=`<h2>Рейсы ✈️</h2><p class="hint">Необязательно, но тогда будет таймер до вылета и план дня. Время — местное, как в билете.</p>
@@ -904,7 +907,10 @@ function collectWiz(){const st=WSTEPS[WS];
  if(st==='dest'&&!W.dest.tz){toast('Секунду, определяем часовой пояс…');return false}
  if(st==='dest'&&$('#whq').value.trim()!==W.home.name){toast('Выберите город отправления из списка');return false}
  if(st==='dates'){W.from=$('#wfrom').value;W.to=$('#wto').value;if(!W.from||!W.to||W.to<W.from){toast('Укажите даты по порядку: заезд и выезд');return false}}
- if(st==='hotel'){const n=$('#whot').value.trim();if(!W.hotel||n!==W.hotel.name)W.hotel={name:n||'Отель',addr:'',lat:W.dest.lat,lng:W.dest.lng,approx:true}}
+ if(st==='hotel'){const n=$('#whot').value.trim();if(!W.hotel||n!==W.hotel.name)W.hotel={name:n||'Отель',addr:'',lat:W.dest.lat,lng:W.dest.lng,approx:true};
+  W.hotel.localAddress=$('#j-hotel-local').value.trim();
+  W.hotel.checkIn=$('#j-hotel-check').value;
+ }
  if(st==='people'){W.people.forEach((p,i)=>{if(!p.n.trim())p.n=p.age==='a'?(i===0?'Папа':i===1?'Мама':'Взрослый '+(i+1)):'Ребёнок '+(i+1)})}
  if(st==='flight'){W.out={no:$('#fo_no').value.trim(),dep:$('#fo_dep').value,arr:$('#fo_arr').value};W.back={no:$('#fb_no').value.trim(),dep:$('#fb_dep').value,arr:$('#fb_arr').value}}
  return true}
@@ -964,32 +970,30 @@ const WMO=c=>c===0?['☀️','ясно']:c<=2?['🌤️','малооблачно
 function fcDay(s){const f=tc().fc;if(!f)return null;const i=f.d.daily.time.indexOf(s);if(i<0)return null;const D=f.d.daily;return{c:D.weather_code[i],mx:Math.round(D.temperature_2m_max[i]),mn:Math.round(D.temperature_2m_min[i]),p:D.precipitation_probability_max[i],uv:D.uv_index_max[i]}}
 function archDay(s){const a=tc().arch;if(!a||!a.daily)return null;const k=(+s.slice(0,4)-1)+s.slice(4);const i=a.daily.time.indexOf(k);if(i<0)return null;return{mx:Math.round(a.daily.temperature_2m_max[i]),mn:Math.round(a.daily.temperature_2m_min[i]),r:a.daily.precipitation_sum[i]}}
 /* ---------- главная ---------- */
-function todayCard(){const s=todayStr(),f=fcDay(s),A=alertsFor(s).slice(0,2);return `<button class="card today" data-v="today" style="width:100%;text-align:left"><b>☀️ ${s===ymdTz(Date.now(),T.dest.tz)?'Сегодня':'Первый день'} · ${fmtD(s)}</b>${f?`<span class="tw2">${WMO(f.c)[0]} ${f.mx}°/${f.mn}° · дождь ${f.p??0}%</span>`:''}${A.map(x=>`<span class="al">${x[0]} ${esc(x[1])}</span>`).join('')}<span class="ar2">План дня ›</span></button>`}
 function tripState(){const now=Date.now(),tz=T.dest.tz,today=ymdTz(now,tz);const total=Math.round((dObj(T.to)-dObj(T.from))/864e5)+1;const od=T.out.dep&&zoned(T.out.dep,T.home.tz);
  if(today<T.from){const n=Math.round((dObj(T.from)-dObj(ymdTz(now,T.home.tz)))/864e5);return{k:'before',n,total,od}}if(today>T.to)return{k:'after',total};const day=Math.round((dObj(today)-dObj(T.from))/864e5)+1;return{k:'during',day,total,left:total-day}}
 function renderHome(){const existingSearch=$('#guide-search');const previousQuery=existingSearch?.value||'';const hadFocus=document.activeElement===existingSearch;const scroll=$('#s-home').scrollTop;const p=PK(),d=T.dest,c=tc(),now=Date.now();const lh=+tzParts(now,d.tz).hour%24;const night=lh<6||lh>=19;
- const st=tripState();const ban=st.k==='before'?[`✈️ До поездки ${st.n} ${plural(st.n,'день','дня','дней')}`,`${fmtD(T.from)} — ${fmtD(T.to)} · ${st.total} ${plural(st.total,'день','дня','дней')}`]:st.k==='during'?[`🌴 День ${st.day} из ${st.total}`,st.left?`Осталось ${st.left} ${plural(st.left,'день','дня','дней')}`:'Сегодня последний день']:['💛 С возвращением!','Спасибо за поездку'];
  const cur=c.fc&&c.fc.d.current,w=cur?WMO(cur.weather_code):null,td=c.fc?c.fc.d.daily:null,m=c.marine&&c.marine.d.current;
  const fam=T.people.map(x=>`<span title="${esc(x.n)}">${x.e}</span>`).join('');
- const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['plan','🗓️','Программа','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285']]],
- ['Вокруг',[['near','📍','Рядом с отелем','#e64980'],['pretty','📸','Красивые места','#c2255c'],['sights','🏛️','Места','#7048e8'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
+ const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['myplan','🗓️','Мой план','#e8590c'],['plan','📋','Автопрограмма','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285']]],
+ ['Вокруг',[['near','📍','Рядом с отелем','#e64980'],['pretty','📸','Красивые места','#c2255c'],['sights','🏛️','Места','#7048e8'],['favorites','♡','Избранное','#0b7285'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
  ['Семья',[['chat','💬','Чат семьи','#1c7ed6'],['fam','👨‍👩‍👧','Где наши','#ae3ec9'],['poll','🗳️','Куда идём?','#7048e8'],['album','📷','Фотоальбом','#e64980'],['diary','📔','Дневник','#f76707'],['card','💌','Открытка родным','#d6336c'],['roles','🧑‍🤝‍🧑','Роли','#2b8a3e'],['sun','🧴','Солнце и вода','#f59f00']]],
  ['Деньги',[['exp','💰','Расходы','#2b8a3e'],['budget','💼','Бюджет','#5c940d'],['money','💱','Курс','#2f9e44'],['prices','🏷️','Цены','#e67700'],['shop','🛍️','Tax Free и сувениры','#ae3ec9']]],
- ['Полезное',[['pack','🧳','Что взять','#d6336c'],['emb','🏛️','Посольство','#364fc7'],['notif','🔔','Напоминания','#f08c00'],['offline','⬇️','Без интернета','#364fc7'],['eco','🪶','Лёгкий режим','#5c940d'],['facts','💡','О стране','#f59f00'],['print','🖨️','PDF','#495057'],['share','📲','Поделиться','#495057']]]];
+ ['Полезное',[['pack','🧳','Что взять','#d6336c'],['emb','🏛️','Посольство','#364fc7'],['notif','🔔','Напоминания','#f08c00'],['offline','⬇️','Готовность офлайн','#364fc7'],['eco','🪶','Лёгкий режим','#5c940d'],['facts','💡','О стране','#f59f00'],['print','🖨️','PDF','#495057'],['share','📲','Поделиться','#495057']]]];
  $('#s-home').innerHTML=`<div class="hero">${sceneSVG(sceneType(),night,p?p.c:['#7048e8','#e64980','#1c7ed6'])}${(()=>{const u=!ECO()&&heroImgs()[0];setTimeout(()=>{ambSet(u);heroLoad()},0);return u?`<img class="heroimg on" src="${u}" alt="" onerror="heroErr(this)">`:''})()}
  <div class="clk"><div><b id="ck1">${hm(now,d.tz)}</b><small>${esc(d.name)}</small></div>${T.home.tz!==d.tz?`<div><b id="ck2">${hm(now,T.home.tz)}</b><small>${esc(T.home.name)}</small></div>`:''}</div>
  <div class="hin"><div class="hi">${flagE(d.cc)} ${esc(p?p.hi:'Hello!')}</div><h1>${esc(d.name)}</h1><div class="fam">${fam}</div><div class="sub">${esc(T.hotel&&!T.hotel.approx?T.hotel.name:d.country)}${T.title?' · '+esc(T.title):''}</div></div></div>
  <div class="wrap">
  ${isDemo(T)?'<div class="j-demo-note"><span>Демонстрационная поездка</span><button data-go="land">Выйти из примера →</button></div>':''}
- <div class="j-quick" aria-label="Быстрый доступ"><button data-v="plan">План по дням</button><button data-v="hotel">Мой отель</button><button data-v="trans">Переводчик</button></div>
+ ${journeyCard(T)}
+ <div class="j-quick" aria-label="Быстрый доступ"><button data-v="myplan">План дня</button><button data-v="hotel">Мой отель</button><button data-v="trans">Переводчик</button></div>
  <div class="card">${cur?`<div class="wx"><div class="ico">${w[0]}</div><div><b>${Math.round(cur.temperature_2m)}°</b><p>${w[1]} · сейчас в ${esc(d.name)}</p></div></div>
   <div class="chips4"><div><b>${m?Math.round(m.sea_surface_temperature)+'°':td?Math.round(td.temperature_2m_max[0])+'°':'—'}</b><small>${m?'море':'днём'}</small></div><div><b>${td?Math.round(td.temperature_2m_min[0])+'°':'—'}</b><small>ночью</small></div><div><b>${td?td.sunrise[0].slice(11):'—'}</b><small>рассвет</small></div><div><b>${td?td.sunset[0].slice(11):'—'}</b><small>закат</small></div></div>`:'<p class="foot">Погода появится, когда будет интернет</p>'}</div>
- <button class="ban" data-v="${st.k==='before'&&T.out.dep?'flight':'plan'}"><span class="e">📅</span><span><b>${ban[0]}</b><small>${ban[1]}</small></span><span class="ar">›</span></button>
- ${todayCard()}${(()=>{const pg=purposeGroup();if(pg&&G[0][0]!==pg[0])G.unshift(pg);return ''})()}
+ ${(()=>{const pg=purposeGroup();if(pg&&G[0][0]!==pg[0])G.unshift(pg);return ''})()}
  <div class="j-search"><label for="guide-search">Найти в путеводителе</label><input type="search" class="inp" id="guide-search" placeholder="Например, погода или документы" autocomplete="off"><p id="guide-empty" role="status" hidden>Ничего не нашли. Попробуйте другой запрос.</p></div>
  ${G.map(([g,L])=>`<section class="j-section"><div class="sec gsec" style="--t:${L[0][3]}">${g}</div><div class="tiles">${L.map(([k,e,t,col])=>`<button class="tile" data-v="${k}" style="--t:${col}"><span>${e}</span>${t}</button>`).join('')}</div></section>`).join('')}
  ${factCard()}
- <p class="foot">Joliday · путеводитель для ${esc(T.people.map(x=>x.n).join(', '))}</p></div>`;
+ <p class="foot">Jolly Day · путеводитель для ${esc(T.people.map(x=>x.n).join(', '))}</p></div>`;
  const search=$('#guide-search');
  const filter=()=>{
   const query=search.value.trim().toLocaleLowerCase().replaceAll('ё','е');
@@ -1016,7 +1020,21 @@ function renderHome(){const existingSearch=$('#guide-search');const previousQuer
 }
 setInterval(()=>{if(!T)return;const a=$('#ck1'),b=$('#ck2');if(a)a.textContent=hm(Date.now(),T.dest.tz);if(b)b.textContent=hm(Date.now(),T.home.tz)},20000);
 /* ---------- навигация ---------- */
-function openGuide(){T=curTrip();if(!T){renderLand();show('land');return}relInit();applyTheme();if(T.room)setTimeout(()=>sync(),1500);renderHome();TABOF='home';show('home');if(navigator.onLine&&(!T.cache||!T.cache.fc||Date.now()-T.cache.fc.t>(ECO()?12:3)*3600e3||!T.cache.city))loadAll().then(()=>{if(SCR==='home'&&T===curTrip())renderHome()});if(!isDemo(T)&&navigator.onLine&&onWifi()&&!LS.get('off_'+T.id,0)&&!openGuide.bg){openGuide.bg=1;setTimeout(()=>offlineAll().catch(()=>{}),4000)}}
+function openGuide(){
+ T=curTrip();
+ if(!T){showLanding();return}
+ const trip=T;
+ relInit();
+ applyTheme();
+ if(trip.room&&navigator.onLine)setTimeout(()=>{if(T===trip)sync()},1500);
+ renderHome();
+ TABOF='home';
+ show('home');
+ const forecast=trip.cache?.fc;
+ if(navigator.onLine&&(!forecast||Date.now()-forecast.t>(ECO()?12:3)*3600e3||!trip.cache.city)){
+  loadAll().then(()=>{if(SCR==='home'&&T===trip)renderHome()}).catch(()=>{});
+ }
+}
 function page(title,html,tab){TABOF=tab||'home';$('#s-page').innerHTML=`<div class="ph"><button class="bk" data-back>←</button><h2>${title}</h2></div><div class="pg">${html}</div>`;show('page');history.pushState({p:1},'')}
 addEventListener('popstate',()=>{if(SCR==='page'||SCR==='map'||SCR==='kids'||SCR==='cab'){if($('#kstage').classList.contains('on')){kClose();return}openGuide()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){history.back();return}
@@ -1028,7 +1046,7 @@ const gm=(lat,lng)=>`https://www.google.com/maps/search/?api=1&query=${lat},${ln
 const gdir=(lat,lng,mode)=>`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=${mode||'driving'}`;
 const gplace=o=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((o.local||o.n)?((o.local||o.n)+', '+(T.dest.name||'')):(o.lat+','+o.lng))}`;
 const PL={};let PLN=0;
-function pbtns(o){const k='p'+(PLN++);PL[k]=o;return `<div class="acts"><a class="act pri" href="${gdir(o.lat,o.lng,o.walk?'walking':'driving')}" target="_blank" rel="noopener">🧭 Маршрут</a><button class="act" data-show="${k}">🚕 Таксисту</button><a class="act" href="${gplace(o)}" target="_blank" rel="noopener">🗺️ Google Карты</a></div>`}
+function pbtns(o){const k='p'+(PLN++);PL[k]=o;return `<div class="acts"><a class="act pri" href="${gdir(o.lat,o.lng,o.walk?'walking':'driving')}" target="_blank" rel="noopener">🧭 Маршрут</a><button class="act" data-show="${k}">🚕 Таксисту</button><a class="act" href="${gplace(o)}" target="_blank" rel="noopener">🗺️ Google Карты</a></div>${plannerSaveButton(o)}`}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-show]');if(s){const o=PL[s.dataset.show];showFull(`<div style="font-size:54px">📍</div><div class="big">${esc(o.local||o.n)}</div>${o.local&&o.local!==o.n?`<div class="ru">${esc(o.n)}</div>`:''}${o.addr?`<div class="ru">${esc(o.addr)}</div>`:''}<p class="ru">Покажите водителю или прохожему</p>`);return}});
 const dist=(a,b,c,d)=>{const R=6371e3,r=x=>x*Math.PI/180;const x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const dTxt=m=>m<1000?Math.round(m/10)*10+' м':(m/1000).toFixed(1)+' км';
@@ -1072,7 +1090,7 @@ const VIEWS={
   ${tk(o,0,0,T.home.name,T.dest.name,'Туда')}${tk(b,0,0,T.dest.name,T.home.name,'Обратно')}
   <div class="li"><b>🕒 Когда выезжать в аэропорт</b><p>На международный рейс приезжайте за 3 часа: регистрация обычно открывается за 3 часа и закрывается за 40–60 минут. Точное время — в билете.</p></div>
   ${PK()&&PK().entry?`<a class="act pri" style="width:100%" href="${PK().entry[1]}" target="_blank">📝 ${esc(PK().entry[0])}</a>`:`<a class="act" style="width:100%" href="https://www.google.com/search?q=${encodeURIComponent('правила въезда '+T.dest.country+' для граждан '+(T.home.country||''))}" target="_blank">🛂 Проверить правила въезда</a>`}
-  <div class="sec">Чек‑лист перед вылетом</div>${ckl('fly',['🛂 Загранпаспорта всех, включая детей','🎫 Билеты и ваучер — скриншоты в телефоне','🩺 Страховка','💵 Наличные и карты','🔋 Пауэрбанк — только в ручную кладь','💊 Лекарства — в ручную кладь','🍼 Перекус и вода для детей','📲 Joliday на экране «Домой»'])}`)},
+  <div class="sec">Чек‑лист перед вылетом</div>${ckl('fly',['🛂 Загранпаспорта всех, включая детей','🎫 Билеты и ваучер — скриншоты в телефоне','🩺 Страховка','💵 Наличные и карты','🔋 Пауэрбанк — только в ручную кладь','💊 Лекарства — в ручную кладь','🍼 Перекус и вода для детей','📲 Jolly Day на экране «Домой»'])}`)},
  money(){const c=tc(),hc=homeCur(),dc=destCur();const r=c.rates&&dc?c.rates.r[dc]:null;
   page('💱 Деньги',dc?`<div class="card"><b>Валюта: ${dc}${c.country&&c.country.currencies?' · '+esc(c.country.currencies[dc].name)+' '+(c.country.currencies[dc].symbol||''):''}</b>${r?`<p style="margin:6px 0 0;font-weight:700">1 ${hc} = ${r<.01?r.toFixed(5):r.toFixed(r<1?4:2)} ${dc} · 1 ${dc} = ${(1/r).toFixed(1/r<1?3:1)} ${hc}</p>
   <label class="lab">Сколько ${dc}?</label><input class="inp" id="mx" type="number" inputmode="decimal" placeholder="Например, 1000"><p id="mres" style="font-size:26px;font-weight:800;margin:10px 2px"></p>
@@ -1118,11 +1136,11 @@ const VIEWS={
   <button class="act pri" style="width:100%" id="shb">📤 Отправить ссылку</button><button class="act" style="width:100%;margin-top:8px" id="shc">📋 Скопировать</button>
   <div class="sec">Как сделать приложением</div><div class="li"><p style="margin:0"><b>iPhone:</b> Safari → кнопка «Поделиться» → «На экран Домой».<br><b>Android:</b> Chrome → ⋮ → «Добавить на главный экран».</p></div>
   <button class="act" style="width:100%;margin-top:8px" id="shoff">⬇️ Сохранить всё для офлайна</button>`);
-  $('#shb').onclick=()=>{if(navigator.share)navigator.share({title:'Joliday · '+T.dest.name,text:'Наш путеводитель по поездке',url:L}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(L);toast('Ссылка скопирована')}};$('#shc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(L).then(()=>toast('Ссылка скопирована'))};
-  $('#shoff').onclick=async()=>{toast('Скачиваем…');await loadAll();for(const k of Object.keys(NEAR))await nearLoad(k).catch(()=>{});toast('✅ Готово — работает без интернета')}}};
+  $('#shb').onclick=()=>{if(navigator.share)navigator.share({title:'Jolly Day · '+T.dest.name,text:'Наш путеводитель по поездке',url:L}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(L);toast('Ссылка скопирована')}};$('#shc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(L).then(()=>toast('Ссылка скопирована'))};
+  $('#shoff').onclick=()=>VIEWS.offline()}};
 document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d){history.back();setTimeout(()=>VIEWS.days(d.dataset.day),60);return}
  const n=e.target.closest('[data-nv]');if(n){history.back();setTimeout(()=>nearView(n.dataset.nv),60);return}
- if(e.target.closest('[data-hfull]')){const h=T.hotel||{};showFull(`<div style="font-size:54px">🏨</div><div class="big">${esc(h.name)}</div><div class="ru">${esc(h.addr||T.dest.name)}</div><p class="ru">Please take me to this hotel</p>`);return}
+ if(e.target.closest('[data-hfull]')){const h=T.hotel||{};showFull(`<div style="font-size:54px">🏨</div><div class="big">${esc(h.name)}</div><div class="ru">${esc(h.localAddress||h.addr||T.dest.name)}</div><p class="ru">Please take me to this hotel</p>`);return}
  if(e.target.closest('[data-edit]')){newWiz(T);WS=5;renderWiz()}});
 function ckl(key,L){const ck=LS.get('ck_'+T.id+key,{});return `<div class="cklist">${L.map((t,i)=>`<label><input type="checkbox" data-ck="${key}|${i}" ${ck[i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>`}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;const[k,i]=c.dataset.ck.split('|');const o=LS.get('ck_'+T.id+k,{});o[i]=c.checked;LS.set('ck_'+T.id+k,o)});
@@ -1132,8 +1150,10 @@ function gTerm(k){if(k==='worship')return({muslim:'mosque',christian:'church',je
 function openMap(k){TABOF='map';show('map');history.pushState({p:1},'');const h=HB();
  $('#mapcats').innerHTML=`<button data-mk="" class="${!k?'on':''}">🏨 Отель</button>`+Object.entries(NEAR).map(([kk,v2])=>`<button data-mk="${kk}" class="${kk===k?'on':''}">${v2[0]} ${v2[1]}</button>`).join('');
  const q=k?encodeURIComponent(gTerm(k)+' near '+h.lat+','+h.lng):encodeURIComponent(h.lat+','+h.lng);
- $('#map').innerHTML=ECO()&&!openMap.ok?`<button class="bigbtn" style="height:100%;background:#fff" onclick="openMap.ok=1;history.back();setTimeout(()=>openMap('${k}'),60)">🗺️ Загрузить карту<br><small style="font-weight:600;color:#888">лёгкий режим: карта по нажатию</small></button>`:`<iframe src="https://maps.google.com/maps?q=${q}&z=${k?14:15}&hl=ru&output=embed" style="border:0;width:100%;height:100%" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
- $('#mapgo').innerHTML=`<a class="act pri" href="${k?`https://www.google.com/maps/search/${encodeURIComponent(gTerm(k))}/@${h.lat},${h.lng},15z`:gdir(h.lat,h.lng)}" target="_blank">${k?'🗺️ Открыть в Google Картах':'🧭 Дорога в отель'}</a><a class="act" href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank">🏨 Отель в Google</a>`}
+ $('#map').innerHTML=!navigator.onLine?'<div class="empty">Карта требует интернета. Сохранённые места доступны ниже.</div>':ECO()&&!openMap.ok?`<button class="bigbtn" style="height:100%;background:#fff" onclick="openMap.ok=1;history.back();setTimeout(()=>openMap('${k}'),60)">🗺️ Загрузить карту<br><small style="font-weight:600;color:#888">лёгкий режим: карта по нажатию</small></button>`:`<iframe src="https://maps.google.com/maps?q=${q}&z=${k?14:15}&hl=ru&output=embed" style="border:0;width:100%;height:100%" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+ $('#mapgo').innerHTML=`<a class="act pri" href="${k?`https://www.google.com/maps/search/${encodeURIComponent(gTerm(k))}/@${h.lat},${h.lng},15z`:gdir(h.lat,h.lng)}" target="_blank">${k?'🗺️ Открыть в Google Картах':'🧭 Дорога в отель'}</a><a class="act" href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank">🏨 Отель в Google</a>`;
+ showMapPlaces(k);
+}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;history.back();setTimeout(()=>openMap(b.dataset.mk||''),60)});
 /* ---------- дети ---------- */
 function openKids(){TABOF='kids';const kids=T.people.filter(p=>p.age!=='a');const Z=[['🎨','Раскраска','#ff8fb1',kColor],['🃏','Найди пару','#7fb8ff',()=>kMemory()],['🫧','Лопни пузыри','#7fd6e8',kBubbles],...GAMES];
@@ -1252,13 +1272,32 @@ function parseDocs(txt){const L=txt.split(/\n/).map(s=>s.replace(/\s+/g,' ').tri
 const MEALS={AI:'всё включено',UAI:'ультра всё включено','ALL INCLUSIVE':'всё включено',BB:'завтраки',HB:'завтрак и ужин',FB:'трёхразовое',RO:'без питания'};
 /* IndexedDB для документов (только в телефоне) */
 const IDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('voyalo',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id'});if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=no});
-async function docList(trip){const db=await IDB();return new Promise(ok=>{const r=db.transaction('docs').objectStore('docs').getAll();r.onsuccess=()=>ok(r.result.filter(d=>d.trip===trip))})}
-async function docDel(id){const db=await IDB();return new Promise(ok=>{const tx=db.transaction('docs','readwrite');tx.objectStore('docs').delete(id);tx.oncomplete=ok})}
+async function docList(trip){
+ const db=await IDB();
+ try{
+  return await new Promise((resolve,reject)=>{
+   const req=db.transaction('docs').objectStore('docs').getAll();
+   req.onsuccess=()=>resolve(req.result.filter(doc=>doc.trip===trip));
+   req.onerror=()=>reject(req.error);
+  });
+ }finally{db.close()}
+}
+async function docDel(id){
+ const db=await IDB();
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('docs','readwrite');
+   tx.objectStore('docs').delete(id);
+   tx.oncomplete=resolve;
+   tx.onabort=()=>reject(tx.error);
+  });
+ }finally{db.close()}
+}
 /* экран загрузки */
-function renderUp(){$('#s-wiz').innerHTML=`<div class="wiz"><h2>📎 Загрузите документы</h2><p class="hint">Билеты, ваучер, путёвку — PDF, фото, скриншот, ZIP или Word. Joliday сам найдёт рейсы, отель, даты и кто едет, и всё распланирует.</p>
+function renderUp(){$('#s-wiz').innerHTML=`<div class="wiz"><h2>📎 Загрузите документы</h2><p class="hint">Билеты, ваучер, путёвку — PDF, фото, скриншот, ZIP или Word. Jolly Day сам найдёт рейсы, отель, даты и кто едет, и всё распланирует.</p>
  <label class="drop" id="drop"><input type="file" id="upf" multiple accept=".pdf,.zip,.docx,.txt,.html,.eml,image/*" hidden><span>📄</span><b>Выбрать файлы</b><small>или перетащите сюда</small></label>
  <div id="upres"></div>
- <div class="li" style="margin-top:12px"><b>Только билеты и ваучеры</b><p>Joliday использует данные о поездке для её заполнения. Для паспортов и других личных документов откройте отдельное <a href="vault.html">защищённое хранилище</a>.</p></div>
+ <div class="li" style="margin-top:12px"><b>Только билеты и ваучеры</b><p>Jolly Day использует данные о поездке для её заполнения. Для паспортов и других личных документов откройте отдельное <a href="vault.html">защищённое хранилище</a>.</p></div>
  <div class="wnav"><button class="bk" data-upback>← Назад</button><button class="nx" data-go="wiz">Ввести вручную</button></div></div>`;show('wiz');
  const inp=$('#upf');inp.onchange=()=>handleFiles([...inp.files]);const dr=$('#drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('on')};dr.ondragleave=()=>dr.classList.remove('on');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');handleFiles([...e.dataTransfer.files])}}
 const passportName=name=>/passport|pasport|паспорт|паспарт/i.test(name);
@@ -1300,7 +1339,7 @@ async function fromDocs(R){const b=$('#upgo');b.disabled=true;b.textContent='⏳
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]')){uploadOrigin=SCR;setupOrigin=SCR;renderUp();return}if(e.target.closest('[data-upback]'))returnFromSetup(uploadOrigin)});
 /* раздел «Документы» */
 VIEWS.docs=async function(){const L=await docList(T.id);page('📎 Документы',`<div class="li"><p style="margin:0">Ранее сохранённые билеты и ваучеры доступны на этом устройстве.</p></div>${L.map(d=>`<div class="li" style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">${/pdf/.test(d.type)||/\.pdf$/i.test(d.name)?'📄':/image/.test(d.type)?'🖼️':'🗂️'}</span><div style="flex:1;min-width:0"><b style="word-break:break-all">${esc(d.name)}</b><small>${new Date(d.t).toLocaleDateString('ru')}</small></div><button class="act pri" data-dopen="${esc(d.id)}">Открыть</button><button class="act" data-ddel="${esc(d.id)}">✕</button></div>`).join('')||'<div class="empty">Пока пусто</div>'}
- <a class="act pri" style="width:100%;margin-top:8px" href="vault.html">Открыть защищённое хранилище</a><p class="foot">Новые копии личных документов можно сохранить в хранилище. Ранее добавленные файлы доступны выше.</p>
+ <a class="act pri" style="width:100%;margin-top:8px" href="vault.html">Открыть защищённое хранилище</a><a class="act" style="width:100%;margin-top:8px" href="vault.html#import">Перенести старый документ</a><p class="foot">Новые копии личных документов можно сохранить в хранилище. Ранее добавленные файлы доступны выше.</p>
  ${T.op?`<div class="sec">Туроператор</div><div class="li"><b>📞 ${esc(T.op.name)}</b><small>${esc(T.op.tel)}</small><div class="acts2"><a class="act pri" href="tel:${T.op.tel.replace(/[^\d+]/g,'')}">Позвонить</a>${T.op.wa?`<a class="act" href="https://wa.me/${T.op.tel.replace(/\D/g,'')}" target="_blank">WhatsApp</a>`:''}</div></div>`:''}
  ${T.meal||T.transfer?`<div class="li">${T.meal?`<b>🍽️ Питание: ${esc(T.meal)}</b>`:''}${T.transfer?`<small>🚌 Трансфер: ${esc(T.transfer)} — время уточните у гида</small>`:''}</div>`:''}`);
  $('#s-page').onclick=async e=>{
@@ -1333,7 +1372,7 @@ const LANGS=[['ru','Русский'],['kk','Қазақ тілі'],['en','English
 function detectLang(){const L=(navigator.languages||[navigator.language||'ru']).map(x=>x.toLowerCase());for(const l of L){const exact=LANGS.find(([c])=>c.toLowerCase()===l);if(exact)return exact[0];const b=l.split('-')[0].replace('he','iw');const m=LANGS.find(([c])=>c.split('-')[0]===b);if(m)return m[0]}return 'ru'}
 function setLang(c){LS.set('lang',c);const exp='expires=Fri, 31 Dec 2030 23:59:59 GMT';if(c==='ru'){document.cookie='googtrans=;path=/;'+'expires=Thu, 01 Jan 1970 00:00:00 GMT';document.cookie='googtrans=;path=/;domain='+location.hostname+';expires=Thu, 01 Jan 1970 00:00:00 GMT';location.reload();return}document.cookie=`googtrans=/ru/${c};path=/;${exp}`;document.cookie=`googtrans=/ru/${c};path=/;domain=${location.hostname};${exp}`;location.reload()}
 function gte(){const c=LS.get('lang','ru');document.documentElement.lang=c==='iw'?'he':c;if(c==='ru')return;const d=document.createElement('div');d.id='gte';d.style.display='none';document.body.appendChild(d);window.gteInit=()=>{try{new google.translate.TranslateElement({pageLanguage:'ru',autoDisplay:false},'gte')}catch(e){}};const s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=gteInit';s.onerror=()=>toast('Перевод недоступен без интернета');document.head.appendChild(s)}
-function renderLang(first){const det=detectLang(),cur=LS.get('lang',null);$('#s-wiz').innerHTML=`<div class="wiz notranslate"><div class="logo" style="color:var(--c1)"><i>🧭</i>Joliday</div><h2 style="margin-top:20px">🌐 Language · Язык · Тіл</h2><p class="hint">${first?'Определили по вашему телефону — можно выбрать любой:':'Выберите язык интерфейса:'}</p>
+function renderLang(first){const det=detectLang(),cur=LS.get('lang',null);$('#s-wiz').innerHTML=`<div class="wiz notranslate"><div class="logo" style="color:var(--c1)"><i>🧭</i>Jolly Day</div><h2 style="margin-top:20px">🌐 Language · Язык · Тіл</h2><p class="hint">${first?'Определили по вашему телефону — можно выбрать любой:':'Выберите язык интерфейса:'}</p>
  <button class="bigbtn" style="background:var(--c1);color:#fff;margin-bottom:12px" data-lang="${det}">✓ ${esc((LANGS.find(l=>l[0]===det)||['','Русский'])[1])}</button>
  <input class="inp" id="lq" placeholder="🔎 Search / Поиск"><div class="langs" id="langs">${LANGS.map(([c,n])=>`<button data-lang="${c}" class="${c===(cur||det)?'on':''}">${esc(n)}</button>`).join('')}</div>
  ${first?'':'<div class="wnav"><button class="bk" data-langback>← Назад</button></div>'}</div>`;show('wiz');
@@ -1351,7 +1390,7 @@ async function open_(s){const[a,b]=s.split('.');return JSON.parse(dec.decode(awa
 const MSGS=()=>LS.get('m_'+T.id,[]);const setMSGS=m=>LS.set('m_'+T.id,m.slice(-600));
 function me(){return LS.get('me_'+T.id,null)}
 async function send(o){await room();const m={...o,uid:me().uid,n:me().n,e:me().e,ts:Date.now(),id:b64u(crypto.getRandomValues(new Uint8Array(6)))};const L=MSGS();L.push(m);setMSGS(L);onMsg();
- try{await fetch('https://ntfy.sh/'+RTOP,{method:'POST',body:await seal(m)});if(o.k==='t'||o.k==='poll'||o.k==='sos')fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:RTOP+'n',title:'Joliday · '+m.n,message:o.k==='poll'?'🗳️ '+o.q:o.k==='sos'?'🆘 SOS! Нужна помощь':String(o.t).slice(0,120),priority:o.k==='sos'?5:3,click:location.origin+location.pathname})}).catch(()=>{})}catch(e){toast('Нет интернета — отправим позже');m.pend=1;setMSGS(MSGS().map(x=>x.id===m.id?m:x))}}
+ try{await fetch('https://ntfy.sh/'+RTOP,{method:'POST',body:await seal(m)});if(o.k==='t'||o.k==='poll'||o.k==='sos')fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:RTOP+'n',title:'Jolly Day · '+m.n,message:o.k==='poll'?'🗳️ '+o.q:o.k==='sos'?'🆘 SOS! Нужна помощь':String(o.t).slice(0,120),priority:o.k==='sos'?5:3,click:location.origin+location.pathname})}).catch(()=>{})}catch(e){toast('Нет интернета — отправим позже');m.pend=1;setMSGS(MSGS().map(x=>x.id===m.id?m:x))}}
 async function sync(){if(!T)return;await room();const L=MSGS();const ids=new Set(L.map(x=>x.id));const since=LS.get('since_'+T.id,'12h');
  try{const r=await fetch(`https://ntfy.sh/${RTOP}/json?poll=1&since=${since}`);const tx=await r.text();let last=since;for(const line of tx.split('\n')){if(!line.trim())continue;const ev=JSON.parse(line);if(ev.event!=='message')continue;last=ev.id;try{const m=await open_(ev.message);if(!ids.has(m.id)){L.push(m);ids.add(m.id)}}catch(e){}}L.sort((a,b)=>a.ts-b.ts);setMSGS(L);LS.set('since_'+T.id,last)}catch(e){}
  for(const m of MSGS().filter(x=>x.pend&&x.uid===(me()||{}).uid)){try{delete m.pend;await fetch('https://ntfy.sh/'+RTOP,{method:'POST',body:await seal(m)});setMSGS(MSGS().map(x=>x.id===m.id?m:x))}catch(e){break}}onMsg()}
@@ -1399,7 +1438,7 @@ VIEWS.notif=function(){room().then(()=>{const nt=RTOP+'n';page('🔔 Уведо�
  <div class="li"><b>3. Поставьте напоминания о рейсе</b><small>Придут всем, кто подписан: «Пора в аэропорт», «Регистрация закрывается», «Завтра выезд». Сервис принимает напоминания максимум на 3 дня вперёд — нажмите ещё раз ближе к обратному рейсу.</small><button class="act pri" style="width:100%;margin-top:8px" id="nrem">⏰ Поставить напоминания</button><p id="nremm" class="foot"></p></div>
  <button class="act" style="width:100%" id="ntest">🔔 Проверить — прислать тест</button>`);
  $('#ncp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(nt).then(()=>toast('Скопировано'));
- $('#ntest').onclick=()=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:nt,title:'Joliday',message:'✅ Уведомления работают!'})}).then(()=>toast('Отправили')).catch(()=>toast('Нет интернета'));
+ $('#ntest').onclick=()=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:nt,title:'Jolly Day',message:'✅ Уведомления работают!'})}).then(()=>toast('Отправили')).catch(()=>toast('Нет интернета'));
  $('#nrem').onclick=async()=>{const R=[];const o=T.out,b=T.back;if(o.dep){const t=zoned(o.dep,T.home.tz);R.push([t-3*864e5,'🧳 Через 3 дня поездка','Проверьте паспорта, билеты, страховку. Правила въезда — в разделе «Рейс».'],[t-5*3600e3,'🚗 Скоро в аэропорт','Вылет '+o.no+' в '+o.dep.slice(11)+'. Выезжайте с запасом.'],[t-90*6e4,'⛔ Регистрация скоро закроется','Рейс '+o.no+'. Вы уже в аэропорту?'])}if(b.dep){const t=zoned(b.dep,T.dest.tz);R.push([t-20*3600e3,'🧳 Завтра домой','Соберите вещи, проверьте сейф, уточните трансфер.'],[t-5*3600e3,'🏠 Сегодня вылет','Рейс '+b.no+' в '+b.dep.slice(11)+'. Паспорта, зарядки, сейф.'],[t-90*6e4,'⛔ Регистрация скоро закроется','Рейс '+b.no+'.'])}
   const now=Date.now(),ok=R.filter(r=>r[0]>now+6e4&&r[0]-now<70*3600e3),later=R.filter(r=>r[0]-now>=70*3600e3).length;let n=0;for(const r of ok){try{await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:nt,title:r[1],message:r[2],priority:5,delay:String(Math.floor(r[0]/1000))})});n++}catch(e){}}
   $('#nremm').textContent=(R.length?`Поставлено: ${n}.`:'Добавьте рейсы в поездку — тогда появятся напоминания.')+(later?` Ещё ${later} — позже, нажмите снова за 2–3 дня.`:'')}})};
@@ -1410,13 +1449,13 @@ VIEWS.tours=function(){const c=T.dest.name,en=encodeURIComponent,sea=!!tc().mari
  <div class="li"><b>🇷🇺 На русском языке</b><div class="tc-l"><a class="act" href="https://www.google.com/search?q=${en('экскурсии '+c+' на русском sputnik8 OR tripster')}" target="_blank">Спутник8 / Трипстер</a><a class="act" href="https://www.google.com/search?q=${en('экскурсии '+c+' отзывы цены')}" target="_blank">Отзывы и цены</a></div></div>`)};
 /* ---------- PDF для печати ---------- */
 VIEWS.print=function(){const P=tc().pool?buildPlan():[];const h=T.hotel||{};const w=window.open('','_blank');if(!w)return toast('Разрешите всплывающие окна');
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Joliday · ${esc(T.dest.name)}</title><style>body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:#111}h1{margin:0 0 4px}h2{margin:18px 0 6px;font-size:17px;border-bottom:2px solid #7048e8}table{border-collapse:collapse;width:100%}td{padding:4px 6px;border-bottom:1px solid #ddd;vertical-align:top}.big{font-size:20px;font-weight:700}@media print{button{display:none}}</style></head><body>
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Jolly Day · ${esc(T.dest.name)}</title><style>body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:#111}h1{margin:0 0 4px}h2{margin:18px 0 6px;font-size:17px;border-bottom:2px solid #7048e8}table{border-collapse:collapse;width:100%}td{padding:4px 6px;border-bottom:1px solid #ddd;vertical-align:top}.big{font-size:20px;font-weight:700}@media print{button{display:none}}</style></head><body>
  <button onclick="print()" style="padding:10px 16px;font-size:16px;margin-bottom:12px">🖨️ Печать / сохранить PDF</button><h1>${flagE(T.dest.cc)} ${esc(T.dest.name)}</h1><div>${fmtD(T.from)} — ${fmtD(T.to)} · ${esc(T.people.map(p=>p.n).join(', '))}</div>
  <h2>🏨 Отель — показать таксисту</h2><div class="big">${esc(h.name||'')}</div><div>${esc(h.addr||'')}</div>
  <h2>✈️ Рейсы</h2><table>${T.out.dep?`<tr><td>Туда</td><td>${esc(T.out.no)}</td><td>${T.out.dep.replace('T',' ')} → ${T.out.arr.replace('T',' ')}</td></tr>`:''}${T.back.dep?`<tr><td>Обратно</td><td>${esc(T.back.no)}</td><td>${T.back.dep.replace('T',' ')} → ${T.back.arr.replace('T',' ')}</td></tr>`:''}</table>
  <h2>🆘 Экстренные номера</h2><table>${emergList().map(([n,t])=>`<tr><td>${esc(n)}</td><td class="big">${t}</td></tr>`).join('')}${T.op?`<tr><td>${esc(T.op.name)}</td><td class="big">${esc(T.op.tel)}</td></tr>`:''}</table>
  ${P.length?`<h2>🗓️ Программа</h2><table>${P.map((d,i)=>`<tr><td><b>День ${i+1}</b><br>${fmtD(d.s)}</td><td>${d.sl.map(s=>`${s[0]} <b>${esc(s[1])}:</b> ${esc(s[2])}`).join('<br>')}</td></tr>`).join('')}</table>`:''}
- <h2>🗣️ Фразы</h2><table>${(PK()?PK().ph:GEN_PH).map(x=>`<tr><td>${esc(x[0])}</td><td class="big">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table><p style="color:#888">Создано в Joliday</p></body></html>`);w.document.close()};
+ <h2>🗣️ Фразы</h2><table>${(PK()?PK().ph:GEN_PH).map(x=>`<tr><td>${esc(x[0])}</td><td class="big">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table><p style="color:#888">Создано в Jolly Day</p></body></html>`);w.document.close()};
 
 /* ===================== Город: фото, факты ===================== */
 async function cityWiki(){const c=tc();if(c.city&&c.city.v===4)return;const nm=T.dest.name,cn=cName(T.dest.cc);const S=async(l,t)=>J(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`).catch(()=>null);
@@ -1441,7 +1480,7 @@ VIEWS.pack=function(){const kids=T.people.filter(p=>p.age!=='a'),baby=T.people.s
  const hot=W2?W2.mx>=27:Math.abs(T.dest.lat)<28,warm=W2?W2.mx>=20:false,cold=W2?W2.mn<8:false,frost=W2?W2.mn<=0:false,rain=W2?W2.rain>=2:false,uv=W2&&W2.uv?W2.uv>=7:hot;
  const G={'📄 Документы':['🛂 Загранпаспорта всех (срок — минимум 6 месяцев после поездки)','🎫 Билеты, ваучер и страховка — сохранённые копии','🩺 Страховка — номер полиса в телефоне','💳 Две карты разных банков и немного наличных'],
   '👕 Одежда по погоде':[],'💊 Аптечка':['🌡️ Жаропонижающее (детское — по возрасту)','🤕 Обезболивающее','🚽 От диареи и энтеросорбент','🧂 Соли для регидратации','🤧 Антигистаминное (от аллергии)','🚤 От укачивания','🩹 Пластыри, антисептик, бинт','👁️ Капли для глаз и ушей','🌡️ Градусник'],
-  '🔌 Техника':[`🔌 Переходник для розеток: ${PLUG[cc]||'уточните тип розеток'}`,'🔋 Пауэрбанк — только в ручную кладь','🎧 Наушники','📲 Joliday на экране «Домой» + «Скачать для офлайна»']};
+  '🔌 Техника':[`🔌 Переходник для розеток: ${PLUG[cc]||'уточните тип розеток'}`,'🔋 Пауэрбанк — только в ручную кладь','🎧 Наушники','📲 Jolly Day на экране «Домой» + «Скачать для офлайна»']};
  const C=G['👕 Одежда по погоде'];if(hot)C.push('👕 Лёгкая одежда из хлопка и льна','👒 Панамы и кепки','🩴 Сандалии и шлёпанцы');if(warm&&!hot)C.push('🧥 Лёгкая куртка или ветровка на вечер','👟 Удобная обувь для прогулок');if(cold)C.push('🧥 Тёплая куртка','🧶 Свитер или флис','🧣 Шапка и шарф');if(frost)C.push('🧤 Перчатки','🥾 Тёплая непромокаемая обувь');if(rain)C.push('☔ Компактный зонт или дождевик');if(sea)C.push('🩱 Купальники (по 2 на человека)','🏖️ Пляжное полотенце','🤿 Маска для снорклинга');C.push('👟 Удобная обувь для прогулок');
  const M=G['💊 Аптечка'];if(uv||hot)M.push('🧴 Солнцезащитный крем SPF 50+','🧴 Средство после загара (пантенол / алоэ)');if(TROPIC.includes(cc)||hot)M.push('🦟 Репеллент от комаров (особенно для детей)','🐜 Средство от зуда после укусов');if(sea)M.push('🌊 Капли для ушей после моря');
  if(kids.length)G['🧸 Детям']=['🧸 Любимая игрушка для сна','🎧 Мультики и игры офлайн на дорогу','🍪 Перекус и вода в самолёт','🦺 Нарукавники или жилет',...(baby?['🍼 Бутылочки и смесь','🧷 Подгузники на 2 дня в ручную кладь','🚼 Лёгкая коляска','🧻 Влажные салфетки']:[])];
@@ -1456,18 +1495,12 @@ VIEWS.pretty=function(){const c=tc();const S=(c.sights||[]).filter(x=>x.img).map
 /* ===================== Билеты, сайт, телефон у мест ===================== */
 function bookBtns(o){const q=encodeURIComponent((o.local||o.n)+' '+T.dest.name);const out=[];if(o.web)out.push(`<a class="act" href="${esc(/^https?:/.test(o.web)?o.web:'https://'+o.web)}" target="_blank" rel="noopener">🌐 Сайт</a>`);if(o.tel)out.push(`<a class="act" href="tel:${esc(String(o.tel).split(/[;,]/)[0].replace(/[^\d+]/g,''))}">📞 Позвонить</a>`);if(o.book!==false)out.push(`<a class="act" href="https://www.google.com/search?q=${q}+${encodeURIComponent(o.k==='food'||o.a==='restaurant'?'бронь столика':'билеты купить')}" target="_blank">${o.k==='food'||o.a==='restaurant'||o.a==='cafe'?'🍽️ Забронировать':'🎟️ Билеты'}</a>`);out.push(`<a class="act" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank">📷 Фото</a>`);return `<div class="acts" style="grid-template-columns:repeat(${Math.min(4,out.length)},minmax(0,1fr))">${out.join('')}</div>`}
 /* ===================== Офлайн ===================== */
-async function offlineAll(cb){const ks=['food','pharm','med','shop','fuel','police','beach','kids','sight','museum','culture','mall','money','halal','worship','home','night','spa','fire'].filter(k=>NEAR[k]);let n=0;const tot=ks.length+4;const st=()=>cb&&cb(Math.round(++n/tot*100));
- await loadAll().catch(()=>{});st();await cityWiki().catch(()=>{});st();await poolLoad().catch(()=>{});st();await embLoad().catch(()=>{});st();for(const k of ks){await nearLoad(k).catch(()=>{});st()}
- const imgs=[...(tc().sights||[]).map(x=>x.img),...((tc().pool&&tc().pool.d)||[]).map(x=>x.img),tc().city&&tc().city.img].filter(Boolean);await Promise.allSettled(imgs.slice(0,80).map(u=>fetch(u,{mode:'no-cors'})));LS.set('off_'+T.id,Date.now())}
-VIEWS.offline=function(){const t=LS.get('off_'+T.id,0);page('⬇️ Без интернета',`<div class="card"><b>${t?'✅ Сохранено '+new Date(t).toLocaleString('ru'):'Сохраните путеводитель в телефон'}</b><p style="margin:6px 0 0;font-weight:600">Без интернета будут работать: программа по дням, места рядом с отелем (все категории), адрес отеля для таксиста, SOS и номера, посольство, фразы, документы, курс валют (последний), календарь, погода (последний прогноз), что взять, фото мест, 50+ игр для детей.</p></div><button class="bigbtn" style="background:var(--c1);color:#fff" id="offgo">⬇️ Скачать всё сейчас</button><div id="offp" class="foot"></div><div class="li"><b>Что нужно интернет</b><p>Маршрут в Google Картах, чат семьи и «Где наши», новые места и перевод на другие языки. Как только интернет появится — всё обновится само.</p></div>`);
- $('#offgo').onclick=async()=>{$('#offgo').disabled=true;await offlineAll(p=>{const el=$('#offp');if(el)el.textContent='Загружаем… '+p+'%'});const el=$('#offp');if(el)el.textContent='✅ Готово! Теперь всё работает без интернета.';toast('✅ Сохранено для офлайна')}};
 function netBanner(){let b=document.getElementById('netb');if(!b){b=document.createElement('div');b.id='netb';b.textContent='📴 Нет интернета — работаем на сохранённых данных';$('#app').appendChild(b)}b.style.display=navigator.onLine?'none':'block'}
 addEventListener('online',()=>{netBanner();if(T)sync&&sync()});addEventListener('offline',netBanner);setTimeout(netBanner,500);
 
 /* ===================== Экономия трафика ===================== */
 function ecoAuto(){const c=navigator.connection||{};return !!(c.saveData||/(^|-)2g/.test(c.effectiveType||''))}
 const ECO=()=>{const s=LS.get('eco','auto');return s==='on'||(s==='auto'&&ecoAuto())};
-const onWifi=()=>{const c=navigator.connection;if(!c||!c.type)return !ecoAuto();return c.type==='wifi'||c.type==='ethernet'};
 function img(src,cls){return !src?'':ECO()?`<button class="ecoimg ${cls||''}" data-eimg="${esc(src)}">📷 Показать фото</button>`:`<img class="${cls||''}" src="${esc(src)}" loading="lazy" alt="">`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eimg]');if(b){const i=document.createElement('img');i.src=b.dataset.eimg;i.className=b.className.replace('ecoimg','');i.loading='lazy';b.replaceWith(i)}});
 VIEWS.eco=function(){const s=LS.get('eco','auto');page('🪶 Лёгкий режим',`<div class="card"><b>Экономия интернета</b><p style="margin:6px 0 0;font-weight:600">В лёгком режиме фото и карта загружаются только по нажатию, а данные обновляются реже. Всё остальное работает так же.</p></div>
@@ -1535,6 +1568,12 @@ VIEWS.lost=function(){const K=T.people.filter(p=>p.age!=='a');const ph=LS.get('p
  const P=K.length?K:T.people;$('#s-page').onclick=e=>{const b=e.target.closest('[data-lost]');if(!b)return;const p1=$('#lp1').value.trim(),p2=$('#lp2').value.trim();LS.set('ph_'+T.id,[p1,p2]);const p=P[+b.dataset.lost],h=T.hotel||{};const lp=LOSTPH[T.dest.cc];
   showFull(`<div class="lostc notranslate"><div style="font-size:60px">${p.e}</div><div class="big">${esc(p.n)}</div><p class="lpb">I am lost. Please call my parents.</p>${lp?`<p class="lpb">${esc(lp)}</p>`:''}<p class="lpb">Я потерялся. Позвоните моим родителям.</p>${[p1,p2].filter(Boolean).map(x=>`<a class="lph" href="tel:${x.replace(/[^\d+]/g,'')}">📞 ${esc(x)}</a>`).join('')}<p class="ru">🏨 ${esc(h.name||'')}<br>${esc(h.addr||'')}</p></div>`)}};
 /* ===================== Переводчик ===================== */
+const conversationExample={
+ ru:'Извините, где ближайшая аптека?',
+ kk:'Кешіріңіз, ең жақын дәріхана қай жерде?',
+ ar:'عذرًا، أين أقرب صيدلية؟',
+ tr:'Affedersiniz, en yakın eczane nerede?'
+};
 function commonTranslation(text,from,to){
  if(from===to||from!=='ru'&&to!=='ru')return '';
  const local=from==='ru'?to:from;
@@ -1542,6 +1581,7 @@ function commonTranslation(text,from,to){
  const current=PK();
  const packs=current&&family.includes(current)?[current,...family.filter(pack=>pack!==current)]:family;
  const normalize=value=>value.toLocaleLowerCase().normalize('NFC').replace(/[?!؟！？。、.]+$/u,'').trim();
+ if(conversationExample[from]&&conversationExample[to]&&normalize(text)===normalize(conversationExample[from]))return conversationExample[to];
  const index=from==='ru'?0:1;
  const phrase=[...packs.flatMap(pack=>pack.ph),...(local==='en'?GEN_PH:[])].find(row=>normalize(row[index])===normalize(text));
  return phrase?.[1-index]||'';
@@ -1550,13 +1590,18 @@ VIEWS.trans=function(){
  const tr=travelTranslation, local=tr.code(PK()?.lang||'en');
  const own=tr.code(LS.get('lang','ru'));
  const codes=[...new Set([own,local,'ru','kk','en','ar','tr','uz','zh-CN','zh-TW','de','fr','es','it','th','vi','az','ka','ja','ko','pt'])];
+ const destination=local===own?'en':local;
  const options=value=>codes.map(code=>`<option value="${esc(code)}" ${code===value?'selected':''}>${esc(tr.languageName(code))}</option>`).join('');
- page('Переводчик',`<div class="j-page-intro"><h3>Разговор в поездке</h3><p>Напишите или продиктуйте фразу. Поменяйте языки местами, чтобы понять ответ.</p></div>
+ page('Переводчик',`<div class="j-page-intro"><h3>Разговор в поездке</h3><p>Напишите или продиктуйте фразу. Укажите, кто говорит. Проверьте распознанную фразу перед переводом.</p></div>
   <form class="card j-trans" id="t-form">
+   <div class="acts2 j-talk-tabs" aria-label="Кто говорит">
+    <button class="act pri" type="button" id="t-my-turn" aria-pressed="true">Говорю я</button>
+    <button class="act" type="button" id="t-other-turn" aria-pressed="false">Говорит собеседник</button>
+   </div>
    <div class="j-trans-languages">
     <label>С языка<select class="inp" id="t-source">${options(own)}</select></label>
     <button class="act" id="t-swap" type="button" aria-label="Поменять языки местами">⇄</button>
-    <label>На язык<select class="inp" id="t-target">${options(local===own?'en':local)}</select></label>
+    <label>На язык<select class="inp" id="t-target">${options(destination)}</select></label>
    </div>
    <label class="lab" for="tq">Ваша фраза</label>
    <textarea class="inp notranslate" id="tq" rows="3" maxlength="1000" dir="auto" placeholder="Например, как пройти к ближайшей аптеке?"></textarea>
@@ -1566,15 +1611,16 @@ VIEWS.trans=function(){
    <div class="j-trans-result" id="t-result" hidden>
     <span class="j-step" id="t-model"></span>
     <p class="notranslate" id="t-output" dir="auto"></p>
-    <div class="acts"><button class="act pri" id="t-play" type="button">Послушать</button><button class="act" id="t-slow" type="button">Медленно</button><button class="act" id="t-copy" type="button">Копировать</button></div>
+    <div class="acts"><button class="act pri" id="t-play" type="button">Послушать</button><button class="act" id="t-slow" type="button">Медленно</button><button class="act" id="t-display" type="button">На весь экран</button></div><button class="act" id="t-copy" type="button">Копировать</button>
     <p class="j-trans-status" id="t-voice-state" role="status"></p>
    </div>
   </form>
-  <div class="acts2"><button class="act" data-v="phrases">Разговорник</button><a class="act" id="t-camera" target="_blank" rel="noopener noreferrer">Камера в Google ↗</a></div>`);
+  <div class="acts2"><button class="act" data-v="phrases">Разговорник</button><a class="act" id="t-camera" target="_blank" rel="noopener noreferrer">Камера в Google ↗</a></div><button class="act j-voice-demo" id="t-voice-demo">Проверить произношение</button>`);
  const form=$('#t-form'), input=$('#tq'), source=$('#t-source'), target=$('#t-target');
  const status=$('#t-state'), result=$('#t-result'), output=$('#t-output'), web=$('#t-web'), go=$('#tgo');
  const mic=$('#tmic'), camera=$('#t-camera');
- let work=null, recognizer=null, translated='';
+ let work=null, recognizer=null, translated='', myLanguage=own, otherLanguage=destination;
+ const me=$('#t-my-turn'), other=$('#t-other-turn');
  const updateCamera=()=>camera.href=tr.google('auto',source.value,'','images');
  const clear=()=>{
   work?.abort();
@@ -1587,10 +1633,21 @@ VIEWS.trans=function(){
   travelSpeech.stop();
  };
  updateCamera();
- source.onchange=target.onchange=()=>{clear();updateCamera()};
+ const voiceButtons=mine=>{
+  me.setAttribute('aria-pressed',String(mine));
+  other.setAttribute('aria-pressed',String(!mine));
+  me.classList.toggle('pri',mine);
+  other.classList.toggle('pri',!mine);
+ };
+ source.onchange=target.onchange=()=>{
+  const mine=me.getAttribute('aria-pressed')==='true';
+  [myLanguage,otherLanguage]=mine?[source.value,target.value]:[target.value,source.value];
+  clear();updateCamera();
+ };
  input.oninput=clear;
  $('#t-swap').onclick=()=>{
   [source.value,target.value]=[target.value,source.value];
+  voiceButtons(other.getAttribute('aria-pressed')==='true');
   if(translated)input.value=translated;
   clear();
   updateCamera();
@@ -1633,11 +1690,27 @@ VIEWS.trans=function(){
  },{slow});
  $('#t-play').onclick=()=>speak(false);
  $('#t-slow').onclick=()=>speak(true);
+ $('#t-display').onclick=()=>{
+  const text=translated, lang=tr.spokenLanguage(target.value);
+  showFull(`<div class="j-phrase-dialog"><p class="j-eyebrow">Перевод</p><div class="big notranslate" dir="auto" lang="${esc(lang)}">${esc(text)}</div><div class="acts2"><button class="act pri" id="j-large-play">Послушать</button><button class="act" data-fx>Вернуться</button></div><p role="status" id="j-large-status"></p></div>`);
+  $('#j-large-play').onclick=()=>travelSpeech.speak(text,lang,value=>{$('#j-large-status').textContent=value});
+ };
+ $('#t-voice-demo').onclick=()=>{
+  const languages=['kk','ar','tr'];
+  showFull(`<div class="j-phrase-dialog"><p class="j-eyebrow">Проба голоса</p><div class="ru">${esc(conversationExample.ru)}</div><div class="acts j-voice-buttons">${languages.map(code=>`<button class="act" data-demo-voice="${code}">${esc(tr.languageName(code))}</button>`).join('')}</div><div class="big notranslate" dir="auto" id="j-example"></div><p role="status" id="j-example-status"></p><p class="foot">Проверка использует голоса этого устройства.</p></div>`);
+  for(const button of $('#fullin').querySelectorAll('[data-demo-voice]')){
+   button.onclick=()=>{
+    const code=button.dataset.demoVoice, text=conversationExample[code], lang=tr.spokenLanguage(code);
+    $('#j-example').textContent=text;$('#j-example').lang=lang;
+    travelSpeech.speak(text,lang,value=>{$('#j-example-status').textContent=value});
+   };
+  }
+ };
  $('#t-copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(translated);toast('Перевод скопирован')}
   catch(error){toast('Выделите текст, чтобы скопировать')}
  };
- mic.onclick=()=>{
+ const dictate=()=>{
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){
    status.textContent='Диктовка недоступна. Введите фразу или откройте Google Переводчик.';
@@ -1660,6 +1733,17 @@ VIEWS.trans=function(){
   recognition.onend=()=>{recognizer=null;if(form.isConnected)mic.textContent='Диктовать'};
   try{recognition.start()}catch(error){recognizer=null;status.textContent='Микрофон сейчас недоступен.'}
  };
+ const chooseSpeaker=mine=>{
+  if(recognizer){const old=recognizer;recognizer=null;old.onend=old.onresult=old.onerror=old.onstart=null;old.abort();mic.textContent='Диктовать'}
+  source.value=mine?myLanguage:otherLanguage;
+  target.value=mine?otherLanguage:myLanguage;
+  voiceButtons(mine);
+  clear();updateCamera();
+  dictate();
+ };
+ mic.onclick=dictate;
+ me.onclick=()=>chooseSpeaker(true);
+ other.onclick=()=>chooseSpeaker(false);
  leaveTranslation=()=>{work?.abort();recognizer?.abort();travelSpeech.stop();};
 };
 /* ===================== Такси и цены ===================== */
@@ -1680,15 +1764,15 @@ VIEWS.today=function(){const s=todayStr(),f=fcDay(s),A=alertsFor(s);const P=tc()
  <div class="tc-l"><button class="act" data-v="sun">🧴 Солнце и вода</button><button class="act" data-v="diary">📔 Дневник дня</button></div>`)};
 /* ===================== Солнце и вода (таймеры) ===================== */
 const TM=()=>LS.get('tm_'+T.id,{});
-function tmTick(){if(!T)return;const t=TM();let ch=0;for(const[k,v] of Object.entries(t)){if(v&&Date.now()>=v.end){const n=k==='sun'?'🧴 Пора обновить солнцезащитный крем!':'💧 Пора попить воды!';toast(n);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}beep(880,.15);setTimeout(()=>beep(1175,.2),180);try{if(Notification.permission==='granted')new Notification('Joliday',{body:n})}catch(e){}t[k]={end:Date.now()+v.min*6e4,min:v.min};ch=1}}if(ch)LS.set('tm_'+T.id,t);const el=$('#tmst');if(el)el.innerHTML=tmTxt()}
+function tmTick(){if(!T)return;const t=TM();let ch=0;for(const[k,v] of Object.entries(t)){if(v&&Date.now()>=v.end){const n=k==='sun'?'🧴 Пора обновить солнцезащитный крем!':'💧 Пора попить воды!';toast(n);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}beep(880,.15);setTimeout(()=>beep(1175,.2),180);try{if(Notification.permission==='granted')new Notification('Jolly Day',{body:n})}catch(e){}t[k]={end:Date.now()+v.min*6e4,min:v.min};ch=1}}if(ch)LS.set('tm_'+T.id,t);const el=$('#tmst');if(el)el.innerHTML=tmTxt()}
 setInterval(tmTick,20000);
 const tmTxt=()=>{const t=TM();return ['sun','water'].map(k=>t[k]?`${k==='sun'?'🧴 Крем':'💧 Вода'}: через ${Math.max(0,Math.round((t[k].end-Date.now())/6e4))} мин`:'').filter(Boolean).join(' · ')||'Таймеры выключены'};
 VIEWS.sun=function(){const s=todayStr(),f=fcDay(s);const uv=f?Math.round(f.uv||0):null;page('🧴 Солнце и вода',`<div class="card grad"><b>${uv!==null?`УФ‑индекс сегодня: ${uv} — ${uv>=8?'очень высокий ☀️':uv>=6?'высокий':uv>=3?'умеренный':'низкий'}`:'УФ‑индекс появится с интернетом'}</b><p style="margin:6px 0 0;font-weight:600">${uv>=6?'Детям — крем SPF 50+, панама, футболка для купания. С 11 до 15 — в тени.':'Крем всё равно нужен на море и в горах.'}</p></div>
  <p id="tmst" class="foot" style="font-size:15px;font-weight:800">${tmTxt()}</p>
  <button class="bigbtn" style="background:#f08c00;color:#fff" data-tm="sun|120">🧴 Крем — напоминать каждые 2 часа</button><button class="bigbtn" style="background:#1c7ed6;color:#fff;margin-top:8px" data-tm="water|45">💧 Вода детям — каждые 45 минут</button><button class="act" style="width:100%;margin-top:8px" data-tm="off">⏹️ Выключить напоминания</button>
- <p class="foot">Напоминания приходят, пока Joliday открыт (звук и вибрация). Чтобы приходили и при закрытом приложении — включите «🔔 Напоминания» через ntfy.</p>`)};
+ <p class="foot">Напоминания приходят, пока Jolly Day открыт (звук и вибрация). Чтобы приходили и при закрытом приложении — включите «🔔 Напоминания» через ntfy.</p>`)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const t=TM();if(b.dataset.tm==='off'){LS.set('tm_'+T.id,{});toast('Выключено')}else{const[k,m]=b.dataset.tm.split('|');t[k]={end:Date.now()+m*6e4,min:+m};LS.set('tm_'+T.id,t);toast('Включено');try{Notification.requestPermission&&Notification.requestPermission()}catch(er){}
- if(RTOP)[1,2,3].forEach(i=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:RTOP+'n',title:'Joliday',message:k==='sun'?'🧴 Пора обновить крем':'💧 Пора попить воды',delay:String(Math.floor((Date.now()+i*m*6e4)/1000))})}).catch(()=>{}))}const el=$('#tmst');if(el)el.innerHTML=tmTxt()});
+ if(RTOP)[1,2,3].forEach(i=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:RTOP+'n',title:'Jolly Day',message:k==='sun'?'🧴 Пора обновить крем':'💧 Пора попить воды',delay:String(Math.floor((Date.now()+i*m*6e4)/1000))})}).catch(()=>{}))}const el=$('#tmst');if(el)el.innerHTML=tmTxt()});
 /* ===================== Фотоальбом (общий, зашифрованный) ===================== */
 const IDB2=()=>new Promise((ok,no)=>{const r=indexedDB.open('voyalo',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id'});if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function phPut(o){const db=await IDB2();return new Promise(ok=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(o);tx.oncomplete=ok})}
@@ -1708,15 +1792,15 @@ VIEWS.diary=function(sel){const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))day
  <button class="act pri" style="width:100%" id="diash">📤 Поделиться всей историей поездки</button>`);
  const save=()=>{const D2=LS.get('dia_'+T.id,{});D2[sel]={t:$('#diat').value,m:(document.querySelector('[data-mood].on')||{}).dataset?.mood||''};LS.set('dia_'+T.id,D2)};$('#diat').oninput=save;
  $('#s-page').onclick=e=>{const m=e.target.closest('[data-mood]');if(m){document.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('on',x===m));save();return}const d=e.target.closest('[data-dia]');if(d){save();history.back();setTimeout(()=>VIEWS.diary(d.dataset.dia),60)}};
- $('#diash').onclick=()=>{save();const D2=LS.get('dia_'+T.id,{});const txt=`📔 Наша поездка: ${T.dest.name} ${flagE(T.dest.cc)}\n${fmtD(T.from)} — ${fmtD(T.to)}\n\n`+days.filter(s=>D2[s]&&(D2[s].t||D2[s].m)).map((s,i)=>`${fmtD(s)} ${D2[s].m||''}\n${D2[s].t}`).join('\n\n')+'\n\n— Joliday';if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast('Скопировано')}}};
+ $('#diash').onclick=()=>{save();const D2=LS.get('dia_'+T.id,{});const txt=`📔 Наша поездка: ${T.dest.name} ${flagE(T.dest.cc)}\n${fmtD(T.from)} — ${fmtD(T.to)}\n\n`+days.filter(s=>D2[s]&&(D2[s].t||D2[s].m)).map((s,i)=>`${fmtD(s)} ${D2[s].m||''}\n${D2[s].t}`).join('\n\n')+'\n\n— Jolly Day';if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast('Скопировано')}}};
 /* ===================== Открытка родным ===================== */
 VIEWS.card=async function(){page('💌 Открытка родным',`<p class="foot" style="margin-top:0">Красивая открытка с фото города, погодой и днём поездки — отправьте бабушкам и дедушкам.</p><input class="inp" id="pcm" placeholder="Текст: Привет из ${esc(T.dest.name)}! Скучаем 💛" maxlength="60"><button class="act pri" style="width:100%;margin-top:8px" id="pcgo">🎨 Сделать открытку</button><div id="pcout" style="margin-top:10px"></div>`);
  $('#pcgo').onclick=async()=>{const W2=1080,H2=1350,cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const g=cv.getContext('2d');const pk=PK(),cs=pk?pk.c:['#7048e8','#e64980','#1c7ed6'];const gr=g.createLinearGradient(0,0,W2,H2);gr.addColorStop(0,cs[0]);gr.addColorStop(1,cs[1]==='#f8f9fa'?cs[2]:cs[1]);g.fillStyle=gr;g.fillRect(0,0,W2,H2);
   const src=(heroImgs()[Math.floor(Date.now()/6e4)%Math.max(1,heroImgs().length)])||'';if(src){try{const im=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});const k=Math.max(W2/im.width,(H2*.68)/im.height);g.drawImage(im,(W2-im.width*k)/2,0,im.width*k,im.height*k)}catch(e){}}
   const sh=g.createLinearGradient(0,H2*.4,0,H2);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=sh;g.fillRect(0,0,W2,H2);g.fillStyle='#fff';g.textAlign='left';
   g.font='bold 54px Georgia,serif';g.fillText('Привет из',60,H2-420);g.font='bold 120px Georgia,serif';g.fillText(T.dest.name,60,H2-300);const st=tripState(),f=fcDay(todayStr());g.font='600 44px system-ui,sans-serif';g.fillText([st.k==='during'?`День ${st.day} из ${st.total}`:fmtD(T.from)+' — '+fmtD(T.to),f?`${f.mx}° ${WMO(f.c)[0]}`:''].filter(Boolean).join('  ·  '),60,H2-220);
-  g.font='600 46px system-ui,sans-serif';g.fillText(($('#pcm').value||'Скучаем и обнимаем! 💛').slice(0,60),60,H2-150);g.font='64px system-ui';g.fillText(T.people.map(p=>p.e).join(' '),60,H2-60);g.font='600 28px system-ui';g.textAlign='right';g.fillText('Joliday',W2-40,H2-40);
-  cv.toBlob(b=>{const u=URL.createObjectURL(b);$('#pcout').innerHTML=`<img src="${u}" style="width:100%;border-radius:18px"><button class="act pri" style="width:100%;margin-top:8px" id="pcsh">📤 Отправить</button><a class="act" style="width:100%;margin-top:6px" href="${u}" download="voyalo-${T.dest.name}.jpg">⬇️ Сохранить</a>`;$('#pcsh').onclick=()=>{const fl=new File([b],'voyalo.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl],text:'Привет из '+T.dest.name+'!'}).catch(()=>{});else toast('Нажмите «Сохранить» и отправьте из галереи')}},'image/jpeg',.88)}};
+  g.font='600 46px system-ui,sans-serif';g.fillText(($('#pcm').value||'Скучаем и обнимаем! 💛').slice(0,60),60,H2-150);g.font='64px system-ui';g.fillText(T.people.map(p=>p.e).join(' '),60,H2-60);g.font='600 28px system-ui';g.textAlign='right';g.fillText('Jolly Day',W2-40,H2-40);
+  cv.toBlob(b=>{const u=URL.createObjectURL(b);$('#pcout').innerHTML=`<img src="${u}" style="width:100%;border-radius:18px"><button class="act pri" style="width:100%;margin-top:8px" id="pcsh">📤 Отправить</button><a class="act" style="width:100%;margin-top:6px" href="${u}" download="jolly-day-${T.dest.name}.jpg">⬇️ Сохранить</a>`;$('#pcsh').onclick=()=>{const fl=new File([b],'jolly-day.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl],text:'Привет из '+T.dest.name+'!'}).catch(()=>{});else toast('Нажмите «Сохранить» и отправьте из галереи')}},'image/jpeg',.88)}};
 /* ===================== Роли в семье ===================== */
 const ROLES=[['docs','🛂','Документы и билеты'],['money','💰','Деньги и расходы'],['kids','🧒','Дети на пляже'],['med','💊','Аптечка'],['nav','🧭','Маршруты и такси'],['photo','📸','Фото и дневник'],['food','🍽️','Еда и рестораны'],['time','⏰','Время и сборы']];
 function rolesNow(){const L=(typeof MSGS==='function'?MSGS():[]).filter(m=>m.k==='roles');return L.length?L[L.length-1].r:LS.get('roles_'+T.id,{})}
@@ -1852,6 +1936,7 @@ function rescue(msg){if(document.getElementById('rescue'))return;const d=documen
 window.addEventListener('error',e=>{BOOTERR=(e.message||'')+' @'+(e.lineno||'');if(!visibleScr())setTimeout(()=>{if(!visibleScr())rescue(BOOTERR)},300)});
 window.addEventListener('unhandledrejection',e=>{BOOTERR=String(e.reason&&e.reason.message||e.reason)});
 setTimeout(()=>{if(!visibleScr()){try{if(curTrip())openGuide();else{renderLand();show('land')}}catch(e){BOOTERR=e.message}setTimeout(()=>{if(!visibleScr())rescue(BOOTERR||'Экран не открылся')},800)}},3500);
+installJourneyFeatures();
 (function init(){gte();const m=location.hash.match(/#trip=([\w-]+)/);if(m){try{const t=b64d(m[1]);const i=TRIPS.findIndex(x=>x.id===t.id);if(i>=0)TRIPS[i]={...t,cache:TRIPS[i].cache};else TRIPS.push(t);CUR=t.id;saveTrips();history.replaceState(null,'',location.pathname);toast('Путеводитель добавлен в «Мои поездки»')}catch(e){}}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  if(!LS.get('lang',null)&&!m&&detectLang()!=='ru'){renderLang(true);return}

@@ -258,3 +258,35 @@ button, a, input, select, textarea { touch-action: manipulation; }
   .j-header { flex-wrap: wrap; padding-block: calc(9px + var(--safe-t)) 8px; gap: 7px; }
   .j-toplinks button, .j-toplinks a { font-size: 12px; padding-inline: 7px; }
 }
+
+/* Trip dashboard and local planning. */
+.j-stage { padding: 17px; }
+.j-stage h2 { margin: 0 0 5px; color: var(--deep); font: 400 clamp(28px, 5.5vw, 39px)/1.07 var(--display); letter-spacing: -.035em; }
+.j-stage p { margin: 5px 0 8px; color: var(--subtle); line-height: 1.4; }
+.j-stage p.j-step { margin-top: 0; }
+.j-stage-detail { display: grid; gap: 6px; padding-top: 4px; font-size: 14px; }
+.j-stage-time { color: var(--forest); font-size: 17px; }
+.j-stage-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.j-stage-actions .act, .j-talk-tabs .act { min-height: 44px; }
+.j-section-note, .j-plan-card p { color: var(--subtle); line-height: 1.5; font-size: 14px; }
+.j-plan-card p { margin: 4px 0; }
+.j-add-planned { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px; margin: 12px 0; }
+.j-add-planned label { display: grid; gap: 4px; font-size: 13px; font-weight: 730; }
+.j-add-planned .act { min-height: 43px; }
+.j-personal-list { margin: 15px 0; padding-inline-start: 24px; }
+.j-personal-list li::marker { color: var(--forest); }
+.j-personal-list .act:disabled { opacity: .35; cursor: default; }
+.j-save-place { margin-top: 7px; }
+.j-save-place[aria-pressed="true"] { background: var(--forest); color: #fff; }
+.j-map-place .j-save-place { margin-top: 0; }
+#j-map-places h3 { font: 400 23px var(--display); margin-bottom: 9px; }
+.j-offline-list { padding: 0; margin: 0; list-style: none; }
+.j-offline-list li { display:flex; align-items: start; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.j-offline-list strong { color: var(--subtle); text-align: end; font-size: 13px; }
+.j-offline-list .j-ready { color: var(--forest); }
+.j-talk-tabs { margin: 0 0 14px; }
+.j-voice-buttons { margin: 16px 0; }
+.j-voice-demo, #t-copy { margin-top: 10px; }
+@media (max-width: 360px) {
+ .j-add-planned { grid-template-columns: 1fr; }
+}

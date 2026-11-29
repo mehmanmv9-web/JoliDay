@@ -33,3 +33,7 @@
 #vault-preview::backdrop { background: rgb(17 46 41 / 60%); }
 #vault-preview-body img { display: block; margin: 12px auto 0; max-width: 100%; max-height: 68dvh; object-fit: contain; }
 #vault-preview-body iframe { margin-top: 12px; width: 100%; height: min(60dvh, 660px); border: 1px solid var(--line); border-radius: 8px; }
+.vault-migration { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vault-migration summary { font-weight: 750; cursor: pointer; }
+.vault-secondary:disabled { opacity: .62; cursor: default; }
+#vault-preview-body > .vault-secondary { margin-top: 10px; }

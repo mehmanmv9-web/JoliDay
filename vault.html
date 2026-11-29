@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16463f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; frame-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
-<title>Хранилище паспортов · Joliday</title>
+<title>Хранилище паспортов · Jolly Day</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="editorial.css">
 <link rel="stylesheet" href="vault.css">
@@ -13,7 +13,7 @@
 </head>
 <body class="vault-page">
 <header class="j-header j-shell">
-  <a class="j-brand" href="./"><span class="j-mark" aria-hidden="true"></span>Joliday</a>
+  <a class="j-brand" href="./"><span class="j-mark" aria-hidden="true"></span>Jolly Day</a>
   <a class="vault-link" href="./">К поездкам</a>
 </header>
 <main class="vault-main">
@@ -37,9 +37,15 @@
     <p class="vault-hint">JPG, PNG, WebP или PDF до 12 МБ.</p>
     <ul class="vault-files" id="vault-files"></ul>
     <p id="vault-empty" class="vault-hint" hidden>Здесь появятся ваши копии документов.</p>
+    <details id="import" class="vault-migration">
+      <summary>Перенести из старых документов</summary>
+      <p class="vault-hint">Выберите файл, чтобы создать зашифрованную копию. Откройте её и проверьте, прежде чем удалить старый файл.</p>
+      <ul class="vault-files" id="legacy-files"></ul>
+      <p class="vault-hint" id="legacy-empty" hidden></p>
+    </details>
   </section>
   <p id="vault-status" class="vault-status" role="status" aria-live="polite"></p>
-  <p class="vault-hint vault-footer">Храните оригиналы отдельно. Если очистить данные сайта, копии из хранилища исчезнут. Файлы из раздела «Билеты и ваучеры» сохраняются отдельно.</p>
+  <p class="vault-hint vault-footer">Храните оригиналы отдельно. Если очистить данные сайта, копии из хранилища исчезнут. Ранее сохранённые файлы доступны в обычных документах, пока вы сами их не удалите.</p>
   <noscript><p>Для шифрования и открытия хранилища в браузере нужен JavaScript.</p></noscript>
 </main>
 <dialog id="vault-preview" aria-labelledby="vault-preview-title">
