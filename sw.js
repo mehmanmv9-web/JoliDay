@@ -1,9 +1,9 @@
 const prefix = 'joliday:' + self.registration.scope + ':';
-const coreCache = prefix + 'core-7';
+const coreCache = prefix + 'core-8';
 const dataCache = prefix + 'data-1';
 const core = ['index.html', 'editorial.css', 'journey.js', 'experiences.js', 'place-catalog.js', 'trip-film.js', 'city-cover.js', 'speech.js', 'joliday-coast.jpg',
   'cover-almaty-day.jpg', 'cover-almaty-night.jpg', 'cover-dubai-day.jpg', 'cover-dubai-night.jpg',
-  'vault.html', 'vault.js', 'vault.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+  'vault.html', 'vault-language.js', 'vault.js', 'vault.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 const indexUrl = new URL('index.html', self.registration.scope).href;
 const vaultUrl = new URL('vault.html', self.registration.scope).href;
 const coreUrls = new Set(core.map(file => new URL(file, self.registration.scope).href));

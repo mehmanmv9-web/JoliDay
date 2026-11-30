@@ -80,7 +80,7 @@ const travelSpeech = (() => {
 const travelTranslation = (() => {
   const locale = {ar:'ar-AE', en:'en-US', es:'es-ES', fr:'fr-FR', it:'it-IT', kk:'kk-KZ',
     ru:'ru-RU', tr:'tr-TR', th:'th-TH', uz:'uz-UZ', az:'az-AZ', ka:'ka-GE', vi:'vi-VN',
-    de:'de-DE', ko:'ko-KR', ja:'ja-JP', 'zh-CN':'zh-CN', 'zh-TW':'zh-TW', pt:'pt-PT'};
+    de:'de-DE', be:'be-BY', ky:'ky-KG', tg:'tg-TJ', uk:'uk-UA', ko:'ko-KR', ja:'ja-JP', 'zh-CN':'zh-CN', 'zh-TW':'zh-TW', pt:'pt-PT'};
   const names = new Intl.DisplayNames(['ru'], {type:'language'});
   const code = value => {
     if (/^zh.*(?:tw|hant|hk)/i.test(value)) return 'zh-TW';

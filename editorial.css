@@ -452,3 +452,41 @@ button, a, input, select, textarea { touch-action: manipulation; }
 @media(max-width:365px){.j-weather-nudge{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.j-city-atmosphere,.j-city-photo{animation:none!important;transition:none!important}}
 html.eco .j-city-atmosphere { animation:none!important }
+
+/* Language picker */
+.j-lang-trigger, .j-toplinks .j-lang-trigger {
+ display:inline-flex; align-items:center; gap:7px; min-height:42px;
+ padding:7px 11px; border:1px solid var(--line); border-radius:12px;
+ color:var(--deep); background:var(--surface); font-size:13px; font-weight:700;
+ white-space:nowrap;
+}
+.j-home-language { display:flex; justify-content:flex-end; margin:0 0 9px; }
+.j-place-intro { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.j-language-dialog {
+ position:fixed; inset:0; margin:auto; width:min(calc(100% - 28px),550px);
+ max-height:min(85dvh,740px); padding:0 14px 16px; overflow:auto;
+ border:1px solid var(--line); border-radius:21px; color:var(--deep); background:var(--surface);
+ text-align:left; box-shadow:0 16px 55px #112d2b38;
+}
+.j-language-dialog::backdrop { background:#102824a0; }
+.j-lang-head {
+ position:sticky; top:0; display:flex; align-items:center; justify-content:space-between;
+ gap:10px; padding:13px 0 12px; background:var(--surface); z-index:1;
+}
+.j-lang-head h2 { margin:0; font:400 29px/1.1 var(--display); }
+.j-lang-close {
+ border:1px solid var(--line); border-radius:11px; width:42px; height:42px;
+ color:var(--deep); background:#eff3ed; flex:none;
+}
+.j-lang-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.j-lang-list button {
+ min-height:47px; display:flex; align-items:center; justify-content:space-between;
+ text-align:left; gap:4px; padding:7px 9px; border:1px solid var(--line);
+ border-radius:10px; color:var(--deep); background:white; font-size:13px; font-weight:700;
+ overflow-wrap:anywhere;
+}
+.j-lang-list button[aria-pressed="true"] { border-color:#3d7469; background:#edf4ef; }
+.j-lang-list small { display:block; margin-top:2px; color:var(--subtle); font-size:11px; }
+.j-lang-more { margin-top:12px; }
+.j-lang-more summary { padding:8px 0; font-size:13px; font-weight:700; cursor:pointer; }
+[dir="rtl"] .ph .bk, [dir="rtl"] .j-feature-cta > span[aria-hidden] { transform:scaleX(-1); }

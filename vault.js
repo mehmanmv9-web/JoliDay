@@ -74,18 +74,18 @@ async function showLock() {
   if (generationAtStart !== generation || key) return;
   const creating = !config;
   auth.hidden = false;
-  get('vault-auth-title').textContent = creating ? 'Создайте пароль' : 'Откройте хранилище';
+  get('vault-auth-title').textContent = creating ? vaultText('createPassword') : vaultText('unlockTitle');
   get('vault-confirm-row').hidden = !creating;
   get('vault-confirm').required = creating;
   get('vault-password').minLength = creating ? 12 : 1;
-  get('vault-submit').textContent = creating ? 'Создать хранилище' : 'Разблокировать';
+  get('vault-submit').textContent = creating ? vaultText('createVault') : vaultText('unlock');
 }
 
 function clearPreview() {
   previewEpoch++;
   if (preview.open) preview.close();
   get('vault-preview-body').replaceChildren();
-  get('vault-preview-title').textContent = 'Документ';
+  get('vault-preview-title').textContent = vaultText('document');
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = null;
 }
@@ -103,14 +103,14 @@ function lock(message = '') {
   auth.reset();
   status.textContent = message;
   if (database) void showLock().catch(() => {
-    status.textContent = 'Хранилище временно недоступно.';
+    status.textContent = vaultText('unavailable');
   });
 }
 
 function resetLockTimer() {
   if (!key) return;
   clearTimeout(lockTimer);
-  lockTimer = setTimeout(() => lock('Хранилище закрыто.'), 120000);
+  lockTimer = setTimeout(() => lock(vaultText('locked')), 120000);
 }
 
 auth.onsubmit = async event => {
@@ -118,7 +118,7 @@ auth.onsubmit = async event => {
   const button = get('vault-submit');
   if (button.disabled) return;
   button.disabled = true;
-  status.textContent = 'Разблокируем…';
+  status.textContent = vaultText('unlocking');
   const password = get('vault-password').value;
   const repeated = get('vault-confirm').value;
   auth.reset();
@@ -126,7 +126,7 @@ auth.onsubmit = async event => {
   try {
     const stored = await dbRequest('settings','readonly',store => store.get(settingsId));
     if (!stored && (password.length < 12 || password !== repeated)) {
-      status.textContent = 'Введите одинаковую парольную фразу длиной от 12 символов.';
+      status.textContent = vaultText('passwordMismatch');
       return;
     }
     const salt = stored ? stored.salt : crypto.getRandomValues(new Uint8Array(16));
@@ -137,7 +137,7 @@ auth.onsubmit = async event => {
         check = await decrypt(access,stored.verifier,marker);
         if (decoder.decode(check) !== marker) throw new Error('Invalid password');
       } catch (error) {
-        if (revision === generation) status.textContent = 'Пароль неверный или хранилище повреждено.';
+        if (revision === generation) status.textContent = vaultText('invalidPassword');
         return;
       } finally {
         check?.fill(0);
@@ -158,7 +158,7 @@ auth.onsubmit = async event => {
     if (location.hash==='#import' && key===access) {migration.open=true;migration.scrollIntoView({block:'nearest'})}
   } catch (error) {
     if (revision !== generation) return;
-    status.textContent = 'Не удалось открыть хранилище. Попробуйте ещё раз.';
+    status.textContent = vaultText('openVaultFailed');
     if (!key) await showLock().catch(() => {});
   } finally {
     button.disabled = false;
@@ -196,12 +196,12 @@ fileInput.onchange = async () => {
   const access=key;
   if (!file||!access) return;
   fileInput.disabled=true;
-  status.textContent='Шифруем на устройстве…';
+  status.textContent=vaultText('encrypting');
   try {
     await saveEncryptedFile(access,file,file.name);
     if (key!==access) return;
     await renderFiles(access);
-    if (key===access) status.textContent='Документ сохранён в зашифрованном виде.';
+    if (key===access) status.textContent=vaultText('saved');
   } catch (error) {
     if (key===access) showSaveError(error);
   } finally {
@@ -210,9 +210,9 @@ fileInput.onchange = async () => {
 };
 
 function showSaveError(error) {
-  status.textContent=error.message==='size'?'Выберите непустой файл до 12 МБ.':
-    error.message==='format'?'Формат файла не поддерживается. Выберите JPG, PNG, WebP или PDF.':
-    'Не удалось сохранить документ. Проверьте свободное место.';
+  status.textContent=error.message==='size'?vaultText('sizeError'):
+    error.message==='format'?vaultText('formatError'):
+    vaultText('saveFailed');
 }
 
 function openLegacy() {
@@ -258,15 +258,15 @@ async function renderLegacy(access) {
       const name=document.createElement('strong');
       name.textContent=entry.name;
       const copied=migrated.has(entry.id);
-      const button=makeButton(copied?'Копия в хранилище':'Скопировать',async()=>{
+      const button=makeButton(copied?vaultText('alreadyCopied'):vaultText('copy'),async()=>{
         if (key!==access||button.disabled) return;
         button.disabled=true;
-        status.textContent='Шифруем копию…';
+        status.textContent=vaultText('encryptingCopy');
         try {
           await saveEncryptedFile(access,entry.blob,entry.name,{id:entry.id,stamp:entry.t,size:entry.blob.size});
           if (key!==access) return;
           await renderFiles(access);
-          if (key===access) status.textContent='Копия зашифрована. Откройте её в списке выше и проверьте перед удалением старого файла.';
+          if (key===access) status.textContent=vaultText('copySaved');
         } catch (error) {
           if (key===access) {showSaveError(error);button.disabled=false}
         }
@@ -276,10 +276,10 @@ async function renderLegacy(access) {
       return row;
     });
     list.replaceChildren(...rows);
-    empty.textContent='Подходящих старых фото и PDF на этом устройстве нет.';
+    empty.textContent=vaultText('legacyEmpty');
     empty.hidden=rows.length>0;
   } catch (error) {
-    if (key===access) {empty.textContent='Не удалось проверить старые документы.';empty.hidden=false}
+    if (key===access) {empty.textContent=vaultText('legacyReadFailed');empty.hidden=false}
   }
 }
 
@@ -310,7 +310,7 @@ async function removeLegacyCopy(access,id,legacy) {
   });
   if (key!==access) return;
   await renderLegacy(access);
-  if (key===access) status.textContent=removed?'Старая копия удалена. Зашифрованная сохранена.':'Старая копия уже удалена или изменена.';
+  if (key===access) status.textContent=removed?vaultText('removedLegacy'):vaultText('legacyMissing');
 }
 
 migration.addEventListener('toggle',()=>{
@@ -338,8 +338,8 @@ async function renderFiles(access) {
     const name = document.createElement('strong');
     name.textContent = info.name;
     row.append(name,
-      makeButton('Открыть', () => openPreview(access,id,info)),
-      makeButton('Удалить', () => confirmRemoval(access,id,info.name),'vault-danger'));
+      makeButton(vaultText('open'), () => openPreview(access,id,info)),
+      makeButton(vaultText('remove'), () => confirmRemoval(access,id,info.name),'vault-danger'));
     rows.push(row);
   }
   if (key !== access) return;
@@ -369,19 +369,19 @@ async function openPreview(access,id,info) {
     const holder = get('vault-preview-body');
     if (info.type === 'application/pdf') {
       const pdf = document.createElement('iframe');
-      pdf.title = 'Просмотр PDF';
+      pdf.title = vaultText('pdfPreview');
       pdf.setAttribute('sandbox','');
       pdf.src = previewUrl;
       const copy = document.createElement('a');
       copy.className = 'vault-secondary';
       copy.href = previewUrl;
       copy.download = info.name;
-      copy.textContent = 'Скачать незашифрованную копию PDF';
+      copy.textContent = vaultText('downloadPdf');
       holder.replaceChildren(pdf,copy);
     } else {
       const image = document.createElement('img');
       image.src = previewUrl;
-      image.alt = 'Копия документа';
+      image.alt = vaultText('documentCopy');
       holder.replaceChildren(image);
     }
     get('vault-preview-title').textContent = info.name;
@@ -391,11 +391,11 @@ async function openPreview(access,id,info) {
         return ()=>Boolean(request.result);
       }).catch(()=>false);
       if (key!==access||pending!==previewEpoch) return;
-      if (source) holder.append(makeButton('Удалить старую копию…',()=>confirmLegacyRemoval(access,id,info.legacy),'vault-danger'));
+      if (source) holder.append(makeButton(vaultText('removeLegacyMore'),()=>confirmLegacyRemoval(access,id,info.legacy),'vault-danger'));
     }
     preview.showModal();
   } catch (error) {
-    if (key === access) status.textContent = 'Этот документ не удалось открыть.';
+    if (key === access) status.textContent = vaultText('openFailed');
   } finally {
     bytes?.fill(0);
   }
@@ -403,37 +403,37 @@ async function openPreview(access,id,info) {
 
 function confirmLegacyRemoval(access,id,legacy) {
   clearPreview();
-  get('vault-preview-title').textContent='Удалить старую копию?';
+  get('vault-preview-title').textContent=vaultText('removeLegacyTitle');
   const description=document.createElement('p');
-  description.textContent='Убедитесь, что зашифрованная копия открылась и хорошо читается. Удаление старой копии необратимо.';
-  get('vault-preview-body').replaceChildren(description,makeButton('Удалить старую копию',async()=>{
+  description.textContent=vaultText('removeLegacyHint');
+  get('vault-preview-body').replaceChildren(description,makeButton(vaultText('removeLegacy'),async()=>{
     clearPreview();
     try {await removeLegacyCopy(access,id,legacy)}
-    catch (error) {if (key===access) status.textContent='Не удалось удалить старую копию.'}
+    catch (error) {if (key===access) status.textContent=vaultText('removeLegacyFailed')}
   },'vault-danger'));
   preview.showModal();
 }
 
 function confirmRemoval(access,id,name) {
   clearPreview();
-  get('vault-preview-title').textContent = 'Удалить документ?';
+  get('vault-preview-title').textContent = vaultText('removeTitle');
   const description = document.createElement('p');
-  description.textContent = 'Копия «'+name+'» будет удалена из хранилища.';
-  get('vault-preview-body').replaceChildren(description, makeButton('Удалить копию',async () => {
+  description.textContent = vaultText('removeHint').replace('{name}',()=>name);
+  get('vault-preview-body').replaceChildren(description, makeButton(vaultText('removeCopy'),async () => {
     if (key !== access) return;
     try {
       await withFileLock(id,()=>key===access?dbRequest('files','readwrite',store=>store.delete(id)):undefined);
       clearPreview();
       await renderFiles(access);
-      if (key === access) status.textContent = 'Копия удалена.';
+      if (key === access) status.textContent = vaultText('removed');
     } catch (error) {
-      if (key === access) status.textContent = 'Не удалось удалить копию.';
+      if (key === access) status.textContent = vaultText('removeFailed');
     }
   },'vault-danger'));
   preview.showModal();
 }
 
-get('vault-lock').onclick = () => lock('Хранилище закрыто.');
+get('vault-lock').onclick = () => lock(vaultText('locked'));
 get('vault-close-preview').onclick = clearPreview;
 preview.addEventListener('cancel',event => {event.preventDefault();clearPreview()});
 document.addEventListener('visibilitychange',() => {
@@ -446,13 +446,13 @@ document.addEventListener('keydown',resetLockTimer);
 
 (async () => {
   if (!window.isSecureContext || !window.crypto?.subtle || !window.indexedDB) {
-    status.textContent = 'Для хранилища нужен современный браузер и защищённое соединение HTTPS.';
+    status.textContent = vaultText('secureBrowser');
     return;
   }
   try {
     database = await openDatabase();
     await showLock();
   } catch (error) {
-    status.textContent = 'Браузер не разрешил сохранить данные на устройстве.';
+    status.textContent = vaultText('storageDenied');
   }
 })();

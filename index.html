@@ -236,8 +236,9 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <section class="scr" id="s-map"><div class="ph"><h2>🗺️ Карта</h2></div><div class="chiprow pg" id="mapcats"></div><div id="map"></div><div class="acts2 pg" id="mapgo" style="margin-top:8px"></div><section class="pg" id="j-map-places"></section></section>
  <section class="scr" id="s-kids"></section>
  <section class="scr" id="s-cab"></section>
- <nav class="tabs" id="tabs" style="display:none"><button data-tab="home" class="on"><i>🏠</i>Главная</button><button data-tab="map"><i>🗺️</i>Карта</button><button data-tab="chat"><i>💬</i>Чат</button><button data-tab="kids"><i>🧸</i>Дети</button><button data-tab="cab"><i>👤</i>Кабинет</button></nav>
+ <nav class="tabs" id="tabs" style="display:none"><button data-tab="home" class="on"><i>🏠</i><span data-tab-label>Главная</span></button><button data-tab="map"><i>🗺️</i><span data-tab-label>Карта</span></button><button data-tab="chat"><i>💬</i><span data-tab-label>Чат</span></button><button data-tab="kids"><i>🧸</i><span data-tab-label>Дети</span></button><button data-tab="cab"><i>👤</i><span data-tab-label>Кабинет</span></button></nav>
  <div class="kstage" id="kstage"></div>
+ <dialog id="interface-language" class="j-language-dialog notranslate" lang="ru" dir="ltr" aria-labelledby="j-language-title"></dialog>
  <div class="full" id="full" role="dialog" aria-modal="true" aria-label="Режим показа"><button class="x" data-fx aria-label="Закрыть">✕</button><div id="fullin"></div></div>
  <div class="toast" id="toast"></div>
 </div>
@@ -775,7 +776,7 @@ function renderLand(){
    <nav class="j-toplinks" aria-label="JoliDay">
      ${TRIPS.length?`<button data-go="cab">Мои поездки</button>`:''}
      <a href="vault.html">Паспорта</a>
-     <button data-langpick aria-label="Выбрать язык">Язык</button>
+     ${languageButton()}
    </nav>
  </header>
  <main class="j-main j-shell">
@@ -815,7 +816,7 @@ function returnFromSetup(origin){
 /* ---------- мастер ---------- */
 const AV=['👨','👩','🧔','👵','👴','👦','👧','👶','🧒','👱‍♀️','🧕','👳‍♂️'];
 const INTS=[['beach','🏖️ Пляж и море'],['kids','🧸 С детьми'],['food','🍜 Еда'],['halal','☪️ Халяль'],['shop','🛍️ Шопинг'],['culture','🏛️ Культура'],['nature','🌿 Природа'],['night','🌃 Вечерние прогулки'],['spa','💆 Спа']];
-let W=null,WS=0,quickSetup=false,setupOrigin='land',uploadOrigin='land',languageOrigin='land';
+let W=null,WS=0,quickSetup=false,setupOrigin='land',uploadOrigin='land';
 function newWiz(t,quick=false,origin=SCR){setupOrigin=origin;quickSetup=quick;W=t?JSON.parse(JSON.stringify(t)):{id:'t'+Date.now().toString(36),dest:null,from:'',to:'',home:{name:'Алматы',country:'Казахстан',cc:'KZ',lat:43.25,lng:76.92,tz:'Asia/Almaty'},hotel:null,people:[{n:'',age:'a',e:'👨'},{n:'',age:'a',e:'👩'}],out:{no:'',dep:'',arr:''},back:{no:'',dep:'',arr:''},ints:['beach','kids','food'],title:'',purpose:'',biz:[]};if(!W.biz)W.biz=[];
  if((t||quick)&&!W.purpose)W.purpose='tour';
  if(quick){W.people=[{n:'Путешественник',age:'a',e:'👤'}];W.ints=[]}
@@ -982,6 +983,7 @@ function renderHome(){
  const existingSearch=$('#guide-search');
  const previousQuery=existingSearch?.value||'', hadFocus=document.activeElement===existingSearch, scroll=$('#s-home').scrollTop;
  const trip=T, d=trip.dest, c=tc(), cover=cityCoverState(trip), nudge=cover.recommendation;
+ const labels=placeLabels();
  const cur=c.fc&&c.fc.d.current,w=cur?WMO(cur.weather_code):null,td=c.fc?c.fc.d.daily:null,m=c.marine&&c.marine.d.current;
  const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['myplan','🗓️','Мой план','#e8590c'],['plan','📋','Автопрограмма','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285']]],
  ['Вокруг',[['near','📍','Места и отзывы','#e64980'],['pretty','📸','Красивые места','#c2255c'],['sights','🏛️','Места','#7048e8'],['favorites','♡','Избранное','#0b7285'],['explore','🧭','Куда сейчас?','#16463f'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
@@ -991,10 +993,11 @@ function renderHome(){
  $('#s-home').innerHTML=`${renderCityCover(trip,cover)}
  <div class="wrap">
  ${isDemo(T)?'<div class="j-demo-note"><span>Демонстрационная поездка</span><button data-go="land">Выйти из примера →</button></div>':''}
+ <div class="j-home-language">${languageButton()}</div>
  <section class="j-feature" aria-labelledby="j-feature-title">
-  <div class="j-feature-copy"><h2 id="j-feature-title">Куда сейчас?</h2>
-   <p>Рестораны, магазины и интересные места поблизости или по рейтингу.</p>
-   <button class="j-feature-cta" data-v="near">Найти место <span aria-hidden="true">↗</span></button></div>
+  <div class="j-feature-copy"><h2 id="j-feature-title">${labels.title}</h2>
+   <p>${labels.intro}</p>
+   <button class="j-feature-cta" data-v="near">${labels.find} <span aria-hidden="true">↗</span></button></div>
   <div class="j-feature-graphic" aria-hidden="true"><i></i><i></i><i></i><span>↗</span></div>
  </section>
  ${nudge?`<aside class="j-weather-nudge" data-weather="${cover.condition}">
@@ -1183,7 +1186,7 @@ function openKids(){TABOF='kids';const kids=T.people.filter(p=>p.age!=='a');cons
 /* ---------- кабинет ---------- */
 function renderCab(){TABOF='cab';$('#s-cab').innerHTML=`<div class="ph"><button class="bk" data-go="land" aria-label="На стартовую страницу">←</button><h2>Мои поездки</h2></div><div class="pg">${TRIPS.map(t=>`<div class="trip ${t.id===CUR?'on':''}"><span class="f">${flagE(t.dest.cc)}</span><div style="flex:1;min-width:0"><b>${esc(t.title||t.dest.name)}</b><small>${fmtD(t.from)} — ${fmtD(t.to)} · ${t.people.length} чел.</small></div><button class="act" data-open="${t.id}">Открыть</button></div>`).join('')}
  ${T?`<div class="acts2" style="margin-top:12px"><button class="act" data-edit2>✏️ Изменить поездку</button><button class="act" data-del>🗑️ Удалить</button></div>`:''}
- <button class="act pri" style="width:100%;margin-top:10px" data-go="quick">＋ Новая поездка</button><button class="act" style="width:100%;margin-top:8px" data-up>📎 Новая поездка из билета и ваучера</button><a class="act" style="width:100%;margin-top:8px" href="vault.html">Хранилище паспортов</a><button class="act" style="width:100%;margin-top:8px" data-langpick>🌐 Язык: ${esc((LANGS.find(l=>l[0]===LS.get('lang','ru'))||['','Русский'])[1])}</button><p class="foot">Поездки хранятся только на этом телефоне. Чтобы открыть на другом — «Поделиться» и отправить ссылку себе.</p></div>`}
+ <button class="act pri" style="width:100%;margin-top:10px" data-go="quick">＋ Новая поездка</button><button class="act" style="width:100%;margin-top:8px" data-up>📎 Новая поездка из билета и ваучера</button><a class="act" style="width:100%;margin-top:8px" href="vault.html">Хранилище паспортов</a><div class="j-home-language">${languageButton()}</div><p class="foot">Поездки хранятся только на этом телефоне. Чтобы открыть на другом — «Поделиться» и отправить ссылку себе.</p></div>`}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){CUR=o.dataset.open;saveTrips();openGuide();return}
  if(e.target.closest('[data-edit2]')){newWiz(T);return}
  if(e.target.closest('[data-del]')&&T){
@@ -1389,16 +1392,155 @@ VIEWS.docs=async function(){const L=await docList(T.id);page('📎 Докуме�
 };
 
 /* ===================== Язык интерфейса ===================== */
-const LANGS=[['ru','Русский'],['kk','Қазақ тілі'],['en','English'],['uz','Oʻzbekcha'],['ky','Кыргызча'],['tg','Тоҷикӣ'],['tk','Türkmençe'],['az','Azərbaycanca'],['tr','Türkçe'],['hy','Հայերեն'],['ka','ქართული'],['uk','Українська'],['be','Беларуская'],['mn','Монгол'],['de','Deutsch'],['fr','Français'],['es','Español'],['it','Italiano'],['pt','Português'],['pl','Polski'],['cs','Čeština'],['nl','Nederlands'],['sv','Svenska'],['fi','Suomi'],['no','Norsk'],['da','Dansk'],['el','Ελληνικά'],['ro','Română'],['hu','Magyar'],['bg','Български'],['sr','Српски'],['hr','Hrvatski'],['ar','العربية'],['fa','فارسی'],['iw','עברית'],['hi','हिन्दी'],['ur','اردو'],['bn','বাংলা'],['zh-CN','中文（简体）'],['zh-TW','中文（繁體）'],['ja','日本語'],['ko','한국어'],['th','ไทย'],['vi','Tiếng Việt'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['tl','Filipino'],['sw','Kiswahili']];
-function detectLang(){const L=(navigator.languages||[navigator.language||'ru']).map(x=>x.toLowerCase());for(const l of L){const exact=LANGS.find(([c])=>c.toLowerCase()===l);if(exact)return exact[0];const b=l.split('-')[0].replace('he','iw');const m=LANGS.find(([c])=>c.split('-')[0]===b);if(m)return m[0]}return 'ru'}
-function setLang(c){LS.set('lang',c);const exp='expires=Fri, 31 Dec 2030 23:59:59 GMT';if(c==='ru'){document.cookie='googtrans=;path=/;'+'expires=Thu, 01 Jan 1970 00:00:00 GMT';document.cookie='googtrans=;path=/;domain='+location.hostname+';expires=Thu, 01 Jan 1970 00:00:00 GMT';location.reload();return}document.cookie=`googtrans=/ru/${c};path=/;${exp}`;document.cookie=`googtrans=/ru/${c};path=/;domain=${location.hostname};${exp}`;location.reload()}
-function gte(){const c=LS.get('lang','ru');document.documentElement.lang=c==='iw'?'he':c;if(c==='ru')return;const d=document.createElement('div');d.id='gte';d.style.display='none';document.body.appendChild(d);window.gteInit=()=>{try{new google.translate.TranslateElement({pageLanguage:'ru',autoDisplay:false},'gte')}catch(e){}};const s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=gteInit';s.onerror=()=>toast('Перевод недоступен без интернета');document.head.appendChild(s)}
-function renderLang(first){const det=detectLang(),cur=LS.get('lang',null);$('#s-wiz').innerHTML=`<div class="wiz notranslate"><div class="logo" style="color:var(--c1)"><i>🧭</i>JoliDay</div><h2 style="margin-top:20px">🌐 Language · Язык · Тіл</h2><p class="hint">${first?'Определили по вашему телефону — можно выбрать любой:':'Выберите язык интерфейса:'}</p>
- <button class="bigbtn" style="background:var(--c1);color:#fff;margin-bottom:12px" data-lang="${det}">✓ ${esc((LANGS.find(l=>l[0]===det)||['','Русский'])[1])}</button>
- <input class="inp" id="lq" placeholder="🔎 Search / Поиск"><div class="langs" id="langs">${LANGS.map(([c,n])=>`<button data-lang="${c}" class="${c===(cur||det)?'on':''}">${esc(n)}</button>`).join('')}</div>
- ${first?'':'<div class="wnav"><button class="bk" data-langback>← Назад</button></div>'}</div>`;show('wiz');
- $('#lq').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#langs button').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)||b.dataset.lang.includes(q)?'':'none')}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b){setLang(b.dataset.lang);return}if(e.target.closest('[data-langback]'))returnFromSetup(languageOrigin);if(e.target.closest('[data-langpick]')){languageOrigin=SCR;renderLang(false)}});
+const LANGS=[
+ ['az','Азербайджанский','Azərbaycanca'], ['en','Английский','English'],
+ ['ar','Арабский','العربية'], ['be','Белорусский','Беларуская'],
+ ['es','Испанский','Español'], ['it','Итальянский','Italiano'],
+ ['kk','Казахский','Қазақ тілі'], ['ky','Кыргызский','Кыргызча'],
+ ['de','Немецкий','Deutsch'], ['ru','Русский','Русский'],
+ ['tg','Таджикский','Тоҷикӣ'], ['tr','Турецкий','Türkçe'],
+ ['uz','Узбекский','Oʻzbekcha'], ['uk','Украинский','Українська'],
+ ['fr','Французский','Français']
+];
+const OTHER_LANGS=[['tk','Türkmençe'],['hy','Հայերեն'],['ka','ქართული'],['mn','Монгол'],['pt','Português'],['pl','Polski'],['cs','Čeština'],['nl','Nederlands'],['sv','Svenska'],['fi','Suomi'],['no','Norsk'],['da','Dansk'],['el','Ελληνικά'],['ro','Română'],['hu','Magyar'],['bg','Български'],['sr','Српски'],['hr','Hrvatski'],['fa','فارسی'],['iw','עברית'],['hi','हिन्दी'],['ur','اردو'],['bn','বাংলা'],['zh-CN','中文（简体）'],['zh-TW','中文（繁體）'],['ja','日本語'],['ko','한국어'],['th','ไทย'],['vi','Tiếng Việt'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['tl','Filipino'],['sw','Kiswahili']];
+const UI_LANGS=[...LANGS,...OTHER_LANGS];
+const interfaceLanguage=()=>UI_LANGS.find(([code])=>code===LS.get('lang','ru'))||LANGS.find(([code])=>code==='ru');
+
+const NAVIGATION_STRINGS={
+ az:["Dil", "Bağla", "Digər dillər", "Ana səhifə", "Xəritə", "Söhbət", "Uşaqlar", "Hesab"],
+ en:["Language", "Close", "More languages", "Home", "Map", "Chat", "Kids", "Account"],
+ ar:["اللغة", "إغلاق", "لغات أخرى", "الرئيسية", "الخريطة", "الدردشة", "الأطفال", "الحساب"],
+ be:["Мова", "Закрыць", "Іншыя мовы", "Галоўная", "Карта", "Чат", "Дзеці", "Кабінет"],
+ es:["Idioma", "Cerrar", "Más idiomas", "Inicio", "Mapa", "Chat", "Niños", "Cuenta"],
+ it:["Lingua", "Chiudi", "Altre lingue", "Home", "Mappa", "Chat", "Bambini", "Account"],
+ kk:["Тіл", "Жабу", "Басқа тілдер", "Басты бет", "Карта", "Чат", "Балалар", "Жеке кабинет"],
+ ky:["Тил", "Жабуу", "Башка тилдер", "Башкы бет", "Карта", "Чат", "Балдар", "Жеке кабинет"],
+ de:["Sprache", "Schließen", "Weitere Sprachen", "Start", "Karte", "Chat", "Kinder", "Konto"],
+ ru:["Язык", "Закрыть", "Другие языки", "Главная", "Карта", "Чат", "Дети", "Кабинет"],
+ tg:["Забон", "Пӯшидан", "Забонҳои дигар", "Асосӣ", "Харита", "Чат", "Кӯдакон", "Ҳисоб"],
+ tr:["Dil", "Kapat", "Diğer diller", "Ana sayfa", "Harita", "Sohbet", "Çocuklar", "Hesap"],
+ uz:["Til", "Yopish", "Boshqa tillar", "Bosh sahifa", "Xarita", "Chat", "Bolalar", "Hisob"],
+ uk:["Мова", "Закрити", "Інші мови", "Головна", "Карта", "Чат", "Діти", "Кабінет"],
+ fr:["Langue", "Fermer", "Autres langues", "Accueil", "Carte", "Chat", "Enfants", "Compte"]
+};
+const navigationLabels=()=>NAVIGATION_STRINGS[interfaceLanguage()[0]]||NAVIGATION_STRINGS.ru;
+const PLACE_STRINGS={
+ az:["Hara gedək?", "Yaxınlıqda və ya reytinqə görə restoran, mağaza və maraqlı yerlər tapın.", "Yer tap", "Nə axtarırıq?", "Yaxınlıqda", "Reytinqə görə", "Restoranlar", "Mağazalar"],
+ en:["Where to now?", "Find restaurants, shops and things to do nearby or by rating.", "Find a place", "What are you looking for?", "Nearby", "By rating", "Restaurants", "Shops"],
+ ar:["إلى أين نذهب الآن؟", "اعثر على المطاعم والمتاجر والأماكن الممتعة بالقرب منك أو حسب التقييم.", "اعثر على مكان", "عمّ تبحث؟", "بالقرب منك", "حسب التقييم", "المطاعم", "المتاجر"],
+ be:["Куды зараз?", "Знайдзіце рэстараны, крамы і цікавыя месцы паблізу або паводле рэйтынгу.", "Знайсці месца", "Што шукаем?", "Паблізу", "Паводле рэйтынгу", "Рэстараны", "Крамы"],
+ es:["¿Adónde vamos ahora?", "Encuentra restaurantes, tiendas y lugares de interés cerca de ti o por valoración.", "Buscar un lugar", "¿Qué buscas?", "Cerca de ti", "Por valoración", "Restaurantes", "Tiendas"],
+ it:["Dove andiamo adesso?", "Trova ristoranti, negozi e luoghi di interesse nelle vicinanze o per valutazione.", "Trova un posto", "Cosa cerchi?", "Nelle vicinanze", "Per valutazione", "Ristoranti", "Negozi"],
+ kk:["Қазір қайда барамыз?", "Мейрамханаларды, дүкендерді және қызықты жерлерді жақындыққа немесе рейтингке қарай табыңыз.", "Орын табу", "Не іздейміз?", "Жақын маңда", "Рейтинг бойынша", "Мейрамханалар", "Дүкендер"],
+ ky:["Азыр кайда барабыз?", "Ресторандарды, дүкөндөрдү жана кызыктуу жерлерди жакындык же рейтинг боюнча табыңыз.", "Жер табуу", "Эмне издейбиз?", "Жакын жерде", "Рейтинг боюнча", "Ресторандар", "Дүкөндөр"],
+ de:["Wohin jetzt?", "Finde Restaurants, Geschäfte und interessante Orte in der Nähe oder nach Bewertung.", "Ort finden", "Was suchst du?", "In der Nähe", "Nach Bewertung", "Restaurants", "Geschäfte"],
+ ru:["Куда сейчас?", "Рестораны, магазины и интересные места поблизости или по рейтингу.", "Найти место", "Что ищем?", "Поблизости", "По рейтингу", "Кафе и рестораны", "Магазины"],
+ tg:["Ҳоло ба куҷо равем?", "Тарабхонаҳо, мағозаҳо ва ҷойҳои ҷолибро дар наздикӣ ё аз рӯи рейтинг ёбед.", "Ҷой ёфтан", "Чӣ меҷӯем?", "Дар наздикӣ", "Аз рӯи рейтинг", "Тарабхонаҳо", "Мағозаҳо"],
+ tr:["Şimdi nereye?", "Yakındaki veya yüksek puanlı restoranları, mağazaları ve ilgi çekici yerleri bulun.", "Yer bul", "Ne arıyorsunuz?", "Yakında", "Puana göre", "Restoranlar", "Mağazalar"],
+ uz:["Hozir qayerga boramiz?", "Restoranlar, doʻkonlar va qiziqarli joylarni yaqinlik yoki reyting boʻyicha toping.", "Joy topish", "Nima qidiramiz?", "Yaqin atrofda", "Reyting boʻyicha", "Restoranlar", "Doʻkonlar"],
+ uk:["Куди зараз?", "Знайдіть ресторани, магазини й цікаві місця поблизу або за рейтингом.", "Знайти місце", "Що шукаємо?", "Поблизу", "За рейтингом", "Ресторани", "Магазини"],
+ fr:["Où aller maintenant ?", "Trouvez des restaurants, des boutiques et des lieux à découvrir à proximité ou par note.", "Trouver un lieu", "Que cherchez-vous ?", "À proximité", "Par note", "Restaurants", "Boutiques"]
+};
+function placeLabels(){
+ const [code]=interfaceLanguage();
+ const [title,intro,find,prompt,near,rating,food,shop]=PLACE_STRINGS[code]||PLACE_STRINGS.ru;
+ const locale=PLACE_STRINGS[code]?code:'ru';
+ const text=value=>`<span lang="${locale}" dir="auto"${PLACE_STRINGS[code]?' class="notranslate" translate="no"':''}>${esc(value)}</span>`;
+ return {title:text(title),intro:text(intro),find:text(find),prompt:text(prompt),near:text(near),rating:text(rating),food:text(food),shop:text(shop)};
+}
+
+function detectLang(){
+ for(const locale of navigator.languages||[navigator.language||'ru']){
+  const tag=locale.toLowerCase(), base=tag.split('-')[0].replace(/^he$/,'iw');
+  const match=UI_LANGS.find(([code])=>code.toLowerCase()===tag)||UI_LANGS.find(([code])=>code.split('-')[0]===base);
+  if(match)return match[0];
+ }
+ return 'ru';
+}
+
+function gte(){
+ const [code]=interfaceLanguage();
+ document.documentElement.lang=code==='iw'?'he':code;
+ document.getElementById('app').dir=['ar','fa','iw','ur'].includes(code)?'rtl':'ltr';
+ if(NAVIGATION_STRINGS[code]){
+  document.querySelectorAll('#tabs [data-tab-label]').forEach((label,index)=>{
+   label.textContent=navigationLabels()[index+3];
+   label.translate=false;
+   label.classList.add('notranslate');
+  });
+ }
+ if(code==='ru')return;
+ const widget=document.createElement('div');
+ widget.id='gte';
+ widget.hidden=true;
+ document.body.appendChild(widget);
+ window.gteInit=()=>{
+  if(!window.google?.translate?.TranslateElement){toast('Перевод интерфейса недоступен');return}
+  const selectLanguage=()=>{
+   const select=widget.querySelector('select');
+   if(!select||![...select.options].some(option=>option.value===code))return false;
+   if(select.value!==code){
+    select.value=code;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+   return true;
+  };
+  new google.translate.TranslateElement({pageLanguage:'ru',autoDisplay:false},widget.id);
+  if(!selectLanguage()){
+   const observer=new MutationObserver(()=>{if(selectLanguage())observer.disconnect()});
+   observer.observe(widget,{childList:true,subtree:true});
+   setTimeout(()=>observer.disconnect(),12000);
+  }
+ };
+ const script=document.createElement('script');
+ script.src='https://translate.google.com/translate_a/element.js?cb=gteInit';
+ script.onerror=()=>toast('Перевод интерфейса недоступен. Проверьте интернет.');
+ document.head.appendChild(script);
+}
+
+function setLang(code){
+ if(!UI_LANGS.some(([value])=>value===code))return;
+ if(code===interfaceLanguage()[0]&&LS.get('lang',null)){
+  $('#interface-language').close();
+  return;
+ }
+ LS.set('lang',code);
+ if(languageDialog.dataset.returnTo==='near'){
+  try{sessionStorage.setItem('joliday-language-return','near')}catch{}
+ }
+ const value=code==='ru'?'':'/ru/'+code;
+ const maxAge=code==='ru'?0:31536000;
+ const cookie=`googtrans=${value};path=/;max-age=${maxAge};SameSite=Lax`;
+ document.cookie=cookie;
+ document.cookie=`${cookie};domain=${location.hostname}`;
+ location.reload();
+}
+
+function languageButton(returnTo=''){
+ const [code,,native]=interfaceLanguage();
+ return `<button type="button" class="j-lang-trigger notranslate" data-langpick="${returnTo}" aria-label="${esc(navigationLabels()[0])}" aria-haspopup="dialog"><span aria-hidden="true">🌐</span><span lang="${esc(code==='iw'?'he':code)}" dir="auto">${esc(native||interfaceLanguage()[1])}</span></button>`;
+}
+
+const languageDialog=$('#interface-language');
+function renderLang(returnTo=''){
+ const [current]=interfaceLanguage(),[title,close,more]=navigationLabels();
+ languageDialog.dataset.returnTo=returnTo;
+ const options=languages=>languages.map(([code,name,native])=>
+  `<button type="button" data-ui-lang="${esc(code)}" aria-pressed="${code===current}"><span>${esc(name)}${native&&native!==name?`<small lang="${code}" dir="auto">${esc(native)}</small>`:''}</span>${code===current?'<span aria-hidden="true">✓</span>':''}</button>`).join('');
+ languageDialog.innerHTML=`<div class="j-lang-head"><h2 id="j-language-title" lang="${esc(current)}" dir="auto">${esc(title)}</h2>
+  <button type="button" class="j-lang-close" data-lang-close aria-label="${esc(close)}" autofocus>✕</button></div>
+  <div class="j-lang-list">${options(LANGS)}</div>
+  <details class="j-lang-more"${OTHER_LANGS.some(([code])=>code===current)?' open':''}><summary lang="${esc(current)}" dir="auto">${esc(more)}</summary>
+  <div class="j-lang-list">${options(OTHER_LANGS)}</div></details>`;
+ languageDialog.showModal();
+}
+document.addEventListener('click',event=>{
+ const trigger=event.target.closest('[data-langpick]');
+ if(trigger){renderLang(trigger.dataset.langpick);return}
+ const option=event.target.closest('[data-ui-lang]');
+ if(option){setLang(option.dataset.uiLang);return}
+ if(event.target.closest('[data-lang-close]'))languageDialog.close();
+});
 /* ===================== Семейная комната (ntfy, шифрование) ===================== */
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -1697,7 +1839,8 @@ function commonTranslation(text,from,to){
 VIEWS.trans=function(){
  const tr=travelTranslation, local=tr.code(PK()?.lang||'en');
  const own=tr.code(LS.get('lang','ru'));
- const codes=[...new Set([own,local,'ru','kk','en','ar','tr','uz','zh-CN','zh-TW','de','fr','es','it','th','vi','az','ka','ja','ko','pt'])];
+ const codes=[...new Set([...LANGS.map(([code])=>code),own,local,'zh-CN','zh-TW','th','vi','ka','ja','ko','pt'])];
+ codes.sort((a,b)=>tr.languageName(a).localeCompare(tr.languageName(b),'ru'));
  const destination=local===own?'en':local;
  const options=value=>codes.map(code=>`<option value="${esc(code)}" ${code===value?'selected':''}>${esc(tr.languageName(code))}</option>`).join('');
  page('Переводчик',`<div class="j-page-intro"><h3>Разговор в поездке</h3><p>Напишите или продиктуйте фразу. Укажите, кто говорит. Проверьте распознанную фразу перед переводом.</p></div>
@@ -2045,7 +2188,14 @@ VIEWS.coverExplore=()=>showExplore(cityCoverState(T).recommendation?.filter||'an
 document.addEventListener('visibilitychange',refreshCityCover);
 (function init(){gte();const m=location.hash.match(/#trip=([\w-]+)/);if(m){try{const t=b64d(m[1]);const i=TRIPS.findIndex(x=>x.id===t.id);if(i>=0)TRIPS[i]={...t,cache:TRIPS[i].cache};else TRIPS.push(t);CUR=t.id;saveTrips();history.replaceState(null,'',location.pathname);toast('Путеводитель добавлен в «Мои поездки»')}catch(e){}}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- if(!LS.get('lang',null)&&!m&&detectLang()!=='ru'){renderLang(true);return}
- try{if(curTrip())openGuide();else{renderLand();show('land')}}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}})();
+ try{if(curTrip())openGuide();else{renderLand();show('land')}}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}
+ let returnTo;
+ try{
+  returnTo=sessionStorage.getItem('joliday-language-return');
+  sessionStorage.removeItem('joliday-language-return');
+ }catch{}
+ if(T&&returnTo==='near')VIEWS.near();
+ if(!LS.get('lang',null)&&!m&&detectLang()!=='ru')renderLang();
+})();
 
 </script></body></html>

@@ -5,51 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16463f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; frame-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
-<title>Хранилище паспортов · JoliDay</title>
+<title data-vault-label="title">Хранилище паспортов · JoliDay</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="editorial.css">
 <link rel="stylesheet" href="vault.css">
+<script src="vault-language.js" defer></script>
 <script src="vault.js" defer></script>
 </head>
 <body class="vault-page">
 <header class="j-header j-shell">
   <a class="j-brand" href="./"><span class="j-mark" aria-hidden="true"></span>JoliDay</a>
-  <a class="vault-link" href="./">К поездкам</a>
+  <a class="vault-link" href="./" data-vault-label="back">К поездкам</a>
 </header>
 <main class="vault-main">
-  <h1>Хранилище паспортов</h1>
-  <p class="vault-lead">Копии шифруются до сохранения. Хранилище работает в этом браузере и доступно без интернета. Файлы и пароль остаются на устройстве.</p>
+  <h1 data-vault-label="heading">Хранилище паспортов</h1>
+  <p class="vault-lead" data-vault-label="lead">Копии шифруются до сохранения. Хранилище работает в этом браузере и доступно без интернета. Файлы и пароль остаются на устройстве.</p>
   <form id="vault-auth" class="vault-card" hidden>
     <h2 id="vault-auth-title"></h2>
-    <label for="vault-password">Пароль хранилища</label>
+    <label for="vault-password" data-vault-label="password">Пароль хранилища</label>
     <input id="vault-password" type="password" required maxlength="256" autocomplete="off" spellcheck="false">
     <div id="vault-confirm-row" hidden>
-      <label for="vault-confirm">Повторите пароль</label>
+      <label for="vault-confirm" data-vault-label="repeat">Повторите пароль</label>
       <input id="vault-confirm" type="password" maxlength="256" autocomplete="off" spellcheck="false">
-      <p class="vault-hint">Используйте длинную уникальную парольную фразу. Восстановить забытый пароль невозможно.</p>
+      <p class="vault-hint" data-vault-label="passwordHint">Используйте длинную уникальную парольную фразу. Восстановить забытый пароль невозможно.</p>
     </div>
     <button type="submit" class="vault-primary" id="vault-submit"></button>
   </form>
   <section id="vault-content" class="vault-card" hidden>
-    <div class="vault-row"><h2>Мои документы</h2><button class="vault-secondary" id="vault-lock">Закрыть на пароль</button></div>
-    <label class="vault-picker" for="vault-file">Добавить фото или PDF</label>
+    <div class="vault-row"><h2 data-vault-label="documents">Мои документы</h2><button class="vault-secondary" id="vault-lock" data-vault-label="lock">Закрыть на пароль</button></div>
+    <label class="vault-picker" for="vault-file" data-vault-label="add">Добавить фото или PDF</label>
     <input id="vault-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf">
-    <p class="vault-hint">JPG, PNG, WebP или PDF до 12 МБ.</p>
+    <p class="vault-hint" data-vault-label="formats">JPG, PNG, WebP или PDF до 12 МБ.</p>
     <ul class="vault-files" id="vault-files"></ul>
-    <p id="vault-empty" class="vault-hint" hidden>Здесь появятся ваши копии документов.</p>
+    <p id="vault-empty" class="vault-hint" hidden data-vault-label="empty">Здесь появятся ваши копии документов.</p>
     <details id="import" class="vault-migration">
-      <summary>Перенести из старых документов</summary>
-      <p class="vault-hint">Выберите файл, чтобы создать зашифрованную копию. Откройте её и проверьте, прежде чем удалить старый файл.</p>
+      <summary data-vault-label="import">Перенести из старых документов</summary>
+      <p class="vault-hint" data-vault-label="importHint">Выберите файл, чтобы создать зашифрованную копию. Откройте её и проверьте, прежде чем удалить старый файл.</p>
       <ul class="vault-files" id="legacy-files"></ul>
       <p class="vault-hint" id="legacy-empty" hidden></p>
     </details>
   </section>
   <p id="vault-status" class="vault-status" role="status" aria-live="polite"></p>
-  <p class="vault-hint vault-footer">Храните оригиналы отдельно. Если очистить данные сайта, копии из хранилища исчезнут. Ранее сохранённые файлы доступны в обычных документах, пока вы сами их не удалите.</p>
-  <noscript><p>Для шифрования и открытия хранилища в браузере нужен JavaScript.</p></noscript>
+  <p class="vault-hint vault-footer" data-vault-label="footer">Храните оригиналы отдельно. Если очистить данные сайта, копии из хранилища исчезнут. Ранее сохранённые файлы доступны в обычных документах, пока вы сами их не удалите.</p>
+  <noscript><p data-vault-label="noScript">Для шифрования и открытия хранилища в браузере нужен JavaScript.</p></noscript>
 </main>
 <dialog id="vault-preview" aria-labelledby="vault-preview-title">
-  <div class="vault-row"><h2 id="vault-preview-title">Документ</h2><button class="vault-secondary" id="vault-close-preview">Закрыть</button></div>
+  <div class="vault-row"><h2 id="vault-preview-title" data-vault-label="document">Документ</h2><button class="vault-secondary" id="vault-close-preview" data-vault-label="close">Закрыть</button></div>
   <div id="vault-preview-body"></div>
 </dialog>
 </body>

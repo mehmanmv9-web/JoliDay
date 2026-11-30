@@ -72,7 +72,7 @@ function rankGooglePlaces(places){
 }
 
 function placeCatalog(initial='food'){
- const trip=T;
+ const trip=T, labels=placeLabels();
  const definition=new Map(mainPlaceCategories.map(([key,icon,label])=>[key,{icon,label}]));
  for(const [key,item] of Object.entries(NEAR)){
   if(!definition.has(key))definition.set(key,{icon:item[0],label:item[1]});
@@ -83,14 +83,14 @@ function placeCatalog(initial='food'){
  const placeTerm=key=>key==='shop'?'shops and supermarkets':gTerm(key);
  const defaultOrigin=trip.hotel&&!trip.hotel.approx?'отеля':'центра города';
  const apiKey=document.querySelector('meta[name="google-maps-browser-key"]')?.content.trim();
- page('Найти место',`<div class="j-editorial-head j-place-intro"><p class="j-kicker">${esc(trip.dest.name)}</p><h3>Что ищем?</h3></div>
-  <div class="j-category-buttons" aria-label="Категории">${mainPlaceCategories.map(([key,icon,label])=>`<button type="button" class="act" data-place-category="${key}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}</div>
+ page(labels.find,`<div class="j-editorial-head j-place-intro"><div><p class="j-kicker">${esc(trip.dest.name)}</p><h3>${labels.prompt}</h3></div>${languageButton('near')}</div>
+  <div class="j-category-buttons" aria-label="Категории">${mainPlaceCategories.map(([key,icon,label])=>`<button type="button" class="act" data-place-category="${key}"><span aria-hidden="true">${icon}</span>${labels[key]||esc(label)}</button>`).join('')}</div>
   <details class="j-category-more"><summary>Все категории</summary><div class="j-category-buttons">${[...definition].filter(([key])=>!mainPlaceCategories.some(item=>item[0]===key)).map(([key,{icon,label}])=>`<button class="act" data-place-category="${key}"><span aria-hidden="true">${icon}</span>${esc(label)}</button>`).join('')}</div></details>
-  <div class="j-find-toggle" aria-label="Способ подбора"><button class="act" type="button" data-place-mode="near">Поблизости</button><button class="act" type="button" data-place-mode="rating">По рейтингу</button></div>
+  <div class="j-find-toggle" aria-label="Способ подбора"><button class="act" type="button" data-place-mode="near">${labels.near}</button><button class="act" type="button" data-place-mode="rating">${labels.rating}</button></div>
   <div id="j-place-catalog" class="j-place-catalog">
-   <section class="j-catalog-near" aria-labelledby="j-nearby-title"><h3 id="j-nearby-title">Поблизости</h3><p class="j-section-note" id="j-nearby-origin">От ${defaultOrigin} · ближайшие первыми</p><button class="act j-location-control" id="j-search-location">Рядом со мной</button><p class="j-section-note" id="j-location-status" role="status"></p>
+   <section class="j-catalog-near" aria-labelledby="j-nearby-title"><h3 id="j-nearby-title">${labels.near}</h3><p class="j-section-note" id="j-nearby-origin">От ${defaultOrigin} · ближайшие первыми</p><button class="act j-location-control" id="j-search-location">Рядом со мной</button><p class="j-section-note" id="j-location-status" role="status"></p>
    <div id="j-catalog-near-list" aria-live="polite"></div><a class="act" id="j-google-near-link" target="_blank" rel="noopener noreferrer">Ещё места в Google Maps ↗</a></section>
-   <section class="j-catalog-rating" aria-labelledby="j-rating-title"><h3 id="j-rating-title">По рейтингу</h3><p class="j-section-note">Оценки и отзывы в Google Maps</p>
+   <section class="j-catalog-rating" aria-labelledby="j-rating-title"><h3 id="j-rating-title">${labels.rating}</h3><p class="j-section-note">Оценки и отзывы в Google Maps</p>
    <a class="act pri" id="j-google-rating-link" target="_blank" rel="noopener noreferrer">Открыть отзывы в Google Maps ↗</a>
    ${apiKey?'<button class="act" id="j-ratings-load">Показать оценки здесь</button>':''}
    <div id="j-catalog-rating-list" aria-live="polite"></div></section>
