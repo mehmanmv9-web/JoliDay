@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PNHN5kiRyc1CS8bT3FZK4mNa9r/zaVI/o9tLVNdfjig=' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/ https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/; connect-src https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs https://tessdata.projectnaptha.com/4.0.0/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/; worker-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Чтение документов JoliDay</title>
+</head>
+<body>
+<script>
+'use strict';
+const dependencies={
+  pdf:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs','sha384-+0ti2moQlmLN7WZHE2RHIf5lV8hHxhxEalN0il3YZceG26fUPyOkR0hp9daxk1i7'],
+  worker:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs','sha384-ToeVvShCxKc6CEvhHeMt0Q8A06pSPDbAlngO9nokrDmh914gk/pYd0N7D0a4Lz2o'],
+  zip:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG'],
+  ocr:['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'],
+};
+const extension=name=>name.toLowerCase().split('.').at(-1);
+const textLimit=250000, fileLimit=12*1024*1024;
+const images=new Set(['jpg','jpeg','png','webp','bmp','heic']);
+const plain=new Set(['txt','html','htm','eml']);
+const passportName=name=>/passport|pasport|паспорт|паспарт/i.test(name);
+const loaded=new Map();
+function load(name){
+  if(!loaded.has(name)){
+    const [url,integrity]=dependencies[name];
+    const task=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      if(name==='pdf')script.type='module';
+      script.src=url;
+      script.crossOrigin='anonymous';
+      script.integrity=integrity;
+      script.onload=resolve;
+      script.onerror=()=>reject(Error('dependency'));
+      document.head.append(script);
+    });
+    loaded.set(name,task);
+  }
+  return loaded.get(name);
+}
+async function pdfText(file){
+  await load('pdf');
+  if(!globalThis.pdfjsWorker){
+    const [url,integrity]=dependencies.worker;
+    const response=await fetch(url,{integrity,credentials:'omit'});
+    if(!response.ok)throw Error('dependency');
+    const source=URL.createObjectURL(new Blob([await response.arrayBuffer()],{type:'text/javascript'}));
+    try{globalThis.pdfjsWorker=await import(source)}finally{URL.revokeObjectURL(source)}
+  }
+  const loading=pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,useWasm:false});
+  let output='';
+  try{
+    const document=await loading.promise;
+    for(let i=1;i<=Math.min(document.numPages,15)&&output.length<textLimit;i++){
+      const page=await document.getPage(i);
+      const rows=new Map();
+      for(const item of (await page.getTextContent()).items){
+        if(!item.transform||typeof item.str!=='string')continue;
+        const row=Math.round(item.transform[5]/3);
+        if(!rows.has(row))rows.set(row,[]);
+        rows.get(row).push([item.transform[4],item.str]);
+      }
+      output+=Array.from(rows).sort(([a],[b])=>b-a).map(([,items])=>items.sort(([a],[b])=>a-b).map(([,text])=>text).join(' ')).join('\n')+'\n';
+    }
+    return output.slice(0,textLimit);
+  }finally{await loading.destroy()}
+}
+async function imageText(file){
+  await load('ocr');
+  const worker=await Tesseract.createWorker('eng+rus',1,{
+    workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/',
+    langPath:'https://tessdata.projectnaptha.com/4.0.0',
+    cacheMethod:'none'
+  });
+  try{return (await worker.recognize(file)).data.text.slice(0,textLimit)}
+  finally{await worker.terminate()}
+}
+function readEntry(entry,budget){
+  return new Promise((resolve,reject)=>{
+    const chunks=[], stream=entry.internalStream('uint8array');
+    stream.on('data',chunk=>{
+      budget.remaining-=chunk.byteLength;
+      if(budget.remaining<0){stream.pause();reject(Error('size'));return}
+      chunks.push(chunk);
+    }).on('error',reject).on('end',()=>resolve(new Blob(chunks))).resume();
+  });
+}
+async function readText(file,name,depth=0){
+  if(!file.size||file.size>fileLimit)throw Error('size');
+  if(passportName(name))return '\nPASSPORT\n';
+  const ext=extension(name);
+  if(ext==='pdf')return pdfText(file);
+  if(images.has(ext))return imageText(file);
+  if(ext==='zip'||ext==='docx'){
+    await load('zip');
+    const zip=await JSZip.loadAsync(await file.arrayBuffer());
+    const budget={remaining:fileLimit};
+    if(ext==='docx'){
+      const entry=zip.file('word/document.xml');
+      if(!entry)throw Error('format');
+      const text=await (await readEntry(entry,budget)).text();
+      return text.replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,' ').slice(0,textLimit);
+    }
+    if(depth)throw Error('format');
+    const entries=Object.values(zip.files).filter(entry=>!entry.dir);
+    if(entries.length>24)throw Error('size');
+    let text='';
+    for(const entry of entries){
+      if(passportName(entry.name))return '\nPASSPORT\n';
+      const type=extension(entry.name);
+      if(type!=='pdf'&&type!=='docx'&&!plain.has(type)&&!images.has(type))continue;
+      text+='\n'+await readText(await readEntry(entry,budget),entry.name,depth+1);
+      if(text.length>=textLimit)break;
+    }
+    return text.slice(0,textLimit);
+  }
+  if(!plain.has(ext))throw Error('format');
+  return (await file.text()).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|tr)>/gi,'\n').replace(/<[^>]+>/g,' ').slice(0,textLimit);
+}
+if(window.parent!==window&&self.origin==='null'){
+  addEventListener('message',async event=>{
+    const value=event.data;
+    if(event.source!==window.parent||value?.type!=='joliday-read'||
+       !Array.isArray(value.files)||value.files.length>8||value.files.some(file=>!(file instanceof File)))return;
+    let text='',rejected=0;
+    for(const file of value.files){
+      try{text+='\n'+await readText(file,file.name)}
+      catch{rejected++}
+      if(text.length>=textLimit)break;
+    }
+    window.parent.postMessage({type:'joliday-read-result',id:value.id,text:text.slice(0,textLimit),rejected},event.origin);
+  });
+}
+</script>
+</body>
+</html>
