@@ -490,3 +490,72 @@ html.eco .j-city-atmosphere { animation:none!important }
 .j-lang-more { margin-top:12px; }
 .j-lang-more summary { padding:8px 0; font-size:13px; font-weight:700; cursor:pointer; }
 [dir="rtl"] .ph .bk, [dir="rtl"] .j-feature-cta > span[aria-hidden] { transform:scaleX(-1); }
+
+/* Mobile discovery and trip journal */
+:is(.j-lang-trigger,.tabs,.tile,.ktile,.j-home-tools,.j-discover-feature,.j-discover-quick,.j-category-buttons,.j-timed-link,.days,.pchips) svg { width:21px;height:21px;vertical-align:middle;flex:none }
+.j-timed-link svg,.j-lang-trigger svg { width:17px;height:17px }
+.tabs button i { display:grid;place-items:center;min-height:23px }
+.tabs button i svg { width:21px;height:21px }
+.j-discover-feature { display:block; padding:clamp(15px,4vw,26px); background:radial-gradient(ellipse at 100% 0,#24554c,transparent 58%),#12362e }
+.j-discover-feature .j-feature-copy { max-width:none; width:100% }
+.j-discover-feature h2 { margin-bottom:14px }
+.j-home-categories { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;direction:inherit;margin:0 0 13px }
+.j-home-categories button { min-height:64px;display:grid; place-content:center;justify-items:center;gap:4px;padding:6px 2px;border-radius:10px;color:#fff9eb;background:#ffffff10;border:1px solid #ffffff32;font-size:11px;font-weight:700;line-height:1.15;overflow-wrap:anywhere }
+.j-home-categories button:hover { background:#ffffff28 }
+.j-home-categories button svg { color:#f2d5a6 }
+.j-discover-feature .j-feature-cta { width:100%; justify-content:flex-start;gap:9px; min-height:42px }
+.j-discover-feature .j-feature-cta [aria-hidden] { margin-inline-start:0 }
+.j-discover-feature .j-feature-cta span[aria-hidden] { margin-inline-start:auto }
+.j-discover-quick button { display:grid;justify-items:center;gap:4px; min-width:0;flex:1;overflow-wrap:anywhere }
+.j-home-tools,.j-memory-plans { margin:10px 0;padding:9px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface) }
+.j-home-tools summary,.j-memory-plans summary { padding:7px 0;font-weight:750;cursor:pointer }
+.j-home-tools summary svg { margin:0 5px }
+.j-home-tools[open] > .card { margin-top:10px }
+.j-home-language { margin-bottom:5px }
+.j-category-buttons button svg { width:19px;height:19px }
+.j-picker-map { width:100%;height:clamp(180px,34vw,265px);position:relative;overflow:hidden;isolation:isolate;border:1px solid #cad9d1;border-radius:12px;direction:ltr;background-color:#e9f0e9;background-image:linear-gradient(#bdcfc666 1px,transparent 1px),linear-gradient(90deg,#bdcfc666 1px,transparent 1px);background-size:24px 24px }
+.j-picker-map[hidden] { display:none }
+.j-picker-tile { position:absolute;display:block;width:256px;height:256px;max-width:none;pointer-events:none }
+.j-map-trace { position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#3c7869;stroke-width:2;stroke-dasharray:4 5;pointer-events:none }
+.j-picker-pin { position:absolute;z-index:2;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:29px;height:29px;border-radius:50%;border:2px solid white;background:#e6eee4; color:#124038;font-size:13px;font-weight:800;box-shadow:0 2px 6px #082d2a4d }
+.j-picker-pin[aria-pressed="true"] { background:#14483e;color:#fff;z-index:3;box-shadow:0 0 0 4px #17433742 }
+.j-map-attribution { background:#fffffff2;color:#1f4b41;position:absolute;bottom:1px;right:2px;z-index:4;padding:2px 4px;font-size:10px }
+.j-picker-rail { display:grid;grid-auto-columns:minmax(190px,87%);grid-auto-flow:column;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:1px 2px 6px;margin:5px -2px }
+.j-picker-rail .j-directory-place { scroll-snap-align:start; min-width:0; margin:0;overflow-wrap:anywhere }
+.j-picker-rail .j-directory-place.j-active-map-card { border-color:#4f8679;box-shadow:inset 0 0 0 1px #4f8679 }
+#j-catalog-more { margin-bottom:6px }
+.j-timed-link { display:flex;align-items:center;gap:7px }
+.j-route-durations { padding:0;border:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px }
+.j-route-durations legend { font-weight:750;margin-bottom:7px }
+.j-route-durations label { position:relative;text-align:center }
+.j-route-durations label input { position:absolute;opacity:0;left:0;top:0 }
+.j-route-durations label span { display:grid;place-items:center;min-height:40px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:750 }
+.j-route-durations label input:checked+span { background:var(--deep);color:white }
+.j-route-durations label input:focus-visible+span { outline:2px solid currentColor;outline-offset:2px }
+.j-explore-result ol { padding-inline-start:20px }
+.j-explore-result li { margin:5px 0 }
+.j-explore-result li small { display:block }
+.j-planner-time { display:grid;gap:3px; margin:6px 0;font-size:12px; color:var(--subtle) }
+.j-planner-time input { max-width:145px }
+.j-memory-controls { display:flex;align-items:end;gap:7px;flex-wrap:wrap;margin-bottom:10px }
+.j-memory-controls label { display:grid;gap:4px;font-size:12px;font-weight:750 }
+.j-memory-stops { display:flex;gap:6px;overflow-x:auto;margin:8px 0 }
+.j-memory-stops button { flex-shrink:0 }
+.j-memory-stops button[aria-pressed=true] { color:white;background:var(--deep) }
+.j-memory-photos { display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px }
+.j-memory-photo { min-width:0; max-width:270px;margin:0; }
+.j-memory-photo button { display:block;width:100%;background:transparent;padding:0; }
+.j-memory-photo img { display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px }
+.j-memory-photo select { width:100%;margin:4px 0;font-size:12px }
+.j-memory-enlarged { max-width:100%; max-height:74vh;object-fit:contain;border-radius:14px }
+.j-memory-plans button { margin:3px }
+.pchips [data-mood] { min-width:40px;min-height:40px }
+.pchips [data-mood].on { border-color:#336f61;box-shadow:0 0 0 1px #336f61 }
+.days .day i svg { width:15px;height:15px }
+.j-city-cover:has(.j-city-photo.on) .j-city-art { visibility:hidden }
+.j-weather-icon svg { width:32px;height:32px;color:var(--forest) }
+@media(max-width:520px){
+ .j-city-cover { min-height:300px;height:clamp(310px,44svh,390px) }
+ .j-home-categories button { padding-inline:3px;font-size:11px;overflow-wrap:normal }
+ .j-home-categories button>span { overflow-wrap:anywhere }
+}
