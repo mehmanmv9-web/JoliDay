@@ -88,14 +88,14 @@ function exploreIdeas(trip,choices,now=Date.now()){
  for(const place of explorePlaces(trip)){
   const meters=dist(hotel.lat,hotel.lng,place.lat,place.lng);
   const travel=Math.max(3,Math.ceil(meters*1.25/speed)+extra);
-  if(travel*2+(exploreDwell[place.kind]||35)>choices.minutes)continue;
+  if(!choices.all&&travel*2+(exploreDwell[place.kind]||35)>choices.minutes)continue;
   if(choices.interest==='food'&&place.kind!=='food')continue;
   if(choices.interest==='kids'&&!place.family)continue;
   if(choices.interest==='inside'&&!place.indoor)continue;
   if(choices.interest==='culture'&&!['museum','culture','show','sight'].includes(place.kind))continue;
   if(choices.interest==='outside'&&!place.outdoor)continue;
   const schedule=now-place.hoursAt<=2*864e5?basicOpeningHours(place.hrs,now+travel*60000,trip.dest.tz):null;
-  if(schedule===false)continue;
+  if(!choices.all&&schedule===false)continue;
   const wet=weather?.rain&&place.indoor;
   const family=choices.family&&place.family;
   const saved=favoriteIds.has(place.id);
@@ -104,6 +104,7 @@ function exploreIdeas(trip,choices,now=Date.now()){
   ranked.push({...place,travel,meters,schedule,score,reason});
  }
  ranked.sort((a,b)=>b.score-a.score);
+ if(choices.all)return ranked;
  const chosen=[];
  for(const place of ranked){
   if(choices.interest==='any'&&chosen.some(item=>item.kind===place.kind))continue;
@@ -117,45 +118,117 @@ function exploreIdeas(trip,choices,now=Date.now()){
  return chosen;
 }
 
+function nextTripDeadline(trip,now){
+ const today=ymdTz(now,trip.dest.tz);
+ const timed=(plannerState(trip).days[today]||[]).filter(item=>/^\d{2}:\d{2}$/.test(item.time||''))
+  .map(item=>({time:zoned(today+'T'+item.time,trip.dest.tz),label:item.name,point:Number.isFinite(item.lat)?item:null}));
+ if(trip.back?.dep?.slice(0,10)===today)timed.push({
+  time:zoned(trip.back.dep,trip.dest.tz)-180*60000,label:'Выезд перед обратным рейсом',point:null
+ });
+ const planned=timed.filter(item=>item.time>now).sort((a,b)=>a.time-b.time)[0];
+ return planned||null;
+}
+function buildTimedRoutes(trip,choices,now=Date.now()){
+ const origin=trip.hotel&&!trip.hotel.approx?trip.hotel:trip.dest;
+ const deadline=nextTripDeadline(trip,now);
+ const limit=Math.min(choices.minutes,deadline?Math.max(0,Math.floor((deadline.time-now)/60000)-10):Infinity);
+ const end=deadline?.point||origin;
+ const weather=exploreWeather(trip,now);
+ const indoor=choices.interest==='inside'||weather?.rain&&choices.interest==='any';
+ const effective={...choices,minutes:limit,interest:indoor?'inside':choices.interest};
+ const speed=choices.mode==='walk'?75:310;
+ const leg=(a,b)=>{
+  const meters=dist(a.lat,a.lng,b.lat,b.lng);
+  return meters<35?0:Math.max(2,Math.ceil(meters*1.28/speed)+(choices.mode==='walk'?1:6));
+ };
+ const dwell=place=>limit<=35?Math.min(18,exploreDwell[place.kind]||18):exploreDwell[place.kind]||35;
+ const candidates=exploreIdeas(trip,{...effective,minutes:Math.max(limit,75),all:true},now);
+ const routes=[];
+ for(const start of candidates.slice(0,24)){
+  let time=0, at=origin;
+  const stops=[];
+  const add=point=>{
+   const arrive=time+leg(at,point), leave=arrive+dwell(point);
+   if(leave+leg(point,end)>limit)return false;
+   const scheduled=now-point.hoursAt<=2*864e5;
+   const open=scheduled?basicOpeningHours(point.hrs,now+arrive*60000,trip.dest.tz):null;
+   const stillOpen=scheduled?basicOpeningHours(point.hrs,now+(leave-1)*60000,trip.dest.tz):null;
+   if(open===false||stillOpen===false)return false;
+   stops.push({...point,arrive,leave,whenOpen:open===true&&stillOpen===true});
+   time=leave;at=point;
+   return true;
+  };
+  if(!add(start))continue;
+  if(limit>=70){
+   const remaining=candidates.filter(p=>p.id!==start.id).sort((a,b)=>leg(start,a)-leg(start,b)||b.score-a.score);
+   for(const place of remaining){
+    add(place);
+    if(stops.length>=(limit>=180?3:2))break;
+   }
+  }
+  const signature=stops.map(point=>point.id).sort().join('\u0000');
+  if(!routes.some(route=>route.signature===signature))routes.push({signature,stops,total:time+leg(at,end)});
+  if(routes.length===3)break;
+ }
+ return {routes,origin,end,deadline,limit};
+}
+
 function showExplore(initialInterest='any'){
  const trip=T, hotel=trip.hotel&&!trip.hotel.approx?trip.hotel:null;
  const weather=exploreWeather(trip);
- page('Куда сейчас?',`<div class="j-editorial-head"><p class="j-kicker">Рядом с ${hotel?'отелем':'центром города'}</p><h3>Что подходит прямо сейчас</h3><p>${esc(hotel?.name||trip.dest.name)}${weather?.temperature!=null?' · '+weather.temperature+'°':''}${weather?.rain?' · Возможны осадки':''}</p></div>
- <form class="card j-explore-form" id="j-explore-form"><div class="j-explore-options">
- <label>Сколько есть времени<select class="inp" name="time"><option value="60">1 час</option><option value="120" selected>2 часа</option><option value="240">Полдня</option></select></label>
+ page('У нас есть час',`<div class="j-editorial-head"><p class="j-kicker">${esc(trip.dest.name)}</p><h3>Маршрут на свободное время</h3><p>Старт от ${esc(hotel?.name||'центра города')}${weather?.rain?' · Подбираем места под крышей при дожде':''}</p></div>
+ <form class="card j-explore-form" id="j-explore-form">
+ <fieldset class="j-route-durations"><legend>Сколько есть времени?</legend>
+ <label><input name="time" type="radio" value="30"><span>30 минут</span></label>
+ <label><input name="time" type="radio" value="60" checked><span>1 час</span></label>
+ <label><input name="time" type="radio" value="240"><span>Полдня</span></label></fieldset>
+ <div class="j-explore-options">
  <label>Как добраться<select class="inp" name="travel"><option value="walk">Пешком</option><option value="car">На машине</option></select></label>
  <label>Что хочется<select class="inp" name="interest">${Object.entries(exploreTags).map(([key,label])=>`<option value="${key}" ${key===initialInterest?'selected':''}>${label}</option>`).join('')}</select></label>
- <label class="j-check"><input type="checkbox" name="family" ${trip.people.some(person=>person.age!=='a')?'checked':''}> Учитывать детей</label>
- </div><button class="act pri" type="submit">Подобрать места</button></form><div id="j-explore-results" aria-live="polite"></div>
+ <label class="j-check"><input type="checkbox" name="family" ${trip.people.some(person=>person.age!=='a')?'checked':''}> Учитывать детей</label></div>
+ ${initialInterest!=='inside'?'<button class="act" type="button" id="j-route-covered">Поменять маршрут · под крышей</button>':''}
+ </form><p class="j-section-note" id="j-route-deadline"></p><div id="j-explore-results" aria-live="polite"></div>
  <button class="act" id="j-explore-refresh">Обновить места рядом</button><p class="j-section-note" id="j-explore-status" role="status"></p>
- <p class="foot">Время в пути ориентировочное. Часы работы — по данным OpenStreetMap. Перед выходом уточните расписание.</p>`);
- const form=$('#j-explore-form'), holder=$('#j-explore-results'), status=$('#j-explore-status');
+ <p class="foot">Время в пути приблизительное. Перед выходом проверьте дорогу и часы работы.</p>`);
+ const form=$('#j-explore-form'), holder=$('#j-explore-results'), status=$('#j-explore-status'), boundary=$('#j-route-deadline');
  const paint=()=>{
   if(!form.isConnected||T!==trip)return;
   const fields=form.elements;
   const choices={minutes:Number(fields.time.value),mode:fields.travel.value,interest:fields.interest.value,family:fields.family.checked};
-  const ideas=exploreIdeas(trip,choices);
-  holder.innerHTML=ideas.length?ideas.map(place=>`<article class="card j-explore-result">
-   <div class="j-explore-label">${place.travel} мин в пути · ${esc(dTxt(place.meters))}</div>
-   <h3>${esc(place.name)}</h3><p>${esc(place.reason)}</p>
-   <small>${place.schedule===true?'По графику открыто к вашему приходу':place.hrs?'Часы работы требуют уточнения':'Часы работы не указаны'}</small>
-   <div class="j-stage-actions"><a class="act pri" href="${gdir(place.lat,place.lng,choices.mode==='walk'?'walking':'driving')}" target="_blank" rel="noopener noreferrer">Маршрут ↗</a>${plannerSaveButton({n:place.name,lat:place.lat,lng:place.lng})}</div></article>`).join('') :
-   '<div class="li">Под эти условия пока нет вариантов. Попробуйте дать себе больше времени, выбрать другой способ передвижения или обновить места рядом.</div>';
+  const {routes,origin,end,deadline,limit}=buildTimedRoutes(trip,choices);
+  boundary.textContent=deadline?'До следующего пункта — '+limit+' мин для прогулки · '+deadline.label+' в '+hm(deadline.time,trip.dest.tz):'Время включает дорогу обратно.';
+  holder.innerHTML=routes.length?routes.map((route,i)=>`<article class="card j-explore-result">
+   <div class="j-explore-label">Вариант ${i+1} · около ${route.total} мин</div>
+   <ol>${route.stops.map(place=>`<li><b dir="auto">${esc(place.name)}</b><small>${place.leave-place.arrive} мин на месте · ${place.whenOpen?'По графику открыто':'Часы работы уточняйте'}</small></li>`).join('')}</ol>
+   <div class="j-stage-actions"><a class="act pri" href="${movingDirections(origin,route.stops,choices.mode==='walk'?'walking':'driving',end)}" target="_blank" rel="noopener noreferrer">Маршрут ↗</a>
+   <button class="act" type="button" data-save-route="${i}">Маршрут в план</button></div></article>`).join(''):
+   '<div class="li">Под эти условия пока нет маршрута. Попробуйте выбрать больше времени, другой способ передвижения или обновить места.</div>';
+  holder.onclick=event=>{
+   const target=event.target.closest('[data-save-route]');
+   if(!target)return;
+   const day=tripDay(trip),state=plannerState(trip),current=state.days[day]||[];
+   const entries=routes[Number(target.dataset.saveRoute)].stops.filter(place=>!current.some(item=>item.id===place.id))
+    .map(place=>({id:place.id,name:place.name,lat:place.lat,lng:place.lng,address:place.address}));
+   if(!entries.length){toast('Этот маршрут уже в плане');return}
+   state.days[day]=[...current,...entries];
+   if(savePlanner(trip,state))toast('Маршрут добавлен в план · '+fmtD(day));
+  };
  };
- form.onsubmit=event=>{event.preventDefault();paint()};
  form.onchange=paint;
- $('#j-explore-refresh').onclick=async event=>{
-  const button=event.currentTarget;
+ const covered=$('#j-route-covered');
+ if(covered)covered.onclick=()=>{form.elements.interest.value='inside';paint()};
+ const refresh=$('#j-explore-refresh');
+ refresh.onclick=async()=>{
   if(!navigator.onLine){status.textContent='Для обновления нужен интернет. Сейчас показаны сохранённые места.';return}
-  button.disabled=true;
+  refresh.disabled=true;
   status.textContent='Ищем места рядом…';
-  const downloads=['food','museum','kids','sight'].map(kind=>nearLoad(kind).then(paint,()=>{}));
-  await Promise.allSettled(downloads);
+  await Promise.allSettled(['food','museum','kids','sight'].map(kind=>nearLoad(kind).then(paint)));
   if(!form.isConnected)return;
   status.textContent=explorePlaces(trip).length?'Показаны места, доступные для этой поездки.':'Данных о местах пока нет. Попробуйте позже.';
-  button.disabled=false;
+  refresh.disabled=false;
  };
  paint();
+ if(!explorePlaces(trip).length&&navigator.onLine)refresh.click();
 }
 
 const driverWords={
