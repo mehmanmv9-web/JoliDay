@@ -117,14 +117,14 @@ function exploreIdeas(trip,choices,now=Date.now()){
  return chosen;
 }
 
-function showExplore(){
+function showExplore(initialInterest='any'){
  const trip=T, hotel=trip.hotel&&!trip.hotel.approx?trip.hotel:null;
  const weather=exploreWeather(trip);
  page('Куда сейчас?',`<div class="j-editorial-head"><p class="j-kicker">Рядом с ${hotel?'отелем':'центром города'}</p><h3>Что подходит прямо сейчас</h3><p>${esc(hotel?.name||trip.dest.name)}${weather?.temperature!=null?' · '+weather.temperature+'°':''}${weather?.rain?' · Возможны осадки':''}</p></div>
  <form class="card j-explore-form" id="j-explore-form"><div class="j-explore-options">
  <label>Сколько есть времени<select class="inp" name="time"><option value="60">1 час</option><option value="120" selected>2 часа</option><option value="240">Полдня</option></select></label>
  <label>Как добраться<select class="inp" name="travel"><option value="walk">Пешком</option><option value="car">На машине</option></select></label>
- <label>Что хочется<select class="inp" name="interest">${Object.entries(exploreTags).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
+ <label>Что хочется<select class="inp" name="interest">${Object.entries(exploreTags).map(([key,label])=>`<option value="${key}" ${key===initialInterest?'selected':''}>${label}</option>`).join('')}</select></label>
  <label class="j-check"><input type="checkbox" name="family" ${trip.people.some(person=>person.age!=='a')?'checked':''}> Учитывать детей</label>
  </div><button class="act pri" type="submit">Подобрать места</button></form><div id="j-explore-results" aria-live="polite"></div>
  <button class="act" id="j-explore-refresh">Обновить места рядом</button><p class="j-section-note" id="j-explore-status" role="status"></p>

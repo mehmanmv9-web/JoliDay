@@ -206,7 +206,7 @@ function showMapPlaces(category) {
  }
 }
 
-const offlineCore = ['index.html','editorial.css','journey.js','experiences.js','place-catalog.js','trip-film.js','speech.js','vault.html','vault.css','vault.js'];
+const offlineCore = ['index.html','editorial.css','journey.js','experiences.js','place-catalog.js','trip-film.js','city-cover.js','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault.css','vault.js'];
 
 async function readOfflineReadiness(trip) {
  let shell=false, documents=null;

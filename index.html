@@ -246,6 +246,7 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 <script src="experiences.js"></script>
 <script src="place-catalog.js"></script>
 <script src="trip-film.js"></script>
+<script src="city-cover.js"></script>
 <script>
 /* ---------- Наборы стран ---------- */
 const PACKS={
@@ -977,17 +978,17 @@ function archDay(s){const a=tc().arch;if(!a||!a.daily)return null;const k=(+s.sl
 /* ---------- главная ---------- */
 function tripState(){const now=Date.now(),tz=T.dest.tz,today=ymdTz(now,tz);const total=Math.round((dObj(T.to)-dObj(T.from))/864e5)+1;const od=T.out.dep&&zoned(T.out.dep,T.home.tz);
  if(today<T.from){const n=Math.round((dObj(T.from)-dObj(ymdTz(now,T.home.tz)))/864e5);return{k:'before',n,total,od}}if(today>T.to)return{k:'after',total};const day=Math.round((dObj(today)-dObj(T.from))/864e5)+1;return{k:'during',day,total,left:total-day}}
-function renderHome(){const existingSearch=$('#guide-search');const previousQuery=existingSearch?.value||'';const hadFocus=document.activeElement===existingSearch;const scroll=$('#s-home').scrollTop;const p=PK(),d=T.dest,c=tc(),now=Date.now();const lh=+tzParts(now,d.tz).hour%24;const night=lh<6||lh>=19;
+function renderHome(){
+ const existingSearch=$('#guide-search');
+ const previousQuery=existingSearch?.value||'', hadFocus=document.activeElement===existingSearch, scroll=$('#s-home').scrollTop;
+ const trip=T, d=trip.dest, c=tc(), cover=cityCoverState(trip), nudge=cover.recommendation;
  const cur=c.fc&&c.fc.d.current,w=cur?WMO(cur.weather_code):null,td=c.fc?c.fc.d.daily:null,m=c.marine&&c.marine.d.current;
- const fam=T.people.map(x=>`<span title="${esc(x.n)}">${x.e}</span>`).join('');
  const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['myplan','🗓️','Мой план','#e8590c'],['plan','📋','Автопрограмма','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285']]],
  ['Вокруг',[['near','📍','Места и отзывы','#e64980'],['pretty','📸','Красивые места','#c2255c'],['sights','🏛️','Места','#7048e8'],['favorites','♡','Избранное','#0b7285'],['explore','🧭','Куда сейчас?','#16463f'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
  ['Семья',[['chat','💬','Чат семьи','#1c7ed6'],['fam','👨‍👩‍👧','Где наши','#ae3ec9'],['familyChoice','🗳️','Семейный выбор','#7048e8'],['album','📷','Фотоальбом','#e64980'],['diary','📔','Дневник','#f76707'],['film','🎞️','Фильм поездки','#875535'],['card','💌','Открытка родным','#d6336c'],['roles','🧑‍🤝‍🧑','Роли','#2b8a3e'],['sun','🧴','Солнце и вода','#f59f00']]],
  ['Деньги',[['exp','💰','Расходы','#2b8a3e'],['budget','💼','Бюджет','#5c940d'],['money','💱','Курс','#2f9e44'],['prices','🏷️','Цены','#e67700'],['shop','🛍️','Tax Free и сувениры','#ae3ec9']]],
  ['Полезное',[['pack','🧳','Что взять','#d6336c'],['emb','🏛️','Посольство','#364fc7'],['notif','🔔','Напоминания','#f08c00'],['offline','⬇️','Готовность офлайн','#364fc7'],['eco','🪶','Лёгкий режим','#5c940d'],['facts','💡','О стране','#f59f00'],['print','🖨️','PDF','#495057'],['share','📲','Поделиться','#495057']]]];
- $('#s-home').innerHTML=`<div class="hero">${sceneSVG(sceneType(),night,p?p.c:['#7048e8','#e64980','#1c7ed6'])}${(()=>{const u=!ECO()&&heroImgs()[0];setTimeout(()=>{ambSet(u);heroLoad()},0);return u?`<img class="heroimg on" src="${u}" alt="" onerror="heroErr(this)">`:''})()}
- <div class="clk"><div><b id="ck1">${hm(now,d.tz)}</b><small>${esc(d.name)}</small></div>${T.home.tz!==d.tz?`<div><b id="ck2">${hm(now,T.home.tz)}</b><small>${esc(T.home.name)}</small></div>`:''}</div>
- <div class="hin"><div class="hi">${flagE(d.cc)} ${esc(p?p.hi:'Hello!')}</div><h1>${esc(d.name)}</h1><div class="fam">${fam}</div><div class="sub">${esc(T.hotel&&!T.hotel.approx?T.hotel.name:d.country)}${T.title?' · '+esc(T.title):''}</div></div></div>
+ $('#s-home').innerHTML=`${renderCityCover(trip,cover)}
  <div class="wrap">
  ${isDemo(T)?'<div class="j-demo-note"><span>Демонстрационная поездка</span><button data-go="land">Выйти из примера →</button></div>':''}
  <section class="j-feature" aria-labelledby="j-feature-title">
@@ -996,6 +997,9 @@ function renderHome(){const existingSearch=$('#guide-search');const previousQuer
    <button class="j-feature-cta" data-v="near">Найти место <span aria-hidden="true">↗</span></button></div>
   <div class="j-feature-graphic" aria-hidden="true"><i></i><i></i><i></i><span>↗</span></div>
  </section>
+ ${nudge?`<aside class="j-weather-nudge" data-weather="${cover.condition}">
+   <span>${esc(nudge.text)}</span><button class="act" data-v="coverExplore">${esc(nudge.button)} <span aria-hidden="true">↗</span></button>
+ </aside>`:''}
  ${journeyCard(T)}
  <div class="j-quick" aria-label="Быстрый доступ"><button data-v="myplan">План дня</button><button data-v="hotel">Мой отель</button><button data-v="trans">Переводчик</button></div>
  <div class="j-experience-rail">
@@ -1031,10 +1035,11 @@ function renderHome(){const existingSearch=$('#guide-search');const previousQuer
  search.value=previousQuery;
  search.oninput=filter;
  filter();
+ bindCityCover(trip,cover);
  if(hadFocus)search.focus({preventScroll:true});
  $('#s-home').scrollTop=scroll;
 }
-setInterval(()=>{if(!T)return;const a=$('#ck1'),b=$('#ck2');if(a)a.textContent=hm(Date.now(),T.dest.tz);if(b)b.textContent=hm(Date.now(),T.home.tz)},20000);
+setInterval(()=>{if(!T)return;const a=$('#ck1'),b=$('#ck2');if(a)a.textContent=hm(Date.now(),T.dest.tz);if(b)b.textContent=hm(Date.now(),T.home.tz);refreshCityCover()},20000);
 /* ---------- навигация ---------- */
 function openGuide(){
  T=curTrip();
@@ -1908,7 +1913,7 @@ VIEWS.diary=function(sel){const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))day
 /* ===================== Открытка родным ===================== */
 VIEWS.card=async function(){page('💌 Открытка родным',`<p class="foot" style="margin-top:0">Красивая открытка с фото города, погодой и днём поездки — отправьте бабушкам и дедушкам.</p><input class="inp" id="pcm" placeholder="Текст: Привет из ${esc(T.dest.name)}! Скучаем 💛" maxlength="60"><button class="act pri" style="width:100%;margin-top:8px" id="pcgo">🎨 Сделать открытку</button><div id="pcout" style="margin-top:10px"></div>`);
  $('#pcgo').onclick=async()=>{const W2=1080,H2=1350,cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const g=cv.getContext('2d');const pk=PK(),cs=pk?pk.c:['#7048e8','#e64980','#1c7ed6'];const gr=g.createLinearGradient(0,0,W2,H2);gr.addColorStop(0,cs[0]);gr.addColorStop(1,cs[1]==='#f8f9fa'?cs[2]:cs[1]);g.fillStyle=gr;g.fillRect(0,0,W2,H2);
-  const src=(heroImgs()[Math.floor(Date.now()/6e4)%Math.max(1,heroImgs().length)])||'';if(src){try{const im=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});const k=Math.max(W2/im.width,(H2*.68)/im.height);g.drawImage(im,(W2-im.width*k)/2,0,im.width*k,im.height*k)}catch(e){}}
+  const src=cityCoverPhoto(T,cityCoverState(T))?.src||heroImgs()[0]||'';if(src){try{const im=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});const k=Math.max(W2/im.width,(H2*.68)/im.height);g.drawImage(im,(W2-im.width*k)/2,0,im.width*k,im.height*k)}catch(e){}}
   const sh=g.createLinearGradient(0,H2*.4,0,H2);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=sh;g.fillRect(0,0,W2,H2);g.fillStyle='#fff';g.textAlign='left';
   g.font='bold 54px Georgia,serif';g.fillText('Привет из',60,H2-420);g.font='bold 120px Georgia,serif';g.fillText(T.dest.name,60,H2-300);const st=tripState(),f=fcDay(todayStr());g.font='600 44px system-ui,sans-serif';g.fillText([st.k==='during'?`День ${st.day} из ${st.total}`:fmtD(T.from)+' — '+fmtD(T.to),f?`${f.mx}° ${WMO(f.c)[0]}`:''].filter(Boolean).join('  ·  '),60,H2-220);
   g.font='600 46px system-ui,sans-serif';g.fillText(($('#pcm').value||'Скучаем и обнимаем! 💛').slice(0,60),60,H2-150);g.font='64px system-ui';g.fillText(T.people.map(p=>p.e).join(' '),60,H2-60);g.font='600 28px system-ui';g.textAlign='right';g.fillText('JoliDay',W2-40,H2-40);
@@ -1940,23 +1945,9 @@ VIEWS.rules=function(){const R=RULES[T.dest.cc],p=PK();page('⚖️ Правил
 /* ---------- красивые фото города ---------- */
 const HEROC={almaty:["https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Cityscape_of_Almaty.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Almaty%2C_Kok-tobe_exposition_%28edit%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TV-Turm_Almaty_-_3.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Esentai_Tower_%D0%90%D0%B2%D0%B3%D1%83%D1%81%D1%82_2026.jpg", "https://upload.wikimedia.org/wikipedia/kk/thumb/c/ca/Almaty_wallpaper.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Nurly_Tau_%28AP4M2186_1PS%29_%2828971995472%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Fontan_in_the_park_kz.jpg", "https://upload.wikimedia.org/wikipedia/kk/thumb/8/87/Almaty_36.Nurly-tau.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Nurly_Tau_business_center_in_2026.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Downtown_Park_of_Almaty.jpg"].map(p=>p+'/960px-'+p.split('/').pop())};
 function heroKey(){const n=((tc().enName||'')+' '+T.dest.name).toLowerCase();return /almaty|алматы|алма-ата/.test(n)?'almaty':''}
-const JUNK=/panoramio|montage|collage|map|flag|coat of arms|logo|\bbus\b|tram|trolley|\bcar\b|vehicle|train|station|metro|subway|interior|room|stamp|diagram|plan\b|soviet|ussr|cemetery|grave|construction|protest|portrait|selfie|expressway|highway|motorway|interchange|lijiao|junction|airport|runway|aircraft|boeing|airbus|bridge pier|road\b|street view|traffic|parking|factory|warehouse|map\b|\b(18|19)\d\d\b|ссср|советск|хрущ/i;
-async function heroLoad(){const c=tc();if(c.hero&&c.hero.v===3||c.heroL||ECO()||!navigator.onLine||heroKey()||!c.enName)return;c.heroL=1;try{const en=c.enName||T.dest.name;const seen=new Set(),R=[];
- for(const s of [en+' skyline',en+' panorama',en+' aerial view',en+' night skyline',en+' landmark',en+' beach',en+' park']){if(R.length>=24)break;
-  const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch='+encodeURIComponent(s+' filetype:bitmap')+'&prop=imageinfo|categories&clcategories=Category:Quality_images|Category:Featured_pictures_on_Wikimedia_Commons|Category:Valued_images_sorted_by_promotion_date&iiprop=url|size|extmetadata&iiextmetadatafilter=DateTimeOriginal&iiurlwidth=960';
-  const d=await J(u,{},12000).catch(()=>null);if(!d||!d.query)continue;
-  Object.values(d.query.pages).sort((a,b)=>a.index-b.index).forEach(p=>{const i=p.imageinfo&&p.imageinfo[0];if(!i||seen.has(p.title))return;seen.add(p.title);const y=+((i.extmetadata&&i.extmetadata.DateTimeOriginal&&i.extmetadata.DateTimeOriginal.value)||'').slice(0,4);
-   if(i.width<1600||i.width<i.height*1.25||JUNK.test(p.title)||!p.title.toLowerCase().includes(en.toLowerCase().split(' ')[0])||(y&&y<2010)||!i.thumburl)return;R.push({u:i.thumburl,s:(p.categories?6:0)+(y>=2018?2:0)+(/skyline|panorama|night|cbd|tower|park|lake|river|sunset|beach/i.test(p.title)?3:0)-R.length*.05})})}
- c.hero={v:3,L:R.sort((a,b)=>b.s-a.s).slice(0,10).map(x=>x.u)};saveTrips()}catch(e){}c.heroL=0}
 function heroImgs(){const c=tc();const k=heroKey();if(k)return HEROC[k];const big=u=>u?u.replace(/\/\d+px-/,'/960px-'):u;const H=(c.hero&&c.hero.L)||[];
  const A=H.length>=5?[...H,c.city&&c.city.img]:[c.city&&c.city.img,...H,...((c.pool&&c.pool.d)||[]).filter(x=>x.img).sort((a,b)=>b.s-a.s).slice(0,9).map(x=>big(x.img)),...(c.sights||[]).filter(x=>x.img).slice(0,4).map(x=>big(x.img))];
  const CL=/collage|montage|коллаж|mosaic|composite|panorama_of_/i;const dec=u=>{try{return decodeURIComponent(u)}catch(e){return u}};return [...new Set(A.filter(u=>u&&!CL.test(dec(u))))].slice(0,10)}
-function heroErr(el){const L=heroImgs();const n=+(el.dataset.n||0)+1;if(n>=Math.min(4,L.length)){el.remove();return}el.dataset.n=n;setTimeout(()=>{el.src=L[n];ambSet(L[n])},n*800)}
-function ambSet(u){document.documentElement.classList.toggle('eco',ECO());document.documentElement.style.setProperty('--bgimg',u&&!ECO()?`url("${u}")`:'none')}
-let SLI=0;
-function slideTick(){if(SCR!=='home'||ECO()||document.hidden)return;const L=heroImgs();if(L.length<2)return;const box=document.querySelector('.hero');if(!box)return;SLI=(SLI+1)%L.length;const nx=new Image();nx.onload=()=>{const cur=box.querySelector('.heroimg.on');const el=document.createElement('img');el.className='heroimg';el.src=nx.src;el.alt='';const svg=box.querySelector('svg');(cur||svg).after(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));setTimeout(()=>{box.querySelectorAll('.heroimg').forEach(x=>{if(x!==el)x.remove()})},2600);ambSet(nx.src)};nx.src=L[SLI]}
-setInterval(slideTick,60000);
-
 /* ---------- цель поездки и бизнес-гид ---------- */
 const PURP=[['tour','🏖️','Отдых и туризм','Пляжи, экскурсии, рестораны, дети'],['biz','💼','Работа и бизнес','Выставки, закупки, заводы, переговоры, госорганы'],['med','🏥','Лечение','Клиники, аптеки, переводчик для врача'],['study','🎓','Учёба','Университеты, курсы, стажировки'],['visit','👨‍👩‍👧','В гости к родным','Подарки, рынки, семейные места']];
 const BIZ=[
@@ -2050,6 +2041,8 @@ window.addEventListener('unhandledrejection',e=>{BOOTERR=String(e.reason&&e.reas
 setTimeout(()=>{if(!visibleScr()){try{if(curTrip())openGuide();else{renderLand();show('land')}}catch(e){BOOTERR=e.message}setTimeout(()=>{if(!visibleScr())rescue(BOOTERR||'Экран не открылся')},800)}},3500);
 installJourneyFeatures();
 installExperiences();
+VIEWS.coverExplore=()=>showExplore(cityCoverState(T).recommendation?.filter||'any');
+document.addEventListener('visibilitychange',refreshCityCover);
 (function init(){gte();const m=location.hash.match(/#trip=([\w-]+)/);if(m){try{const t=b64d(m[1]);const i=TRIPS.findIndex(x=>x.id===t.id);if(i>=0)TRIPS[i]={...t,cache:TRIPS[i].cache};else TRIPS.push(t);CUR=t.id;saveTrips();history.replaceState(null,'',location.pathname);toast('Путеводитель добавлен в «Мои поездки»')}catch(e){}}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  if(!LS.get('lang',null)&&!m&&detectLang()!=='ru'){renderLang(true);return}
