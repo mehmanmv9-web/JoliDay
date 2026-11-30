@@ -225,7 +225,7 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 .li.pur{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}.li.pur>span{font-size:34px;flex:none}.li.pur b{font-size:17px}.li.pur small{display:block;color:var(--mut);margin-top:2px}.li.pur.on{outline:3px solid var(--c1);background:color-mix(in srgb,var(--c1) 8%,#fff)!important}
 .tagl{font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;align-self:flex-end;margin:0 0 6px 4px}
 </style>
-<link rel="stylesheet" href="editorial.css?v=12">
+<link rel="stylesheet" href="editorial.css?v=13">
 </head>
 <body><div class="app" id="app"><div class="amb" aria-hidden="true"></div><div class="amb2" aria-hidden="true"><i></i><i></i><i></i></div>
  <section class="scr" id="s-land"></section>
@@ -243,14 +243,15 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <div class="toast" id="toast"></div>
 </div>
 <script src="speech.js"></script>
-<script src="journey.js?v=12"></script>
+<script src="journey.js?v=13"></script>
 <script src="experiences.js?v=9"></script>
 <script src="place-catalog.js?v=9"></script>
 <script src="trip-film.js?v=9"></script>
 <script src="city-cover.js?v=11"></script>
-<script src="discover.js?v=9"></script>
+<script src="discover.js?v=13"></script>
 <script src="offline-near.js?v=12"></script>
-<script src="offline-demo.js?v=12"></script>
+<script src="family-map-data.js?v=13"></script>
+<script src="offline-demo.js?v=13"></script>
 <script>
 /* ---------- Наборы стран ---------- */
 const PACKS={
@@ -1177,14 +1178,36 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(
 /* ---------- карта (Google) ---------- */
 const GTERM={food:'restaurants',halal:'halal food',pharm:'pharmacy',med:'hospital',shop:'supermarket',money:'ATM',kids:'playground',beach:'beach',sight:'tourist attractions',spa:'spa massage',fuel:'gas station',police:'police',fire:'fire station',culture:'theatre',museum:'museum',night:'bar',mall:'shopping mall',worship:'',home:''};
 function gTerm(k){if(k==='worship')return({muslim:'mosque',christian:'church',jewish:'synagogue',buddhist:'buddhist temple',hindu:'hindu temple'})[T.rel]||'place of worship';if(k==='home')return ({KZ:'kazakh restaurant',RU:'russian restaurant',UZ:'uzbek restaurant',KG:'kyrgyz restaurant',AZ:'azerbaijani restaurant',TR:'turkish restaurant',GE:'georgian restaurant',AM:'armenian restaurant',IN:'indian restaurant',CN:'chinese restaurant'})[T.cit||T.home.cc]||'restaurant';return GTERM[k]||k}
-function openMap(k){TABOF='map';show('map');history.pushState({p:1},'');const h=HB();
- $('#mapcats').innerHTML=`<button data-mk="" class="${!k?'on':''}">🏨 Отель</button>`+Object.entries(NEAR).map(([kk,v2])=>`<button data-mk="${kk}" class="${kk===k?'on':''}">${v2[0]} ${v2[1]}</button>`).join('');
- const q=k?encodeURIComponent(gTerm(k)+' near '+h.lat+','+h.lng):encodeURIComponent(h.lat+','+h.lng);
- $('#map').innerHTML=!navigator.onLine?'<div class="empty">Карта требует интернета. Сохранённые места доступны ниже.</div>':ECO()&&!openMap.ok?`<button class="bigbtn" style="height:100%;background:#fff" onclick="openMap.ok=1;history.back();setTimeout(()=>openMap('${k}'),60)">🗺️ Загрузить карту<br><small style="font-weight:600;color:#888">лёгкий режим: карта по нажатию</small></button>`:`<iframe src="https://maps.google.com/maps?q=${q}&z=${k?14:15}&hl=ru&output=embed" style="border:0;width:100%;height:100%" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
- $('#mapgo').innerHTML=`<a class="act pri" href="${k?`https://www.google.com/maps/search/${encodeURIComponent(gTerm(k))}/@${h.lat},${h.lng},15z`:gdir(h.lat,h.lng)}" target="_blank">${k?'🗺️ Открыть в Google Картах':'🧭 Дорога в отель'}</a><a class="act" href="https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}" target="_blank">🏨 Отель в Google</a>`;
- showMapPlaces(k);
+function openMap(category='', staying=false){
+ TABOF='map';if(!staying){show('map');history.pushState({p:1},'')}
+ const trip=T,hotel=HB(),area=offlineArea(trip),map=$('#map');
+ $('#mapcats').innerHTML=`<button data-mk="" aria-pressed="${!category}" class="${!category?'on':''}">🏨 Отель</button>`+Object.entries(NEAR).map(([key,value])=>`<button data-mk="${key}" aria-pressed="${key===category}" class="${key===category?'on':''}">${value[0]} ${value[1]}</button>`).join('');
+ const query=encodeURIComponent(category?gTerm(category)+' near '+hotel.lat+','+hotel.lng:hotel.lat+','+hotel.lng);
+ const showGoogle=()=>{map.innerHTML=`<iframe title="Google Карты · ${esc(category?NEAR[category]?.[1]||gTerm(category):hotel.name)}" src="https://maps.google.com/maps?q=${query}&z=${category?14:15}&hl=ru&output=embed" style="border:0;width:100%;height:100%" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`};
+ let updateMarkers;
+ if(area){
+  map.innerHTML=`<section class="od-geo-panel"><div class="od-geo-head"><b>${esc(trip.dest.name)} · район отеля</b><button class="act" data-v="offlineMap">Карта домой</button></div><div class="od-street-map" id="j-main-offline-map" role="group" aria-label="Карта района отеля"></div><div class="od-geo-details" id="j-main-pin" aria-live="polite"></div></section>`;
+  const street=$('#j-main-offline-map'),detail=$('#j-main-pin');
+  updateMarkers=places=>{
+   const points=[{...hotel,kind:'home'},...places].filter(point=>onOfflineMap(area,point));
+   const select=index=>{
+    chooseOfflineMapPin(street,index);
+    const point=points[index];
+    detail.innerHTML=`<strong>${esc(point.name)}</strong><span>${esc(point.addr||point.address||(index?'':'Улицы сохранены на этом телефоне.'))}</span>`;
+   };
+   renderOfflineStreetMap(street,area,points,{select,labels:false});select(0);
+   if(category&&places.length&&!points.slice(1).length)detail.insertAdjacentHTML('beforeend','<span>Найденные места находятся за пределами карты района. Они перечислены ниже.</span>');
+  };
+ }else if(!navigator.onLine){
+  map.innerHTML='<div class="empty">Улицы для этой поездки загружаются через интернет. Сохранённые места доступны ниже.</div>';
+ }else if(ECO()&&!openMap.ok){
+  map.innerHTML='<button class="bigbtn" style="height:100%;background:#fff" id="j-map-load">Загрузить карту</button>';
+  $('#j-map-load').onclick=()=>{openMap.ok=true;showGoogle()};
+ }else showGoogle();
+ $('#mapgo').innerHTML=`<a class="act pri" href="${category?`https://www.google.com/maps/search/${encodeURIComponent(gTerm(category))}/@${hotel.lat},${hotel.lng},15z`:gdir(hotel.lat,hotel.lng)}" target="_blank" rel="noopener noreferrer">${category?'Открыть в Google Картах':'Дорога в отель'}</a><a class="act" href="https://www.google.com/maps/search/?api=1&query=${hotel.lat},${hotel.lng}" target="_blank" rel="noopener noreferrer">Отель в Google Картах</a>`;
+ showMapPlaces(category,updateMarkers);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;history.back();setTimeout(()=>openMap(b.dataset.mk||''),60)});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-mk]');if(button)openMap(button.dataset.mk||'',true)});
 /* ---------- дети ---------- */
 function openKids(){TABOF='kids';const kids=T.people.filter(p=>p.age!=='a');const Z=[['🎨','Раскраска','#ff8fb1',kColor],['🃏','Найди пару','#7fb8ff',()=>kMemory()],['🫧','Лопни пузыри','#7fd6e8',kBubbles],...GAMES];
  $('#s-kids').innerHTML=`<div class="ph"><h2>🧸 Для детей</h2></div><div class="pg"><p class="foot" style="margin-top:0">${kids.length?esc(kids.map(k=>k.e+' '+k.n).join(', '))+' — ':''}${Z.length} игр, работают без интернета.</p><div class="ktiles">${Z.map(([e,t,c],i)=>`<button class="ktile" data-kg="${i}" style="--c:${c}"><span>${tripIcon(['photo','tools','kids'][i%3])}</span><b>${t}</b></button>`).join('')}</div></div>`;show('kids');history.pushState({p:1},'');
@@ -1664,10 +1687,12 @@ VIEWS.chat=need(function(){TABOF='chat';page('💬 Чат поездки',`<div 
  const s=()=>{const v=$('#chi').value.trim();if(!v)return;$('#chi').value='';send({k:'t',t:v})};$('#chs').onclick=s;$('#chi').onkeydown=e=>{if(e.key==='Enter')s()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-sendloc]')){if(!navigator.geolocation)return toast('Геолокация недоступна');toast('Определяем место…');navigator.geolocation.getCurrentPosition(p=>send({k:'loc',lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)}),()=>toast('Разрешите доступ к геолокации'),{enableHighAccuracy:true,timeout:15000})}});
 /* ---------- где наши ---------- */
-VIEWS.fam=need(function(){page('👨‍👩‍👧 Где наши',`<p class="foot" style="margin-top:0">Последние отметки «Я здесь» от каждого. Нажмите «📍 Отметиться», чтобы все увидели вас.</p><button class="act pri" style="width:100%" data-sendloc>📍 Отметиться сейчас</button><div id="faml" style="margin-top:10px"></div>`);
+const liveFamilyView=need(function(){page('👨‍👩‍👧 Где наши',`<p class="foot" style="margin-top:0">Последние отметки «Я здесь» от каждого. Нажмите «📍 Отметиться», чтобы все увидели вас.</p><button class="act pri" style="width:100%" data-sendloc>📍 Отметиться сейчас</button><div id="faml" style="margin-top:10px"></div>`);
  const draw=()=>{const el=$('#faml');if(!el)return;const last={};MSGS().filter(m=>m.k==='loc'||(m.k==='sos'&&m.lat)).forEach(m=>last[m.uid]=m);const my=Object.values(last).find(m=>m.uid===me().uid);const L=Object.values(last).sort((a,b)=>b.ts-a.ts);
   el.innerHTML=L.map(m=>{const ago=Math.round((Date.now()-m.ts)/6e4);const d=my&&m!==my?dist(my.lat,my.lng,m.lat,m.lng):null;return `<div class="li"><b>${m.e} ${esc(m.n)}${m.uid===me().uid?' (вы)':''}</b><small>${ago<60?ago+' мин назад':Math.round(ago/60)+' ч назад'}${d!==null?' · '+dTxt(d)+' от вас':''} · ${dTxt(dist(HB().lat,HB().lng,m.lat,m.lng))} от отеля</small><div class="acts2"><a class="act pri" href="${gdir(m.lat,m.lng,'walking')}" target="_blank">🧭 Маршрут</a><a class="act" href="${gm(m.lat,m.lng)}" target="_blank">🗺️ Google Карты</a></div></div>`}).join('')||'<div class="empty">Пока никто не отмечался</div>'};
  onMsgCb=draw;draw();sync();live()});
+VIEWS.fam=()=>isDemo(T)?showOfflineFamily():liveFamilyView();
+VIEWS.famCheckin=liveFamilyView;
 /* ---------- голосование ---------- */
 function pollHTML(m){const v={};MSGS().filter(x=>x.k==='vote'&&x.pid===m.pid).forEach(x=>v[x.uid]=x);const vs=Object.values(v),tot=vs.length||1,mine=v[(me()||{}).uid];
  return `<div class="poll"><b>🗳️ ${esc(m.q)}</b>${m.o.map((o,i)=>{const w=vs.filter(x=>x.i===i);return `<button class="popt2 ${mine&&mine.i===i?'on':''}" data-vote="${m.pid}|${i}"><span class="pbar" style="width:${Math.round(w.length/tot*100)}%"></span><span class="ptx">${esc(o)}</span><span class="pct">${w.map(x=>x.e).join('')} ${w.length||''}</span></button>`}).join('')}<small>${vs.length} проголосовали</small></div>`}
