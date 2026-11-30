@@ -33,19 +33,20 @@ function journeyCard(trip) {
   note = hotel.name && hotel.name !== 'Отель' ? hotel.name : 'Добавьте данные отеля, чтобы показать их водителю.';
   detail = (address ? '<span dir="auto">'+esc(address)+'</span>' : '')+
     (hotel.checkIn ? '<span>Заселение с '+esc(hotel.checkIn)+' по местному времени</span>' : '');
-  actions = (address ? '<button class="act pri" data-hfull>Показать адрес</button>' : '<button class="act pri" data-v="hotel">Мой отель</button>')+
+  actions = (address ? '<button class="act pri" data-v="driver">Показать водителю</button>' : '<button class="act pri" data-v="hotel">Мой отель</button>')+
     '<button class="act" data-v="road">Из аэропорта</button>';
  } else if (stage === 'return' || stage === 'returned') {
   heading = stage === 'return' ? 'День отъезда' : 'Поездка завершена';
   note = stage === 'return' && trip.back?.dep ? (trip.back.no ? 'Рейс '+trip.back.no+' · ' : '')+'вылет в '+trip.back.dep.slice(11,16)+' по местному времени' : fmtD(trip.to);
   actions = stage === 'return' ? '<button class="act pri" data-v="flight">Обратный рейс</button><button class="act" data-v="docs">Документы</button>' :
-    '<button class="act pri" data-v="diary">Дневник поездки</button><button class="act" data-tab="cab">Мои поездки</button>';
+    '<button class="act pri" data-v="memoryMap">Дневник на карте</button><button class="act" data-tab="cab">Мои поездки</button>';
  } else {
   const weather = fcDay(today);
   const entries = plannerState(trip).days[today] || [];
+  const next=nextTripDeadline(trip,Date.now());
   heading = 'Сегодня в поездке';
   note = fmtD(today)+(weather ? ' · '+weather.mx+'° / '+weather.mn+'° · '+WMO(weather.c)[1] : '');
-  detail = entries.length ? '<span>В вашем плане · '+esc(entries[0].name)+'</span>' : '';
+  detail = next ? '<span>Далее · '+esc(hm(next.time,trip.dest.tz)+' · '+next.label)+'</span>' : entries.length ? '<span>В вашем плане · '+esc(entries[0].name)+'</span>' : '';
   actions = '<button class="act pri" data-v="myplan">План на сегодня</button><button class="act" data-v="favorites">Избранное</button>';
  }
  return '<section class="card j-stage" data-stage="'+stage+'"><p class="j-step">'+esc(fmtD(today))+'</p><h2>'+heading+'</h2><p>'+esc(note)+'</p>'+
@@ -148,7 +149,9 @@ function showPersonalPlan() {
   root.innerHTML = '<label class="lab" for="j-plan-day">День поездки</label>'+plannerDateInput(trip,day,'j-plan-day')+
    '<ol class="j-personal-list">'+places.map((place,i)=>'<li class="card j-plan-card"><b>'+esc(place.name)+'</b>'+
     (place.address?'<p>'+esc(place.address)+'</p>':'')+
+    '<label class="j-planner-time">Время (по желанию)<input class="inp" type="time" data-plan-time="'+i+'" value="'+esc(place.time||'')+'"></label>'+
     '<div class="j-stage-actions">'+plannerLink(place)+
+    (Number.isFinite(place.lat)?'<button class="act" data-plan-visited="'+i+'">Посетили</button>':'')+
     '<button class="act" data-reorder="up" data-plan-index="'+i+'"'+(i===0?' disabled':'')+' aria-label="Выше: '+esc(place.name)+'">↑</button>'+
     '<button class="act" data-reorder="down" data-plan-index="'+i+'"'+(i===places.length-1?' disabled':'')+' aria-label="Ниже: '+esc(place.name)+'">↓</button>'+
     '<button class="act" data-reorder="remove" data-plan-index="'+i+'">Убрать</button></div></li>').join('')+'</ol>'+
@@ -156,13 +159,21 @@ function showPersonalPlan() {
    '<form id="j-manual-place" class="j-add-planned"><label>Своё место<input class="inp" name="place" maxlength="120" required placeholder="Например, завтрак у моря"></label><button class="act pri">Добавить</button></form>'+
    '<div class="acts2"><button class="act" data-v="favorites">Избранное</button><button class="act" data-v="plan">Автопрограмма</button></div>';
  };
- root.onchange = event => {if (event.target.id==='j-plan-day' && event.target.value && event.target.validity.valid) {day=event.target.value;paint();$('#j-plan-day').focus()}};
+ root.onchange = event => {
+  const field=event.target;
+  if(field.id==='j-plan-day'&&field.value&&field.validity.valid){day=field.value;paint();$('#j-plan-day').focus();return}
+  if(!field.hasAttribute('data-plan-time'))return;
+  const state=plannerState(trip), entry=state.days[day]?.[Number(field.dataset.planTime)];
+  if(entry){entry.time=field.value;savePlanner(trip,state)}
+ };
  root.onsubmit = event => {
   event.preventDefault();
   const place=plannerPlace({n:event.target.elements.place.value});
   if (place && appendPlannedPlace(trip,place,day)) paint();
  };
  root.onclick = event => {
+  const visited=event.target.closest('[data-plan-visited]');
+  if(visited){recordVisit(trip,plannerState(trip).days[day][Number(visited.dataset.planVisited)],day);return}
   const button=event.target.closest('[data-reorder]');
   if (!button) return;
   const state=plannerState(trip), list=state.days[day]||[];
@@ -206,7 +217,7 @@ function showMapPlaces(category) {
  }
 }
 
-const offlineCore = ['index.html','editorial.css','journey.js','experiences.js','place-catalog.js','trip-film.js','city-cover.js','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault.css','vault.js'];
+const offlineCore = ['index.html','editorial.css?v=9','journey.js?v=9','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=9','city-cover.js','discover.js?v=9','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
 
 async function readOfflineReadiness(trip) {
  let shell=false, documents=null;
