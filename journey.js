@@ -218,7 +218,7 @@ function showMapPlaces(category, onPlaces) {
  }
 }
 
-const offlineCore = ['index.html','app.js?v=15','ui-locales.js?v=15','document-reader.html','editorial.css?v=13','journey.js?v=15','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=9','city-cover.js?v=11','discover.js?v=13', 'offline-near.js?v=14', 'family-map-data.js?v=13', 'offline-demo.js?v=13', 'offline-qr.js','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
+const offlineCore = ['index.html','kz-travel.js?v=1','kz-ornament.svg','kz-almaty.jpg','kz-altyn-emel.jpg','kz-bozzhyra.jpg','kz-burabay.jpg','kz-charyn.jpg','kz-kaindy.jpg','kz-kolsay.jpg','app.js?v=16','ui-locales.js?v=15','document-reader.html','editorial.css?v=16','journey.js?v=16','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=16','city-cover.js?v=16','discover.js?v=16', 'offline-near.js?v=14', 'family-map-data.js?v=13', 'offline-demo.js?v=16', 'offline-qr.js','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
 
 async function readOfflineReadiness(trip) {
  let shell=false, documents=null;

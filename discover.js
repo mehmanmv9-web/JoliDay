@@ -112,7 +112,7 @@ function showMemoryMap(){
   <button class="act" type="button" id="j-memory-notes">Заметки дня</button><button class="act pri" data-v="film">Собрать фильм</button>
  </div><label class="act j-memory-add" for="j-memory-add">Добавить фото этого дня</label>
  <input class="j-film-files" id="j-memory-add" type="file" accept="image/*" multiple>
- <p class="j-section-note" id="j-memory-status" role="status"></p><div id="j-memory-content"></div>`);
+ <p class="j-section-note">Добавляйте свои снимки или фото с разрешением автора.</p><p class="j-section-note" id="j-memory-status" role="status"></p><div id="j-memory-content"></div>`);
  const root=$('#j-memory-content'), date=$('#j-memory-day');
  $('#j-memory-notes').onclick=()=>VIEWS.diary(day);
  const add=$('#j-memory-add'), status=$('#j-memory-status');

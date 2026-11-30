@@ -579,7 +579,7 @@ function showTripInvitation(encoded){
 const PK=()=>PACKS[T.dest.cc]||null;
 /* ---------- тема ---------- */
 function applyTheme(){
- document.querySelector('meta[name=theme-color]').content='#f6efec';
+ document.querySelector('meta[name=theme-color]').content='#f5f0e4';
 }
 function sceneType(){const p=PK();if(p)return p.scene;const w=CACHE.marine;const lat=Math.abs(T.dest.lat);if(w&&lat<32)return 'tropic';if(lat<35&&/AE|SA|QA|OM|KW|BH|JO|MA|TN|DZ/.test(T.dest.cc))return 'desert';if((T.dest.pop||0)>700000)return 'city';if(w)return 'old';return 'mountain'}
 /* ---------- экраны ---------- */
@@ -598,9 +598,9 @@ function renderLand(){
    </nav>
  </header>
  <main class="j-main j-shell">
-   <section class="j-intro" aria-labelledby="j-title">
+   <section class="j-intro j-kz-intro" aria-labelledby="j-title">
      <div class="j-intro-copy">
-       <p class="j-eyebrow">Ваш путеводитель</p>
+       <p class="j-eyebrow">Ваш путеводитель</p><div class="j-kz-thread" aria-hidden="true"></div>
        <h1 id="j-title">Всё готово<br> <em>к поездке.</em></h1>
        <p class="j-lead">Даты, отель и места рядом в одном путеводителе для всей семьи.</p>
        <div class="j-actions">
@@ -608,13 +608,17 @@ function renderLand(){
          <button class="j-secondary" data-up>Из билета и ваучера</button>
        </div>
      </div>
-     <figure class="j-image"><img src="joliday-coast.jpg" alt="" width="840" height="1050" fetchpriority="high"></figure>
+     <figure class="j-image"><img src="kz-almaty.jpg" alt="Большое Алматинское озеро среди гор" width="1560" height="1170" fetchpriority="high"><figcaption><a href="?view=nature#photo-almaty">Большое Алматинское озеро · Автор фото</a></figcaption></figure>
    </section>
-   <div class="j-examples">
-     <p>Посмотреть пример</p>
-     <button data-demo="dubai">Дубай&nbsp; ↗</button>
-     <button data-demo="kz">Алматы&nbsp; ↗</button>
-   </div>
+   <section class="j-kz-routes" aria-labelledby="j-kz-title">
+     <div class="j-kz-heading"><h2 id="j-kz-title">Поездки по Казахстану</h2><a href="?view=nature">Природа Казахстана ↗</a></div>
+     <div class="j-kz-grid">${kazakhstanDemos.map(route=>{
+       const photo=naturePhoto(route.photo);
+       return `<article class="j-kz-card">${photo?`<figure><img src="${photo.src}" alt="${photo.name}" loading="lazy" decoding="async"><figcaption><a href="?view=nature#photo-${photo.id}" aria-label="Автор фото · ${photo.name}">${photo.name} ↗</a></figcaption></figure>`:'<div class="j-kz-ornament" aria-hidden="true"></div>'}
+       <div class="j-kz-card-copy"><h3>${route.name}</h3><p>${route.description}</p><p class="j-kz-origin">${route.origin[0]}, ${route.origin[1]} → ${route.name}</p>
+       <p class="notranslate">${route.hotel[0]}</p><button type="button" data-demo="${route.key}">Открыть пример ↗</button></div></article>`;
+     }).join('')}</div>
+   </section>
    <ul class="j-benefits">
      <li><h2>Перед вылетом</h2><p>Билеты, чек-лист и время до рейса.</p></li>
      <li><h2>На месте</h2><p>Отель, карта, план дня и переводчик.</p></li>
@@ -639,7 +643,7 @@ function newWiz(t,quick=false,origin=SCR){setupOrigin=origin;quickSetup=quick;W=
  if((t||quick)&&!W.purpose)W.purpose='tour';
  if(quick){W.people=[{n:'Путешественник',age:'a',e:'👤'}];W.ints=[]}
  WS=0;renderWiz();show('wiz')}
-const QUICK_CITIES=[demoTripKZ().dest,demoTrip().dest];
+const QUICK_CITIES=kazakhstanDemos.map(route=>kazakhstanDemo(route).dest);
 let WSTEPS=['purpose','dest','dates','hotel','people','about','flight','ints'];
 function setSteps(){if(quickSetup){WSTEPS=['dest','dates','hotel'];return}WSTEPS=W.purpose==='biz'?['purpose','biz','dest','dates','hotel','people','about','flight','ints']:['purpose','dest','dates','hotel','people','about','flight','ints']}
 const CITS=[['KZ','Казахстан'],['RU','Россия'],['UZ','Узбекистан'],['KG','Кыргызстан'],['TJ','Таджикистан'],['TM','Туркменистан'],['AZ','Азербайджан'],['AM','Армения'],['GE','Грузия'],['BY','Беларусь'],['UA','Украина'],['MN','Монголия'],['TR','Турция'],['CN','Китай'],['IN','Индия'],['AE','ОАЭ'],['SA','Саудовская Аравия'],['EG','Египет'],['DE','Германия'],['GB','Великобритания'],['FR','Франция'],['IT','Италия'],['ES','Испания'],['PL','Польша'],['US','США'],['KR','Корея'],['JP','Япония']];
@@ -753,7 +757,9 @@ document.addEventListener('click',e=>{
  }
  const demo=e.target.closest('[data-demo]');
  if(demo){
-  const trip=demo.dataset.demo==='kz'?demoTripKZ():demoTrip();
+  const route=kazakhstanDemos.find(item=>item.key===demo.dataset.demo);
+  if(!route)return;
+  const trip=kazakhstanDemo(route);
   if(!TRIPS.some(saved=>saved.id===trip.id))TRIPS.push(rollingDemo(trip));
   CUR=trip.id;
   saveTrips();
@@ -786,9 +792,9 @@ const CURM=Object.fromEntries('AE:AED,AR:ARS,AM:AMD,AU:AUD,AT:EUR,AZ:AZN,BH:BHD,
 const LEFTDRIVE='GB IE MT CY IN PK LK NP BD TH MY SG ID BN JP HK MO AU NZ ZA KE TZ UG MU SC MV JM BS BB TT'.split(' ');
 const destCur=()=>{const c=(T.cache||{}).country;return c&&c.currencies?Object.keys(c.currencies)[0]:CURM[T.dest.cc]||null};
 const cName=cc=>{try{return new Intl.DisplayNames(['ru'],{type:'region'}).of(cc)}catch(e){return cc}};
-async function wikiNear(lat,lng){const u=l=>`https://${l}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=10000&ggslimit=50&prop=pageimages|extracts|coordinates&piprop=thumbnail&pithumbsize=300&exintro=1&explaintext=1&exsentences=2&exlimit=20&format=json&origin=*`;
+async function wikiNear(lat,lng){const u=l=>`https://${l}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=10000&ggslimit=50&prop=extracts|coordinates&exintro=1&explaintext=1&exsentences=2&exlimit=20&format=json&origin=*`;
  let d=await J(u('ru')).catch(()=>null);let pg=d&&d.query?Object.values(d.query.pages):[];if(pg.length<6){const e=await J(u('en')).catch(()=>null);if(e&&e.query)pg=pg.concat(Object.values(e.query.pages).map(p=>({...p,en:1})))}
- return pg.filter(p=>p.coordinates).map(p=>({t:p.title,x:(p.extract||'').slice(0,260),img:p.thumbnail&&p.thumbnail.source,lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,l:p.en?'en':'ru'})).sort((a,b)=>(!!b.img-!!a.img)||(b.x.length-a.x.length)).slice(0,50)}
+ return pg.filter(p=>p.coordinates).map(p=>({t:p.title,x:(p.extract||'').slice(0,260),lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,l:p.en?'en':'ru'})).sort((a,b)=>b.x.length-a.x.length).slice(0,50)}
 function daysUntil(){const now=new Date();return Math.round((dObj(T.from)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)}
 /* ---------- погода ---------- */
 const WMO=c=>c===0?['☀️','ясно']:c<=2?['🌤️','малооблачно']:c===3?['☁️','облачно']:c<=48?['🌫️','туман']:c<=57?['🌦️','морось']:c<=67?['🌧️','дождь']:c<=77?['🌨️','снег']:c<=82?['🌧️','ливни']:c<=86?['🌨️','снегопад']:['⛈️','гроза'];
@@ -811,7 +817,7 @@ function renderHome(){
  ['Полезное',[['pack','🧳','Что взять','#d6336c'],['emb','🏛️','Посольство','#364fc7'],['notif','🔔','Напоминания','#f08c00'],['offline','⬇️','Готовность офлайн','#364fc7'],['eco','🪶','Лёгкий режим','#5c940d'],['facts','💡','О стране','#f59f00'],['print','🖨️','PDF','#495057'],['share','📲','Поделиться','#495057']]]];
  $('#s-home').innerHTML=`${renderCityCover(trip,cover)}
  <div class="wrap">
- ${isDemo(T)?`<div class="j-demo-note"><span>Демонстрационная поездка</span><button data-go="land">Выйти из примера →</button></div>
+ ${isDemo(T)?`<div class="j-demo-note"><span>Демонстрационная поездка · ${esc(trip.home.name)} → ${esc(trip.dest.name)}</span><button data-go="land">Выйти из примера →</button></div>
  <div class="od-home-entry"><button class="act pri" data-v="offlineDemo">${tripIcon('bag')} Офлайн-демо</button><button class="act" data-v="offlineFamily">${tripIcon('kids')} Где наши?</button></div>`:''}
  <div class="j-home-language">${languageButton()}</div>
  ${document.querySelector('meta[name="joliday-family"]')?'<a class="act pri" href="family.html">Семейная комната</a>':''}
@@ -918,7 +924,7 @@ const VIEWS={
   if(c.arch&&c.arch.daily)h=`<div class="li"><b>📊 Как было в эти дни в прошлом году</b><p>Точный прогноз появится за 2 недели до поездки.</p></div>`+days.map(s=>{const a=archDay(s);return a?`<div class="li"><b>${fmtD(s)}</b><small>${a.mx}° / ${a.mn}° · осадки ${a.r} мм</small></div>`:''}).join('')+h;
   if(c.marine){const M=c.marine.d;h=`<div class="card"><b>🌊 Море сейчас</b><p style="margin:6px 0 0;font-weight:700">Вода ${Math.round(M.current.sea_surface_temperature)}° · волна ${M.current.wave_height} м ${M.current.wave_height<.8?'— спокойно, можно купаться 👍':M.current.wave_height<1.5?'— умеренно, малышей держите у берега':'— высокие волны, лучше не купаться ⚠️'}</p></div>`+h}
   page('☀️ Погода',h||'<div class="empty">Нужен интернет</div>')},
- sights(){const S=tc().sights||[];page('🏛️ Интересные места',S.length?S.map(x=>{const m=dist(T.dest.lat,T.dest.lng,x.lat,x.lng);return `<div class="li"><div class="sight">${x.img?img(x.img):''}<div><b>${esc(x.t)}</b><small>${dTxt(m)} от центра</small><p>${esc(x.x)}</p></div></div>${pbtns({n:x.t,lat:x.lat,lng:x.lng,e:'🏛️'})}<a class="act" style="width:100%;margin-top:6px" href="https://${x.l}.wikipedia.org/wiki/${encodeURIComponent(x.t)}" target="_blank">📖 Подробнее в Википедии</a></div>`}).join('')+'<p class="foot">Фото и тексты — Википедия.</p>':'<div class="empty">Места появятся, когда будет интернет</div>')},
+ sights(){const S=tc().sights||[];page('🏛️ Интересные места',S.length?S.map(x=>{const m=dist(T.dest.lat,T.dest.lng,x.lat,x.lng);return `<div class="li"><div class="sight"><div><b>${esc(x.t)}</b><small>${dTxt(m)} от центра</small><p>${esc(x.x)}</p></div></div>${pbtns({n:x.t,lat:x.lat,lng:x.lng,e:'🏛️'})}<a class="act" style="width:100%;margin-top:6px" href="https://${x.l==='en'?'en':'ru'}.wikipedia.org/wiki/${encodeURIComponent(x.t)}" target="_blank">📖 Подробнее в Википедии</a></div>`}).join('')+'<p class="foot">Описания — Википедия.</p>':'<div class="empty">Места появятся, когда будет интернет</div>')},
  days(sel){const tz=T.dest.tz,today=ymdTz(Date.now(),tz);const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);sel=sel||(days.includes(today)?today:days[0]);const hol=tc().hol||[];
   const H=s=>hol.filter(x=>x.date===s);const f=fcDay(sel),a=archDay(sel),i=days.indexOf(sel),wd=dObj(sel).getDay();
   let ev=[];H(sel).forEach(x=>ev.push(['🎉','Праздник: '+x.localName,(x.name!==x.localName?x.name+'. ':'')+'Возможны закрытые банки и госучреждения, больше людей в центре.']));
@@ -972,13 +978,13 @@ const VIEWS={
   ${T.op?`<a class="li" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit" href="tel:${T.op.tel.replace(/[^\d+]/g,'')}"><b>🧳 ${esc(T.op.name)}</b><span style="font-weight:800;color:#1c7ed6">📞 ${esc(T.op.tel)}</span></a>`:''}<button class="bigbtn" style="background:#e03131;color:#fff;margin:6px 0 10px" data-sossend>🆘 Отправить SOS семье с моим местом</button><button class="act pri" style="width:100%;margin-top:6px" data-v="hotel">🏨 Адрес отеля — показать таксисту</button><button class="act" style="width:100%;margin-top:8px" data-v="emb">🏛️ Посольство и консульство ${flagE(T.cit||T.home.cc)}</button>
     <div class="acts2"><button class="act" data-nv="med">🏥 Больницы</button><button class="act" data-nv="pharm">💊 Аптеки</button><button class="act" data-nv="police">👮 Полиция</button><button class="act" data-nv="fire">🚒 Пожарные</button></div>
   <p class="foot">Если номер не отвечает — звоните 112: с мобильного он работает в большинстве стран.</p>`)},
- hotel(){const h=T.hotel||{name:'Отель не указан'};page('🏨 Наш отель',`<div class="card"><b class="serif" style="font-size:22px">${esc(h.name)}</b><p style="margin:6px 0 0;color:var(--mut);font-weight:600">${esc(h.addr||'')}</p></div>
+ hotel(){const h=T.hotel||{name:'Отель не указан'};page('🏨 Наш отель',`<div class="card"><b class="serif" style="font-size:22px">${esc(h.name)}</b><p style="margin:6px 0 0;color:var(--mut);font-weight:600">${esc(h.addr||'')}</p>${isDemo(T)&&publicWebsite(h.web)?`<a class="act" href="${esc(publicWebsite(h.web))}" target="_blank" rel="noopener noreferrer">Об отеле ↗</a>`:''}</div>
   ${h.lat?pbtns({n:h.name,local:h.name,addr:h.addr,lat:h.lat,lng:h.lng,e:'🏨'}):''}
   <button class="act pri" style="width:100%;margin-top:10px" data-hfull>Покажи водителю</button>
   <a class="act" style="width:100%;margin-top:8px" href="${h.lat?gdir(h.lat,h.lng):'#'}" target="_blank">🧭 Дорога в отель (Google Карты)</a>`)},
  facts(){const c=tc().country,p=PK();const cur=destCur();page('💡 О стране',`${!c?`<div class="card"><b class="serif" style="font-size:22px">${flagE(T.dest.cc)} ${esc(cName(T.dest.cc))}</b><p style="margin:8px 0 0;line-height:1.7;font-weight:600">💱 Валюта: ${cur||'—'}<br>🚗 Движение: ${LEFTDRIVE.includes(T.dest.cc)?'левостороннее — смотрите направо!':'правостороннее'}<br>🕒 Часовой пояс: ${esc(T.dest.tz)}</p></div>`:''}${c?`<div class="card"><b class="serif" style="font-size:22px">${flagE(T.dest.cc)} ${esc(c.translations&&c.translations.rus?c.translations.rus.common:c.name.common)}</b><p style="margin:8px 0 0;line-height:1.7;font-weight:600">🏛️ Столица: ${esc((c.capital||[]).join(', '))}<br>👥 Население: ${c.population?(c.population/1e6).toFixed(1)+' млн':'—'}<br>🗣️ Языки: ${esc(Object.values(c.languages||{}).join(', '))}<br>🚗 Движение: ${c.car&&c.car.side==='left'?'левостороннее — смотрите направо!':'правостороннее'}<br>📞 Код страны: ${c.idd?esc(c.idd.root+(c.idd.suffixes&&c.idd.suffixes.length===1?c.idd.suffixes[0]:'')):'—'}</p></div>`:''}
   ${p?`<div class="sec">Правила и советы</div>${p.tips.map(t=>`<div class="li"><p style="margin:0">✅ ${esc(t)}</p></div>`).join('')}<div class="li"><p style="margin:0">🚕 ${esc(p.apps)}</p></div><div class="sec">Интересные факты</div>${p.facts.map(t=>`<div class="li"><p style="margin:0">💡 ${esc(t)}</p></div>`).join('')}`:''}<div id="wsum"></div>`);
-  {const n=c?(c.translations&&c.translations.rus?c.translations.rus.common:c.name.common):cName(T.dest.cc);J('https://ru.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(n)).then(w=>{const el=$('#wsum');if(el&&w.extract)el.innerHTML=`<div class="sec">Из Википедии</div><div class="li">${w.thumbnail?`<img src="${esc(w.thumbnail.source)}" style="width:100%;border-radius:14px;margin-bottom:8px">`:''}<p style="margin:0">${esc(w.extract)}</p></div>`}).catch(()=>{})}},
+  {const n=c?(c.translations&&c.translations.rus?c.translations.rus.common:c.name.common):cName(T.dest.cc);J('https://ru.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(n)).then(w=>{const el=$('#wsum');if(el&&w.extract)el.innerHTML=`<div class="sec">Из Википедии</div><div class="li"><p style="margin:0">${esc(w.extract)}</p><a href="https://ru.wikipedia.org/wiki/${encodeURIComponent(w.title||n)}" target="_blank" rel="noopener noreferrer">Источник ↗</a></div>`}).catch(()=>{})}},
  share(){if(!validRoom(T.room)){T.room=newRoom();TRIPS[TRIPS.findIndex(t=>t.id===T.id)]=T;saveTrips()}let L;try{L=shareLink(T)}catch{toast('Проверьте даты, город и участников поездки перед отправкой.');return}page('📲 Поделиться с семьёй',`<div class="card"><p style="margin:0;font-weight:600;line-height:1.5">Отправьте ссылку только людям из вашей поездки. Она даёт доступ к данным путеводителя и семейной комнате.</p></div>
   <button class="act pri" style="width:100%" id="shb">📤 Отправить ссылку</button><button class="act" style="width:100%;margin-top:8px" id="shc">📋 Скопировать</button>
   <div class="sec">Как сделать приложением</div><div class="li"><p style="margin:0"><b>iPhone:</b> Safari → кнопка «Поделиться» → «На экран Домой».<br><b>Android:</b> Chrome → ⋮ → «Добавить на главный экран».</p></div>
@@ -1046,18 +1052,25 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
  }
 });
 /* ---------- пример ---------- */
-function isDemo(trip){return trip.id==='demo'||trip.id==='demokz'}
+function isDemo(trip){return trip.id==='demo'||kazakhstanDemos.some(route=>route.id===trip.id)}
 function rollingDemo(trip){
  const today=ymdTz(Date.now(),trip.dest.tz);
  const shift=Math.round((dObj(addD(today,7))-dObj(trip.from))/864e5);
- const date=value=>addD(value.slice(0,10),shift)+value.slice(10);
+ const date=value=>value?addD(value.slice(0,10),shift)+value.slice(10):'';
  return {...trip,from:date(trip.from),to:date(trip.to),
   out:{...trip.out,dep:date(trip.out.dep),arr:date(trip.out.arr)},
   back:{...trip.back,dep:date(trip.back.dep),arr:date(trip.back.arr)}};
 }
-function demoTripKZ(){return{id:'demokz',title:'Пример: семья в Алматы',dest:{name:'Алматы',admin:'Алматы',country:'Казахстан',cc:'KZ',lat:43.2389,lng:76.8897,tz:'Asia/Almaty',pop:2200000},from:'2026-12-26',to:'2027-01-02',home:{name:'Дубай',country:'ОАЭ',cc:'AE',lat:25.2048,lng:55.2708,tz:'Asia/Dubai'},hotel:{name:'The Ritz-Carlton Almaty',addr:'Аль-Фараби 77/7, Esentai Tower, Алматы',lat:43.2186,lng:76.9289},people:[{n:'Папа',age:'a',e:'👨'},{n:'Мама',age:'a',e:'👩'},{n:'Сын',age:'8',e:'👦'},{n:'Дочка',age:'4',e:'👧'}],out:{no:'KC 896',dep:'2026-12-26T11:30',arr:'2026-12-26T17:35',from:'DXB',to:'ALA'},back:{no:'KC 895',dep:'2027-01-02T07:40',arr:'2027-01-02T10:05',from:'ALA',to:'DXB'},ints:['nature','kids','food','culture'],cit:'AE',rel:'none'}}
-function demoTrip(){return{id:'demo',title:'Пример: семья в Дубае',dest:{name:'Дубай',admin:'Дубай',country:'ОАЭ',cc:'AE',lat:25.0772,lng:55.3093,tz:'Asia/Dubai',pop:3300000},from:'2026-12-20',to:'2026-12-27',home:{name:'Алматы',country:'Казахстан',cc:'KZ',lat:43.25,lng:76.92,tz:'Asia/Almaty'},hotel:{name:'Atlantis The Palm',addr:'Crescent Road, The Palm Jumeirah, Dubai',lat:25.1304,lng:55.1171},people:[{n:'Папа',age:'a',e:'👨'},{n:'Мама',age:'a',e:'👩'},{n:'Сын',age:'6',e:'👦'},{n:'Дочка',age:'3',e:'👧'}],out:{no:'KC 895',dep:'2026-12-20T07:40',arr:'2026-12-20T10:05',from:'ALA',to:'DXB'},back:{no:'KC 896',dep:'2026-12-27T11:30',arr:'2026-12-27T17:35',from:'DXB',to:'ALA'},ints:['beach','kids','food','shop'],cit:'KZ',rel:'none'}}
-
+function updateSavedExamples(){
+ const route=kazakhstanDemos[0];
+ const index=TRIPS.findIndex(trip=>trip.id===route.id && trip.hotel?.name==='The Ritz-Carlton Almaty');
+ if(index<0)return;
+ const current=TRIPS[index];
+ const fresh=rollingDemo(kazakhstanDemo(route));
+ const {dest,hotel,home,out,back,cit,title}=fresh;
+ TRIPS[index]={...current,dest,hotel,home,out,back,cit,title,cache:null};
+ saveTrips();
+}
 /* ---------- экстренные номера по странам ---------- */
 const EMG={KZ:[['Единый','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],RU:[['Единый','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],UZ:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],KG:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],AZ:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],AM:[['Единый','112']],BY:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],
  SA:[['Полиция','999'],['Скорая','997'],['Пожарные','998']],QA:[['Единый','999']],OM:[['Единый','9999']],BH:[['Единый','999']],KW:[['Единый','112']],JO:[['Единый','911']],MA:[['Полиция','19'],['Скорая и пожарные','15']],TN:[['Полиция','197'],['Скорая','190'],['Пожарные','198']],
@@ -1089,11 +1102,10 @@ async function poolLoad(){const c=tc();if(c.pool&&c.pool.d.length&&Date.now()-c.
  const BAD=/sex|erot|strip|adult|секс|эрот|cannabis|weed|casino/i;const L2=L.filter(x=>!BAD.test(x.n));
  try{const ids=[...new Set(d.elements.map(x=>x.tags&&x.tags.wikidata).filter(Boolean))].slice(0,200);const pop={};for(let i=0;i<ids.length;i+=50){const w=await J(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.slice(i,i+50).join('|')}&props=sitelinks&format=json&origin=*`);Object.entries(w.entities||{}).forEach(([q,e])=>pop[q]=Object.keys(e.sitelinks||{}).length)}
   d.elements.forEach(x=>{const t=x.tags||{};if(t.wikidata&&pop[t.wikidata]){const it=L2.find(y=>y.n===(t['name:ru']||t['name:en']||t.name));if(it)it.s+=Math.min(14,pop[t.wikidata]/6)}})}catch(e){}
- try{const by={};L2.filter(x=>x.wp&&/^[a-z]{2,3}:/.test(x.wp)).sort((a,b)=>b.s-a.s).slice(0,100).forEach(x=>{const[l,...t]=x.wp.split(':');(by[l]=by[l]||[]).push([t.join(':'),x])});for(const[l,arr]of Object.entries(by))for(let i=0;i<arr.length;i+=45){const ch=arr.slice(i,i+45);const w=await J(`https://${l}.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=400&redirects=1&format=json&origin=*&titles=${encodeURIComponent(ch.map(z=>z[0]).join('|'))}`);const nm={};(w.query.normalized||[]).concat(w.query.redirects||[]).forEach(z=>nm[z.to]=z.from);Object.values(w.query.pages||{}).forEach(pg=>{if(!pg.thumbnail)return;const src=nm[pg.title]?nm[nm[pg.title]]||nm[pg.title]:pg.title;ch.filter(z=>z[0]===src||z[0]===pg.title).forEach(z=>z[1].img=pg.thumbnail.source)})}}catch(e){}
  c.pool={t:Date.now(),d:L2};saveTrips();return L2}
 /* ---------- программа по дням ---------- */
 const KI={beach:'🏖️',kids:'🎢',museum:'🖼️',show:'🎭',market:'🛍️',mall:'🏬',view:'🌅',park:'🌳',sight:'📸',wiki:'🏛️',food:'🍽️'};
-function buildPlan(){const c=tc();const pool=(c.pool&&c.pool.d||[]).slice();const W2=(c.sights||[]).filter(x=>!/sex|erot|секс|эрот/i.test(x.t)).map(x=>({n:x.t,lat:x.lat,lng:x.lng,k:'wiki',s:4+(x.img?2:0),m:dist(HB().lat,HB().lng,x.lat,x.lng),x:x.x,img:x.img}));const all=[...W2,...pool];
+function buildPlan(){const c=tc();const pool=(c.pool&&c.pool.d||[]).slice();const W2=(c.sights||[]).filter(x=>!/sex|erot|секс|эрот/i.test(x.t)).map(x=>({n:x.t,lat:x.lat,lng:x.lng,k:'wiki',s:4,m:dist(HB().lat,HB().lng,x.lat,x.lng),x:x.x}));const all=[...W2,...pool];
  const I=T.ints||[],kids=T.people.some(p=>p.age!=='a');const used=new Set();
  const score=(x,pref)=>{let s=x.s||0;if(pref.includes(x.k))s+=6;if(I.includes('beach')&&x.k==='beach')s+=3;if(I.includes('culture')&&(x.k==='museum'||x.k==='wiki'||x.k==='sight'))s+=3;if(kids&&x.k==='kids')s+=4;if(I.includes('shop')&&(x.k==='mall'||x.k==='market'))s+=3;if(I.includes('nature')&&(x.k==='park'||x.k==='view'||x.k==='beach'))s+=3;if(I.includes('night')&&x.k==='show')s+=2;s-=x.m/4000;return s};
  const pick=pref=>{const S=all.filter(x=>!used.has(x.n)).sort((a,b)=>score(b,pref)-score(a,pref));const c2=S[0];if(c2){used.add(c2.n);c2.alt=S.slice(1,4)}return c2};
@@ -1107,7 +1119,7 @@ function buildPlan(){const c=tc();const pool=(c.pool&&c.pool.d||[]).slice();cons
 VIEWS.plan=function(){const c=tc();if(!c.pool){page('🗓️ Программа по дням','<div class="spin"></div><p class="foot">Подбираем лучшие места на ваши даты… При первом открытии это занимает до минуты, потом программа сохранится и откроется сразу.</p>');Promise.all([poolLoad().catch(()=>{tc().pool={t:0,d:[]}}),nearLoad('food').catch(()=>[]),T.rel==='muslim'?nearLoad('halal').catch(()=>[]):0]).then(()=>{if(SCR==='page'){history.back();setTimeout(VIEWS.plan,80)}}).catch(()=>{const el=$('#s-page .pg');if(el)el.innerHTML='<div class="empty">Нужен интернет, чтобы составить программу. Потом она сохранится.</div>'});return}
  if(!(c.near&&c.near.food))nearLoad('food').catch(()=>{});const P=buildPlan();
  page('🗓️ Программа по дням',`<p class="foot" style="margin-top:0">Составлено автоматически под ваши даты, погоду${T.people.some(p=>p.age!=='a')?', детей':''} и интересы. Нажмите на место — маршрут и карта.</p>`+P.map((d,i)=>`<div class="card"><b class="serif" style="font-size:19px">День ${i+1} · ${WDF[dObj(d.s).getDay()]}, ${fmtD(d.s)}</b>${d.f?`<p style="margin:4px 0 6px;font-weight:700;color:var(--mut)">${WMO(d.f.c)[0]} ${d.f.mx}° · дождь ${d.f.p??0}%</p>`:''}${d.hol.map(h=>`<p style="margin:4px 0;font-weight:800;color:#e64980">🎉 ${esc(h.localName)}</p>`).join('')}
- ${d.sl.map(([e,t,x,o])=>`<div style="border-top:1px dashed #eee;padding:8px 0"><b>${e} ${esc(t)}</b><p style="margin:3px 0 0;font-weight:${o?'800':'600'}">${o?(KI[o.k]||'📍')+' ':''}${esc(x)}${o&&o.m?` <small style="display:inline;color:var(--mut)">· ${dTxt(o.m)} от отеля</small>`:''}</p>${o&&o.img?img(o.img,'pimg'):''}${o&&o.x?`<small>${esc(o.x.slice(0,140))}…</small>`:''}${o?pbtns({...o,e:KI[o.k]||'📍',walk:o.m<2000})+bookBtns(o):''}${o&&o.alt&&o.alt.length?`<div class="alts"><small>Ещё варианты:</small>${o.alt.map(x=>`<a href="${gplace(x)}" target="_blank">${KI[x.k]||'📍'} ${esc(x.n)}</a>`).join('')}</div>`:''}</div>`).join('')}</div>`).join('')+`<div class="acts2"><button class="act" data-v="sights">🏛️ Все места</button><button class="act" data-v="near">📍 Что рядом</button></div><p class="foot">Места — OpenStreetMap и Википедия. Часы работы уточняйте на месте.</p>`,'home')};
+ ${d.sl.map(([e,t,x,o])=>`<div style="border-top:1px dashed #eee;padding:8px 0"><b>${e} ${esc(t)}</b><p style="margin:3px 0 0;font-weight:${o?'800':'600'}">${o?(KI[o.k]||'📍')+' ':''}${esc(x)}${o&&o.m?` <small style="display:inline;color:var(--mut)">· ${dTxt(o.m)} от отеля</small>`:''}</p>${o&&o.x?`<small>${esc(o.x.slice(0,140))}…</small>`:''}${o?pbtns({...o,e:KI[o.k]||'📍',walk:o.m<2000})+bookBtns(o):''}${o&&o.alt&&o.alt.length?`<div class="alts"><small>Ещё варианты:</small>${o.alt.map(x=>`<a href="${gplace(x)}" target="_blank">${KI[x.k]||'📍'} ${esc(x.n)}</a>`).join('')}</div>`:''}</div>`).join('')}</div>`).join('')+`<div class="acts2"><button class="act" data-v="sights">🏛️ Все места</button><button class="act" data-v="near">📍 Что рядом</button></div><p class="foot">Места — OpenStreetMap и Википедия. Часы работы уточняйте на месте.</p>`,'home')};
 /* ---------- плавающая SOS ---------- */
 (function(){const b=document.createElement('button');b.id='fsos';b.innerHTML='SOS<small>помощь</small>';b.style.display='none';$('#app').appendChild(b);b.onclick=()=>VIEWS.sos()})();
 
@@ -1643,11 +1655,10 @@ VIEWS.print=function(){const P=tc().pool?buildPlan():[];const h=T.hotel||{};cons
  <h2>🗣️ Фразы</h2><table>${(PK()?PK().ph:GEN_PH).map(x=>`<tr><td>${esc(x[0])}</td><td class="big">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table><p style="color:#888">Создано в JoliDay</p></body></html>`);w.document.close();w.opener=null;w.document.getElementById("j-print").onclick=()=>w.print()};
 
 /* ===================== Город: фото, факты ===================== */
-async function cityWiki(){const c=tc();if(c.city&&c.city.v===4)return;const nm=T.dest.name,cn=cName(T.dest.cc);const S=async(l,t)=>J(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`).catch(()=>null);
+async function cityWiki(){const c=tc();if(c.city&&c.city.v===5)return;const nm=T.dest.name,cn=cName(T.dest.cc);const S=async(l,t)=>J(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`).catch(()=>null);
  let w=await S('ru',nm);if(!w||w.type==='disambiguation'||!w.extract)w=await S('ru',nm+' (город)');if(!w||!w.extract)w=await S('en',nm);
- const k=await S('ru',cn);const COL=/collage|montage|коллаж|mosaic|composite|panorama_of_/i;let img=w&&(w.originalimage||w.thumbnail);
- if(!img||COL.test(img.source)){const e=await S('en',nm);const ei=e&&(e.originalimage||e.thumbnail);if(ei&&!COL.test(ei.source))img=ei;else{try{const P=await poolLoad();const b=P.filter(x2=>x2.img).sort((a2,b2)=>b2.s-a2.s)[0];if(b)img={source:b.img.replace(/\/\d+px-/,'/960px-')}}catch(er){}}}
- c.city={v:4,img:img?(img.source.replace(/\/\d+px-/,'/960px-')):null,imgS:w&&w.thumbnail?w.thumbnail.source:null,x:w?w.extract:'',cx:k?k.extract:''};saveTrips()}
+ const k=await S('ru',cn);
+ c.city={v:5,x:w?.extract||'',cx:k?.extract||''};saveTrips()}
 function factsAll(){const c=tc(),p=PK();const sp=t=>(t||'').replace(/\([^)]*\)/g,'').split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>45&&s.length<230);
  const city=sp(c.city&&c.city.x).map(s=>'🏙️ '+s),ctry=sp(c.city&&c.city.cx).map(s=>'🌍 '+s),pk=(p?p.facts:[]).map(s=>'💡 '+s);const out=[];const mx=Math.max(city.length,ctry.length,pk.length);for(let i=0;i<mx;i++){if(city[i])out.push(city[i]);if(pk[i])out.push(pk[i]);if(ctry[i])out.push(ctry[i])}return out}
 let factOff=0;
@@ -1675,8 +1686,16 @@ VIEWS.pack=function(){const kids=T.people.filter(p=>p.age!=='a'),baby=T.people.s
  <div class="li" style="background:#fff4e6"><b>🩺 Здоровье и прививки</b><p>Обязательных прививок для большинства туристических стран нет, но рекомендации зависят от страны и возраста детей. За 4–6 недель до поездки покажите маршрут педиатру или терапевту.${TROPIC.includes(cc)?' Для тропиков врачи часто советуют проверить прививки от гепатита A и брюшного тифа, а также защиту от комаров (лихорадка денге).':''}</p>${slug?`<a class="act" style="width:100%;margin-top:6px" href="https://wwwnc.cdc.gov/travel/destinations/traveler/none/${slug}" target="_blank">📋 Рекомендации для туристов: ${esc(cName(cc))} (CDC)</a>`:''}${MEDNOTE[cc]?`<p style="margin-top:8px;font-weight:700">⚠️ ${MEDNOTE[cc]}</p>`:''}<p style="margin-top:6px">Везите лекарства в оригинальных упаковках, рецептурные — с рецептом на английском.</p></div>
  ${Object.entries(G).filter(([,L])=>L.length).map(([h,L])=>`<div class="sec">${h}</div>`+ckl('pk'+(i++),L)).join('')}<p class="foot">Список собран по прогнозу на ваши даты и составу семьи. Галочки сохраняются.</p>`)};
 /* ===================== Красивые места (фото) ===================== */
-VIEWS.pretty=function(){const c=tc();const S=(c.sights||[]).filter(x=>x.img).map(x=>({n:x.t,img:x.img,x:x.x,lat:x.lat,lng:x.lng,l:x.l}));const P=((c.pool&&c.pool.d)||[]).filter(x=>x.img&&!S.some(s=>s.n===x.n)).sort((a,b)=>b.s-a.s).map(x=>({n:x.n,img:x.img,lat:x.lat,lng:x.lng,k:x.k,web:x.web}));const all=[...P,...S];
- page('📸 Красивые места',`${c.city&&c.city.img&&!ECO()?`<div class="gal1"><img src="${esc(c.city.img)}" alt=""><b>${esc(T.dest.name)}</b></div>`:''}${all.length?`<div class="gal">${all.map(x=>`<div class="gi">${img(x.img)}<div><b>${esc(x.n)}</b>${pbtns({n:x.n,lat:x.lat,lng:x.lng,e:'📸'})}</div></div>`).join('')}</div>`:'<div class="empty">Фото появятся, когда загрузятся места</div>'}<p class="foot">Фото — Википедия и Wikimedia Commons.</p>`)};
+VIEWS.pretty=function(){
+ const c=tc();
+ const sights=(c.sights||[]).map(item=>({n:item.t,lat:item.lat,lng:item.lng,source:`https://${item.l==='en'?'en':'ru'}.wikipedia.org/wiki/${encodeURIComponent(item.t)}`}));
+ const known=new Set(sights.map(item=>item.n));
+ const nearby=(c.pool?.d||[]).filter(item=>!known.has(item.n)).sort((a,b)=>b.s-a.s);
+ const all=[...sights,...nearby].slice(0,35);
+ page('Красивые места',`<a class="act pri" href="?view=nature">Природа Казахстана и авторы фото ↗</a>
+ ${all.length?all.map(item=>`<div class="li"><b>${esc(item.n)}</b>${pbtns(item)}
+ <a class="act" href="${item.source||'https://commons.wikimedia.org/w/index.php?title=Special%3ASearch&amp;ns6=1&amp;search='+encodeURIComponent(item.n+' '+T.dest.name)}" target="_blank" rel="noopener noreferrer">Источник ↗</a></div>`).join(''):'<div class="empty">Места рядом появятся после загрузки данных</div>'}`);
+};
 /* ===================== Билеты, сайт, телефон у мест ===================== */
 function bookBtns(o){const q=encodeURIComponent((o.local||o.n)+' '+T.dest.name);const out=[];const website=publicWebsite(o.web)||(!o.web?.includes(':')?publicWebsite('https://'+(o.web||'')):'');if(website)out.push(`<a class="act" href="${esc(website)}" target="_blank" rel="noopener">🌐 Сайт</a>`);if(o.tel)out.push(`<a class="act" href="tel:${esc(String(o.tel).split(/[;,]/)[0].replace(/[^\d+]/g,''))}">📞 Позвонить</a>`);if(o.book!==false)out.push(`<a class="act" href="https://www.google.com/search?q=${q}+${encodeURIComponent(o.k==='food'||o.a==='restaurant'?'бронь столика':'билеты купить')}" target="_blank">${o.k==='food'||o.a==='restaurant'||o.a==='cafe'?'🍽️ Забронировать':'🎟️ Билеты'}</a>`);out.push(`<a class="act" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank">📷 Фото</a>`);return `<div class="acts" style="grid-template-columns:repeat(${Math.min(4,out.length)},minmax(0,1fr))">${out.join('')}</div>`}
 /* ===================== Офлайн ===================== */
@@ -1686,8 +1705,6 @@ addEventListener('online',()=>{netBanner();if(T)sync&&sync()});addEventListener(
 /* ===================== Экономия трафика ===================== */
 function ecoAuto(){const c=navigator.connection||{};return !!(c.saveData||/(^|-)2g/.test(c.effectiveType||''))}
 const ECO=()=>{const s=LS.get('eco','auto');return s==='on'||(s==='auto'&&ecoAuto())};
-function img(src,cls){return !src?'':ECO()?`<button class="ecoimg ${cls||''}" data-eimg="${esc(src)}">📷 Показать фото</button>`:`<img class="${cls||''}" src="${esc(src)}" loading="lazy" alt="">`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-eimg]');if(b){const i=document.createElement('img');i.src=b.dataset.eimg;i.className=b.className.replace('ecoimg','');i.loading='lazy';b.replaceWith(i)}});
 VIEWS.eco=function(){const s=LS.get('eco','auto');page('🪶 Лёгкий режим',`<div class="card"><b>Экономия интернета</b><p style="margin:6px 0 0;font-weight:600">В лёгком режиме фото и карта загружаются только по нажатию, а данные обновляются реже. Всё остальное работает так же.</p></div>
  ${[['auto','⚙️ Автоматически','Включается сам при медленном интернете или «экономии трафика» в телефоне'],['on','🪶 Всегда лёгкий','Минимум трафика — для роуминга и плохой связи'],['off','🖼️ Полный','Фото и карты сразу']].map(([k,t,d])=>`<button class="trip ${s===k?'on':''}" style="width:100%" data-eco="${k}"><div style="text-align:left"><b>${t}</b><small>${d}</small></div></button>`).join('')}
  <div class="li"><b>Сейчас: ${ECO()?'🪶 лёгкий режим':'🖼️ полный режим'}</b><small>Основные файлы приложения сохраняются в браузере. Места, программа, документы и игры не тратят интернет после первой загрузки.</small></div>
@@ -1751,7 +1768,7 @@ VIEWS.lost=function(){const K=T.people.filter(p=>p.age!=='a');const ph=LS.get('p
  <label class="lab">Телефоны родителей</label><input class="inp" id="lp1" type="tel" placeholder="+7 ..." value="${esc(ph[0])}"><input class="inp" id="lp2" type="tel" placeholder="+7 ..." style="margin-top:6px" value="${esc(ph[1])}">
  <div class="sec">Чья карточка?</div>${(K.length?K:T.people).map((p,i)=>`<button class="trip" style="width:100%" data-lost="${i}"><span class="f">${esc(p.e)}</span><b>${esc(p.n)}</b></button>`).join('')}`);
  const P=K.length?K:T.people;$('#s-page').onclick=e=>{const b=e.target.closest('[data-lost]');if(!b)return;const p1=$('#lp1').value.trim(),p2=$('#lp2').value.trim();LS.set('ph_'+T.id,[p1,p2]);const p=P[+b.dataset.lost],h=T.hotel||{};const lp=LOSTPH[T.dest.cc];
-  showFull(`<div class="lostc notranslate"><div style="font-size:60px">${esc(p.e)}</div><div class="big">${esc(p.n)}</div><p class="lpb">I am lost. Please call my parents.</p>${lp?`<p class="lpb">${esc(lp)}</p>`:''}<p class="lpb">Я потерялся. Позвоните моим родителям.</p>${[p1,p2].filter(Boolean).map(x=>`<a class="lph" href="tel:${x.replace(/[^\d+]/g,'')}">📞 ${esc(x)}</a>`).join('')}<p class="ru">🏨 ${esc(h.name||'')}<br>${esc(h.addr||'')}</p></div>`)}};
+  showFull(`<div class="lostc notranslate"><div style="font-size:60px">${esc(p.e)}</div><div class="big">${esc(p.n)}</div><p class="lpb">I am lost. Please call my parents.</p>${lp?`<p class="lpb">${esc(lp)}</p>`:''}<p class="lpb">Я потерялся. Позвоните моим родителям.</p>${[p1,p2].filter(Boolean).map(x=>`<a class="lph" href="tel:${x.replace(/[^\d+]/g,'')}">📞 ${esc(x)}</a>`).join('')}<p class="ru">🏨 ${esc(h.name||'')}<br>${esc(h.addr||'')}</p>${isDemo(T)&&publicWebsite(h.web)?`<a class="act" href="${esc(publicWebsite(h.web))}" target="_blank" rel="noopener noreferrer">Об отеле ↗</a>`:''}</div>`)}};
 /* ===================== Переводчик ===================== */
 const conversationExample={
  ru:'Извините, где ближайшая аптека?',
@@ -2054,9 +2071,11 @@ async function readResponseBytes(response,limit){
   }
  }finally{reader.releaseLock()}
 }
-VIEWS.album=async function(){page('📷 Фотоальбом поездки',`<label class="drop" style="padding:18px"><input type="file" id="phin" accept="image/*" multiple hidden><span>📷</span><b>Добавить фото</b><small>Увидит вся семья · фото сжимаются и шифруются</small></label><button class="act pri" style="margin-bottom:12px" data-v="film">Собрать фильм из фото</button><div id="albl"><div class="spin"></div></div><p class="foot">Фото хранятся в телефонах семьи. Чтобы фото дошли до всех, откройте альбом в течение 12 часов после добавления.</p>`);
+VIEWS.album=async function(){page('📷 Фотоальбом поездки',`<label class="j-check j-photo-permission"><input type="checkbox" id="phrights"> Я могу поделиться этими фото с участниками поездки.</label><label class="drop" style="padding:18px"><input type="file" id="phin" accept="image/*" multiple disabled hidden><span>📷</span><b>Добавить фото</b><small>Увидит вся семья · фото сжимаются и шифруются</small></label><button class="act pri" style="margin-bottom:12px" data-v="film">Собрать фильм из фото</button><div id="albl"><div class="spin"></div></div><p class="foot">Фото хранятся в телефонах семьи. Чтобы фото дошли до всех, откройте альбом в течение 12 часов после добавления.</p>`);
  const draw=async()=>{const L=await phList();const by=Object.create(null);L.filter(p=>inviteDate(p.day)).forEach(p=>(by[p.day]=by[p.day]||[]).push(p));const el=$('#albl');if(!el)return;el.innerHTML=Object.keys(by).sort().map(d=>`<div class="sec">${fmtD(d)}</div><div class="phg">${by[d].map(p=>`<img src="${URL.createObjectURL(p.blob)}" data-phv="${esc(p.id)}" alt="">`).join('')}</div>`).join('')||'<div class="empty">Пока нет фото</div>'};
- $('#phin').onchange=async e=>{toast('Добавляем…');await phAdd([...e.target.files]);draw()};$('#albl').onclick=e=>{const i=e.target.closest('[data-phv]');if(i)showFull(`<img src="${i.src}" style="max-width:100%;max-height:80vh;border-radius:16px">`)};draw();phSync().then(draw)};
+ const rights=$('#phrights'),picker=$('#phin');
+ rights.onchange=()=>{picker.disabled=!rights.checked};
+ picker.onchange=async()=>{if(!rights.checked)return;const files=[...picker.files];picker.value='';if(!files.length)return;rights.checked=false;picker.disabled=true;toast('Добавляем…');await phAdd(files);draw()};$('#albl').onclick=e=>{const i=e.target.closest('[data-phv]');if(i)showFull(`<img src="${i.src}" style="max-width:100%;max-height:80vh;border-radius:16px">`)};draw();phSync().then(draw)};
 /* ===================== Дневник ===================== */
 VIEWS.diary=function(sel){const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);sel=sel||tripDay(T);const D=LS.get('dia_'+T.id,{});const cur=D[sel]||{t:'',m:''};
  page('📔 Дневник поездки',`<div class="days">${days.map(s=>`<button class="day ${s===sel?'on':''}" data-dia="${s}"><small>${WD[dObj(s).getDay()]}</small><b>${dObj(s).getDate()}</b><i>${journalMoods[D[s]?.m]?tripIcon(journalMoods[D[s].m][0]):''}</i></button>`).join('')}</div>
@@ -2066,9 +2085,10 @@ VIEWS.diary=function(sel){const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))day
  $('#s-page').onclick=e=>{const m=e.target.closest('[data-mood]');if(m){document.querySelectorAll('[data-mood]').forEach(x=>{x.classList.toggle('on',x===m);x.setAttribute('aria-pressed',String(x===m))});save();return}const d=e.target.closest('[data-dia]');if(d){save();history.back();setTimeout(()=>VIEWS.diary(d.dataset.dia),60)}};
  $('#diash').onclick=()=>{save();const D2=LS.get('dia_'+T.id,{});const txt=`📔 Наша поездка: ${T.dest.name} ${flagE(T.dest.cc)}\n${fmtD(T.from)} — ${fmtD(T.to)}\n\n`+days.filter(s=>D2[s]&&(D2[s].t||D2[s].m)).map((s,i)=>`${fmtD(s)} ${D2[s].m||''}\n${D2[s].t}`).join('\n\n')+'\n\n— JoliDay';if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast('Скопировано')}}};
 /* ===================== Открытка родным ===================== */
-VIEWS.card=async function(){page('💌 Открытка родным',`<p class="foot" style="margin-top:0">Красивая открытка с фото города, погодой и днём поездки — отправьте бабушкам и дедушкам.</p><input class="inp" id="pcm" placeholder="Текст: Привет из ${esc(T.dest.name)}! Скучаем 💛" maxlength="60"><button class="act pri" style="width:100%;margin-top:8px" id="pcgo">🎨 Сделать открытку</button><div id="pcout" style="margin-top:10px"></div>`);
+VIEWS.card=async function(){page('💌 Открытка родным',`<p class="foot" style="margin-top:0">Красивая открытка с оформлением JoliDay, погодой и днём поездки — отправьте бабушкам и дедушкам.</p><input class="inp" id="pcm" placeholder="Текст: Привет из ${esc(T.dest.name)}! Скучаем 💛" maxlength="60"><button class="act pri" style="width:100%;margin-top:8px" id="pcgo">🎨 Сделать открытку</button><div id="pcout" style="margin-top:10px"></div>`);
  $('#pcgo').onclick=async()=>{const W2=1080,H2=1350,cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const g=cv.getContext('2d');const pk=PK(),cs=pk?pk.c:['#7048e8','#e64980','#1c7ed6'];const gr=g.createLinearGradient(0,0,W2,H2);gr.addColorStop(0,cs[0]);gr.addColorStop(1,cs[1]==='#f8f9fa'?cs[2]:cs[1]);g.fillStyle=gr;g.fillRect(0,0,W2,H2);
-  const src=cityCoverPhoto(T,cityCoverState(T))?.src||heroImgs()[0]||'';if(src){try{const im=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});const k=Math.max(W2/im.width,(H2*.68)/im.height);g.drawImage(im,(W2-im.width*k)/2,0,im.width*k,im.height*k)}catch(e){}}
+  const im=await new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src='kz-ornament.svg'});
+  if(im){g.save();g.globalAlpha=.83;for(let x=0;x<W2;x+=270)g.drawImage(im,x,66,270,90);g.restore()}
   const sh=g.createLinearGradient(0,H2*.4,0,H2);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=sh;g.fillRect(0,0,W2,H2);g.fillStyle='#fff';g.textAlign='left';
   g.font='bold 54px Georgia,serif';g.fillText('Привет из',60,H2-420);g.font='bold 120px Georgia,serif';g.fillText(T.dest.name,60,H2-300);const st=tripState(),f=fcDay(todayStr());g.font='600 44px system-ui,sans-serif';g.fillText([st.k==='during'?`День ${st.day} из ${st.total}`:fmtD(T.from)+' — '+fmtD(T.to),f?`${f.mx}° ${WMO(f.c)[0]}`:''].filter(Boolean).join('  ·  '),60,H2-220);
   g.font='600 46px system-ui,sans-serif';g.fillText(($('#pcm').value||'Скучаем и обнимаем! 💛').slice(0,60),60,H2-150);g.font='64px system-ui';g.fillText(T.people.map(p=>p.e).join(' '),60,H2-60);g.font='600 28px system-ui';g.textAlign='right';g.fillText('JoliDay',W2-40,H2-40);
@@ -2096,13 +2116,6 @@ VIEWS.rules=function(){const R=RULES[T.dest.cc],p=PK();page('⚖️ Правил
  <div class="sec">⛔ Категорически запрещено и наказуемо</div>${(R||GENRULES).map(r=>`<div class="li alert"><p style="margin:0;font-weight:600">${esc(r)}</p></div>`).join('')}
  ${p?`<div class="sec">🤝 Обычаи и вежливость</div>${p.tips.map(t=>`<div class="li"><p style="margin:0">✅ ${esc(t)}</p></div>`).join('')}`:''}
  <a class="act" style="width:100%;margin-top:8px" href="https://www.google.com/search?q=${encodeURIComponent('правила для туристов '+cName(T.dest.cc)+' запрещено штрафы')}" target="_blank">🔎 Подробнее и свежие изменения</a><p class="foot">Законы меняются — перед поездкой проверьте сайт МИД своей страны.</p>`)};
-/* ===================== Слайдшоу фото города ===================== */
-/* ---------- красивые фото города ---------- */
-const HEROC={almaty:["https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Cityscape_of_Almaty.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Almaty%2C_Kok-tobe_exposition_%28edit%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TV-Turm_Almaty_-_3.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Esentai_Tower_%D0%90%D0%B2%D0%B3%D1%83%D1%81%D1%82_2026.jpg", "https://upload.wikimedia.org/wikipedia/kk/thumb/c/ca/Almaty_wallpaper.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Nurly_Tau_%28AP4M2186_1PS%29_%2828971995472%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Fontan_in_the_park_kz.jpg", "https://upload.wikimedia.org/wikipedia/kk/thumb/8/87/Almaty_36.Nurly-tau.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Nurly_Tau_business_center_in_2026.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Downtown_Park_of_Almaty.jpg"].map(p=>p+'/960px-'+p.split('/').pop())};
-function heroKey(){const n=((tc().enName||'')+' '+T.dest.name).toLowerCase();return /almaty|алматы|алма-ата/.test(n)?'almaty':''}
-function heroImgs(){const c=tc();const k=heroKey();if(k)return HEROC[k];const big=u=>u?u.replace(/\/\d+px-/,'/960px-'):u;const H=(c.hero&&c.hero.L)||[];
- const A=H.length>=5?[...H,c.city&&c.city.img]:[c.city&&c.city.img,...H,...((c.pool&&c.pool.d)||[]).filter(x=>x.img).sort((a,b)=>b.s-a.s).slice(0,9).map(x=>big(x.img)),...(c.sights||[]).filter(x=>x.img).slice(0,4).map(x=>big(x.img))];
- const CL=/collage|montage|коллаж|mosaic|composite|panorama_of_/i;const dec=u=>{try{return decodeURIComponent(u)}catch(e){return u}};return [...new Set(A.filter(u=>u&&!CL.test(dec(u))))].slice(0,10)}
 /* ---------- цель поездки и бизнес-гид ---------- */
 const PURP=[['tour','🏖️','Отдых и туризм','Пляжи, экскурсии, рестораны, дети'],['biz','💼','Работа и бизнес','Выставки, закупки, заводы, переговоры, госорганы'],['med','🏥','Лечение','Клиники, аптеки, переводчик для врача'],['study','🎓','Учёба','Университеты, курсы, стажировки'],['visit','👨‍👩‍👧','В гости к родным','Подарки, рынки, семейные места']];
 const BIZ=[
@@ -2205,7 +2218,12 @@ document.addEventListener('visibilitychange',refreshCityCover);
  if(invitation)history.replaceState(null,'',location.pathname+location.search);
  gte();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- try{if(curTrip())openGuide();else{renderLand();show('land')}}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}
+ try{updateSavedExamples();if(new URLSearchParams(location.search).get('view')==='nature'){
+  show('land');
+  const landing=$('#s-land');
+  landing.innerHTML=`<main class="j-shell j-nature-page"><header class="j-nature-heading"><a href="?view=home">← JoliDay</a><h1>Природа Казахстана</h1><p>Горы, каньоны и озёра. У каждого снимка указаны автор, оригинал и условия использования.</p></header>${natureGallery()}</main>`;
+  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+ }else if(new URLSearchParams(location.search).get('view')==='home')showLanding();else if(curTrip())openGuide();else showLanding()}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}
  let returnTo;
  try{
   returnTo=sessionStorage.getItem('joliday-language-return');

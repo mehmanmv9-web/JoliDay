@@ -1,17 +1,5 @@
 /* City cover and weather suggestions use the destination's local clock. */
 const coverLabels={morning:'Утро в городе',day:'День в городе',evening:'Вечер в городе',night:'Ночь в городе'};
-const coversForCities={
- almaty:{
-  daylight:{src:'cover-almaty-day.jpg',page:'https://commons.wikimedia.org/wiki/File:Almaty_Skyline.jpg',author:'Dauren Nabijan',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',resized:true},
-  dark:{src:'cover-almaty-night.jpg',page:'https://commons.wikimedia.org/wiki/File:Night_Almaty_seen_from_a_Kok_Tobe_viewpoint.jpg',author:'Vmenkov',license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',resized:true}
- },
- dubai:{
-  daylight:{src:'cover-dubai-day.jpg',page:'https://commons.wikimedia.org/wiki/File:Dubai%27s_skyline_at_dawn.jpg',author:'Jan Michael Pfeiffer',license:'CC BY-SA 2.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/2.0/',resized:true},
-  dark:{src:'cover-dubai-night.jpg',page:'https://commons.wikimedia.org/wiki/File:Dubai_city_at_night.jpg',author:'Amzexplorersfamily',license:'CC BY-SA 4.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/',resized:true}
- }
-};
-const coverSearches=new Set();
-
 function cityCoverState(trip,stamp=Date.now()){
  const {dest,cache}=trip;
  const clock=tzParts(stamp,dest.tz);
@@ -69,17 +57,12 @@ function coverRecommendation(period,condition,code,temp){
  return null;
 }
 
-function coverCity(trip){
- const name=(trip.dest.name+' '+(trip.cache?.enName||'')).toLocaleLowerCase();
- if(/\balmaty\b|алматы|алма-ата/u.test(name))return 'almaty';
- if(/\bdubai\b|дубай|دبي/u.test(name))return 'dubai';
- return '';
+function cityCoverPhoto(trip){
+ if(trip.dest.cc!=='KZ')return null;
+ const name=trip.dest.name.toLowerCase();
+ const matching=kazakhstanDemos.find(route=>route.name.toLowerCase()===name||route.en.toLowerCase()===name);
+ return !matching||matching.key==='aktau'?null:naturePhoto(matching.photo)||null;
 }
-
-function cityCoverPhoto(trip,state){
- return coversForCities[coverCity(trip)]?.[state.hourColor]||trip.cache?.cityCover?.[state.hourColor]?.photo||null;
-}
-
 function coverWeatherIcon(state){
  const art={
   moon:'M20 15.2A8.8 8.8 0 0 1 8.8 4 8.8 8.8 0 1 0 20 15.2Z',
@@ -132,19 +115,15 @@ function renderCityCover(trip,state){
    </div>
    ${renderCoverWeather(state)}
   </div>
-  ${photo?'<button class="j-city-credit" type="button" data-cover-credit hidden>Фото</button>':''}
+  ${photo?'<button class="j-city-credit" type="button" data-cover-credit hidden>Автор фото</button>':''}
  </div>`;
 }
 
-function showCoverCredit(photo){
- const note=photo.resized?' · адаптировано по размеру для обложки':'';
- showFull(`<div class="j-phrase-dialog"><p class="j-kicker">Фотография обложки</p><div class="big">${esc(photo.author)}</div>
-  <p class="ru">${esc(photo.license+note)}</p><div class="acts2">
-   <a class="act pri" href="${esc(photo.page)}" target="_blank" rel="noopener noreferrer">Оригинал ↗</a>
-   <a class="act" href="${esc(photo.licenseUrl)}" target="_blank" rel="noopener noreferrer">Лицензия ↗</a>
-  </div></div>`);
+function showCoverCredit(photo,state){
+ const changes=state.hourColor==='dark'?'Адаптированы размер, кадрирование и затемнение.':'Адаптированы размер и кадрирование.';
+ showFull(`<div class="j-phrase-dialog"><p class="j-kicker">Фотография обложки</p><div class="big">${esc(photo.name)}</div>
+ <p class="ru">${natureCredit(photo)}</p><p>${changes}</p></div>`);
 }
-
 function bindCityCover(trip,state){
  document.documentElement.classList.toggle('eco',ECO());
  const cover=$('#s-home .j-city-cover');
@@ -161,61 +140,9 @@ function bindCityCover(trip,state){
   if(image.complete)enable();
   if(credit)credit.onclick=()=>{
    const photo=cityCoverPhoto(trip,state);
-   if(photo)showCoverCredit(photo);
+   if(photo)showCoverCredit(photo,state);
   };
  }
- if(!image)requestCityCoverPhoto(trip,state.hourColor);
-}
-
-function externalCoverUrl(value,host){
- try{
-  const url=new URL(value);
-  return url.protocol==='https:'&&url.hostname===host?url.href:'';
- }catch(error){return ''}
-}
-
-function openCoverLicense(value){
- const url=externalCoverUrl(value,'creativecommons.org');
- return /\/(?:licenses\/(?:by|by-sa)|publicdomain\/zero)\//.test(url)?url:'';
-}
-
-async function requestCityCoverPhoto(trip,light){
- if(ECO()||!navigator.onLine||coversForCities[coverCity(trip)]||!trip.cache?.enName)return;
- const store=trip.cache.cityCover ||= {};
- if(store[light]&&Date.now()-store[light].stamp<7*86400000)return;
- const key=trip.id+'|'+light;
- if(coverSearches.has(key))return;
- coverSearches.add(key);
- const city=trip.cache.enName.trim().slice(0,70);
- const token=city.split(/\s/)[0]?.toLowerCase();
- if(!token){coverSearches.delete(key);return}
- const query=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'12',
-  gsrsearch:city+(light==='dark'?' night skyline':' skyline panorama')+' filetype:bitmap',
-  prop:'imageinfo',iiprop:'url|size|extmetadata',iiurlwidth:'960',iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl'});
- try{
-  const response=await J('https://commons.wikimedia.org/w/api.php?'+query,{},9000);
-  const photos=Object.values(response.query?.pages||{}).sort((a,b)=>a.index-b.index);
-  const twilight=/\b(night|evening|dusk|sunset|blue hour|nacht|ночь|ночной|вечер)\b/i;
-  let photo=null;
-  for(const item of photos){
-   const details=item.imageinfo?.[0];
-   if(!details||details.width<900||details.width/details.height<1.28||!item.title.toLowerCase().includes(token))continue;
-   if(/collage|interior|montage|flag|logo|map|diagram/i.test(item.title)||twilight.test(item.title)!==(light==='dark'))continue;
-   const metadata=details.extmetadata||{};
-   const licenseUrl=openCoverLicense(metadata.LicenseUrl?.value);
-   const src=externalCoverUrl(details.thumburl,'upload.wikimedia.org')||externalCoverUrl(details.thumburl,'thumb.wikimedia.org');
-   const page=externalCoverUrl(details.descriptionurl,'commons.wikimedia.org');
-   const name=new DOMParser().parseFromString(String(metadata.Artist?.value||''),'text/html').body.textContent.trim().slice(0,110);
-   if(!licenseUrl||!src||!page||!name)continue;
-   photo={src,page,author:name,license:metadata.LicenseShortName?.value||'Creative Commons',licenseUrl};
-   break;
-  }
-  store[light]={stamp:Date.now(),photo};
-  saveTrips();
-  if(photo&&SCR==='home'&&T===trip&&cityCoverState(trip).hourColor===light)renderHome();
- }catch(error){
-  store[light]={stamp:Date.now()-6*86400000,photo:null};
- }finally{coverSearches.delete(key)}
 }
 
 function refreshCityCover(){

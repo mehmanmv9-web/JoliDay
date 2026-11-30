@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 48" fill="none">
+ <defs>
+  <path id="horn" d="M36 35C26 35 25 24 19 20C13 16 5 20 6 26C7 30 13 31 15 26M36 27C29 27 30 12 21 9C13 6 7 12 11 16" />
+  <g id="pair"><use href="#horn"/><use href="#horn" transform="translate(72 0) scale(-1 1)"/><path d="m36 7 5 6-5 6-5-6z M36 35v7 m-4-1 4 4 4-4 M1 10l4-4m62 0 4 4"/></g>
+ </defs>
+ <g stroke="#b58343" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#pair"/><use href="#pair" transform="translate(72 48) scale(1 -1)"/></g>
+</svg>

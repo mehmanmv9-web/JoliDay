@@ -161,7 +161,7 @@ function showTripFilm(){
  <div class="j-film-layout"><div class="j-film-stage"><canvas id="j-film-canvas" width="720" height="900" aria-label="Предпросмотр кадра"></canvas>
   <div class="j-film-controls"><button class="act" id="j-film-prev" aria-label="Предыдущий кадр">←</button><b id="j-film-frame" aria-live="polite">Обложка</b><button class="act" id="j-film-next" aria-label="Следующий кадр">→</button></div></div>
  <div class="j-film-editor card"><label class="act" for="j-film-files">Добавить фото только для фильма</label><input id="j-film-files" class="j-film-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-  <p class="j-section-note">Новые фото для фильма остаются в этом редакторе.</p>
+  <p class="j-section-note">Новые фото остаются в редакторе. Для фильма выбирайте свои снимки или фото с разрешением автора.</p>
   <div id="j-film-library" class="j-film-library"></div>
   <label class="j-check"><input id="j-film-notes" type="checkbox"> Добавить заметки дневника</label>
   <label class="j-check"><input id="j-film-map" type="checkbox" checked> Добавить схему поездки</label>

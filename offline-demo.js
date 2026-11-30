@@ -210,7 +210,7 @@ function showOfflineMeeting(){
  <label>Название<input class="inp" name="name" maxlength="100" value="${esc(last.name)}" required></label>
  <label>Местное время<input class="inp" name="time" type="time" value="${esc(last.time)}" required></label>
  <label>Адрес или ориентир<input class="inp" name="note" maxlength="160" value="${esc(last.note)}"></label>
- <label class="act" for="od-meet-photo">Добавить фото входа</label><input class="od-file" id="od-meet-photo" type="file" accept="image/*"><img id="od-meet-preview" alt="Фото точки встречи" hidden>
+ <label class="act" for="od-meet-photo">Добавить фото входа</label><input class="od-file" id="od-meet-photo" type="file" accept="image/*"><p class="j-section-note">Добавляйте свой снимок или фото с разрешением автора.</p><img id="od-meet-preview" alt="Фото точки встречи" hidden>
  <div class="j-stage-actions"><button class="act" type="button" id="od-meeting-geo">Взять текущую точку</button><button class="act pri">Сохранить</button></div>
  <p id="od-meeting-status" class="j-section-note" role="status"></p></form>
  <button class="act" data-v="offlineQR">Поделиться по QR</button>`);
