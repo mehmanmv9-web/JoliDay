@@ -163,8 +163,16 @@ function showMemoryMap(){
   const activate=index=>{selected=index;render()};
   if(visits.length){
    const map=root.querySelector('#j-memory-map');
-   paintTripMap(map,visits,{route:true,select:activate});
-   selectTripPin(map,selected);
+   const area=offlineArea(trip);
+   if(area&&visits.every(visit=>onOfflineMap(area,visit))){
+    map.className='od-street-map';
+    map.setAttribute('aria-label','Карта посещённых мест');
+    renderOfflineStreetMap(map,area,visits,{select:activate,selected,route:true,labels:false});
+   }else{
+    paintTripMap(map,visits,{route:true,select:activate});
+    selectTripPin(map,selected);
+   }
+   map.insertAdjacentHTML('afterend','<p class="j-section-note">Линия соединяет посещённые места по прямой.</p>');
   }
   root.onclick=event=>{
    const stop=event.target.closest('[data-memory-stop]');
