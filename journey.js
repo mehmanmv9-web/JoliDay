@@ -190,7 +190,7 @@ function showPersonalPlan() {
  paint();
 }
 
-function showMapPlaces(category) {
+function showMapPlaces(category, onPlaces) {
  const trip = T;
  const root = $('#j-map-places');
  const lists = trip.cache?.near || {};
@@ -203,6 +203,7 @@ function showMapPlaces(category) {
    if(unique.size>=8)break;
   }
   const places=[...unique.values()];
+  onPlaces?.(places.map(record=>record.safe));
   root.innerHTML = '<h3>Места в этой области</h3>'+(places.length?places.map(({item,safe})=>
    '<div class="li j-map-place"><b>'+esc(safe.name)+'</b><div class="j-stage-actions">'+plannerLink(safe)+plannerSaveButton(item)+'</div></div>').join(''):
    '<p class="j-section-note">По этой категории пока нет сохранённых мест. Выберите другую категорию или откройте избранное.</p>')+
@@ -217,7 +218,7 @@ function showMapPlaces(category) {
  }
 }
 
-const offlineCore = ['index.html','editorial.css?v=12','journey.js?v=12','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=9','city-cover.js?v=11','discover.js?v=9', 'offline-near.js?v=12', 'offline-demo.js?v=12', 'offline-qr.js','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
+const offlineCore = ['index.html','editorial.css?v=13','journey.js?v=13','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=9','city-cover.js?v=11','discover.js?v=13', 'offline-near.js?v=12', 'family-map-data.js?v=13', 'offline-demo.js?v=13', 'offline-qr.js','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
 
 async function readOfflineReadiness(trip) {
  let shell=false, documents=null;

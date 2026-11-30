@@ -79,38 +79,117 @@ function showOfflineDemo(){
 function saveOfflineLocalPoint(point){
  const trip=T;if(!trip||!validOfflinePoint(point))return;
  const data=dataForOffline(trip);
- data.peer={name:'Телефон семьи',lat:point.lat,lng:point.lng,accuracy:Number.isFinite(point.accuracy)?Math.max(0,Math.min(10000,point.accuracy)):null,time:Date.now()};
+ const sender=typeof point.sender==='string'&&/^[a-z0-9-]{8,40}$/.test(point.sender)?point.sender:'anonymous';
+ const peers=Array.isArray(data.peers)?data.peers:validOfflinePoint(data.peer)?[{...data.peer,sender:'anonymous'}]:[];
+ data.peers=[{
+  sender,name:offlineText(point.name,40)||'Телефон семьи',lat:point.lat,lng:point.lng,
+  accuracy:Number.isFinite(point.accuracy)?Math.max(0,Math.min(10000,point.accuracy)):null,
+  time:Date.now()
+ },...peers.filter(peer=>peer.sender!==sender)].slice(0,24);
+ delete data.peer;
  setOfflineData(trip,data);
+}
+const offlineArea = trip => isDemo(trip) ? familyMapAreas[trip.dest.cc] : null;
+function offlineMapXY(area, point){
+ const [west,south,east,north]=area.bounds;
+ return [800*(point.lng-west)/(east-west),800*(north-point.lat)/(north-south)];
+}
+function onOfflineMap(area, point){
+ if(!area||!validOfflinePoint(point))return false;
+ return offlineMapXY(area,point).every(value=>value>=0&&value<=800);
+}
+function renderOfflineStreetMap(element,area,points,{select,selected=0,wide=false,route=false,labels=true}){
+ const visible=points.flatMap((point,index)=>onOfflineMap(area,point)?[{point,index,xy:offlineMapXY(area,point)}]:[]);
+ const xs=visible.map(item=>item.xy[0]),ys=visible.map(item=>item.xy[1]);
+ const span=visible.length?Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)):0;
+ const size=wide||!visible.length?800:Math.min(800,Math.max(335,span*1.75));
+ const offset=coords=>coords.length?Math.min(800-size,Math.max(0,(Math.min(...coords)+Math.max(...coords)-size)/2)):0;
+ const left=offset(xs),top=offset(ys);
+ const closeRoute=route&&visible.length===points.length&&visible.length>1;
+ const paths=Object.entries(area.layers).map(([layer,path])=>'<path class="od-geo-'+layer+'" d="'+path+'"/>').join('');
+ const names=area.labels.filter(([,x,y])=>x-left>size*.18&&left+size-x>size*.18&&y-top>14&&top+size-y>14).map(([name,x,y])=>'<text x="'+x+'" y="'+y+'" class="od-geo-label">'+esc(name)+'</text>').join('');
+ element.innerHTML=`<svg class="od-geography" viewBox="${left} ${top} ${size} ${size}" preserveAspectRatio="none" aria-hidden="true">
+  <rect width="800" height="800" class="od-geo-${area.base}"/>${paths}${names}
+  ${closeRoute?'<polyline class="od-geo-route" points="'+visible.map(item=>item.xy.join(',')).join(' ')+'"/>':''}
+ </svg>`+visible.map(({point,index,xy:[x,y]})=>{
+  const xPct=(x-left)/size*100,yPct=(y-top)/size*100;
+  const labelSide=yPct>66?'above':yPct<37?'below':index%2?'above':'below';
+  const labelAnchor=xPct<25?'start':xPct>75?'end':'middle';
+  const kind=point.kind||'member';
+  const marker=kind==='home'?tripIcon('hotel'):kind==='meeting'||kind==='shared'?tripIcon('sight'):esc(point.mark||String(index+1));
+  const name=point.name+(point.sample?', пример':'');
+  return `<button type="button" class="od-geo-pin" data-geo-pin="${index}" data-kind="${esc(kind)}" aria-label="${esc(name)}" aria-pressed="${index===selected}" style="left:${xPct}%;top:${yPct}%"><span class="od-geo-dot">${marker}</span>${labels?`<span class="od-geo-name ${labelSide} ${labelAnchor}" aria-hidden="true">${esc(point.name)}</span>`:''}</button>`;
+ }).join('')+`<span class="od-geo-north" aria-hidden="true">↑ С</span><a class="od-geo-source" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" translate="no">© OpenStreetMap</a>`;
+ element.onclick=event=>{
+  const pin=event.target.closest('[data-geo-pin]');
+  if(pin)select(Number(pin.dataset.geoPin));
+ };
+}
+function chooseOfflineMapPin(element,index){
+ element.querySelectorAll('[data-geo-pin]').forEach(pin=>pin.setAttribute('aria-pressed',String(Number(pin.dataset.geoPin)===index)));
 }
 function showOfflineFamily(){
  const trip=T, data=dataForOffline(trip), center=trip.hotel&&!trip.hotel.approx?trip.hotel:trip.dest;
- const points=[
-  {name:'Мама',lat:center.lat+.001,lng:center.lng-.0007,time:Date.now()-12*60000,sample:true},
-  {name:'Папа',lat:center.lat-.0012,lng:center.lng+.0014,time:Date.now()-28*60000,sample:true}
+ const area=offlineArea(trip);
+ const samples=[
+  {name:'Мама',lat:center.lat+.00155,lng:center.lng-.00135,time:Date.now()-12*60000,sample:true},
+  {name:'Папа',lat:center.lat-.00125,lng:center.lng+.00165,time:Date.now()-28*60000,sample:true}
  ];
- if(validOfflinePoint(data.peer))points.unshift(data.peer);
- const actual=MSGS(trip).filter(p=>(p.k==='loc'||p.k==='sos')&&p.uid!==me(trip)?.uid&&Number.isFinite(p.ts)&&validOfflinePoint(p));
+ const self=me(trip)?.uid;
+ const native=MSGS(trip).filter(p=>(p.k==='loc'||p.k==='sos')&&p.uid&&Number.isFinite(p.ts)&&validOfflinePoint(p));
  const latest=new Map();
- for(const p of actual)if(!latest.has(p.uid)||latest.get(p.uid).ts<p.ts)latest.set(p.uid,p);
- for(const p of latest.values())points.unshift({name:offlineText(p.n)||'Участник поездки',lat:p.lat,lng:p.lng,time:p.ts,accuracy:p.acc});
+ for(const p of native)if(!latest.has(p.uid)||latest.get(p.uid).ts<p.ts)latest.set(p.uid,p);
+ const actual=[...latest.values()].map(p=>({name:(offlineText(p.n)||'Участник поездки')+(p.uid===self?' (вы)':''),lat:p.lat,lng:p.lng,time:p.ts,accuracy:p.acc}));
+ const peers=Array.isArray(data.peers)?data.peers:[data.peer];
+ actual.push(...peers.filter(point=>validOfflinePoint(point)&&Number.isFinite(point.time)));
+ actual.sort((first,second)=>second.time-first.time);
+ const points=(actual.length?actual:samples).map((point,index)=>({...point,mark:String(index+1)}));
+ const mapPoints=[...points,{...center,name:'Отель',kind:'home'}];
+ const sampleMode=!actual.length;
+ const when=point=>{
+  const elapsed=Math.max(0,Math.floor((Date.now()-point.time)/60000));
+  const ago=elapsed===0?'только что':elapsed<60?elapsed+' мин назад':elapsed<1440?Math.floor(elapsed/60)+' ч назад':Math.floor(elapsed/1440)+' дн назад';
+  return ago+' · '+hm(point.time,trip.dest.tz);
+ };
  const contact=data.contact||{};
- page('Где наши?',`<div class="j-editorial-head"><h3>Последние отметки</h3><p>Это сохранённые точки. Человек может уже быть в другом месте.</p></div>
- <div class="j-picker-map" id="od-family-map" aria-label="Схема последних отметок"></div>
- <div class="od-members">${points.map((point,i)=>`<article class="card od-member" data-od-member="${i}">
-  <h3>${esc(point.name)}</h3><p>${Math.max(0,Math.floor((Date.now()-point.time)/60000))} мин назад · ${hm(point.time,trip.dest.tz)}${point.sample?' · пример':''}</p>
-  ${Number.isFinite(point.accuracy)?`<p>Точность около ${point.accuracy} м</p>`:''}</article>`).join('')}</div>
- <div class="j-stage-actions"><button class="act pri" data-v="offlineNearby">Найти рядом</button><button class="act" data-v="offlineMeeting">Точка встречи</button><button class="act" data-v="chat">Семейный чат</button></div>
+ page('Где наши?',`<div class="j-editorial-head"><h3>Последние отметки семьи</h3><p>${sampleMode?'На карте пример. Получите точку по QR или из семейного чата, чтобы здесь появилась настоящая отметка.':'На карте сохранённые отметки. Человек может уже быть в другом месте.'}</p></div>
+ <section class="od-geo-panel">
+  <div class="od-geo-head"><b>${esc(trip.dest.name)} · район отеля</b><button class="act" type="button" id="od-family-wide" aria-pressed="false">Весь район</button></div>
+  <div class="od-street-map" id="od-family-map" role="group" aria-label="Офлайн-карта последних отметок"></div>
+  <div class="od-geo-details" id="od-family-selection" aria-live="polite"></div>
+ </section>
+ <div class="od-members" aria-label="Отметки близких">${points.map((point,i)=>`<button type="button" class="card od-member od-member-choice" data-od-member="${i}" aria-pressed="false">
+  <span class="od-member-number">${i+1}</span><span><strong>${esc(point.name)}</strong><small>${when(point)}${point.sample?' · пример':''}${onOfflineMap(area,point)?'':' · вне карты района'}</small></span></button>`).join('')}</div>
+ <div class="j-stage-actions"><button class="act pri" data-v="offlineNearby">Найти рядом</button><button class="act" data-v="famCheckin">Отметиться</button><button class="act" data-v="offlineMeeting">Точка встречи</button><button class="act" data-v="chat">Семейный чат</button></div>
  <section class="card od-panel"><h3>Позвонить семье</h3><form id="od-contact" class="od-contact"><label>Имя<input class="inp" name="name" maxlength="60" value="${esc(contact.name||'')}"></label>
  <label>Телефон<input class="inp" name="phone" type="tel" maxlength="24" value="${esc(contact.phone||'')}"></label><button class="act pri">Сохранить на телефоне</button></form>
  <div class="j-stage-actions" id="od-contact-actions"></div><p class="j-section-note" id="od-contact-status" role="status"></p><p class="foot">Для звонка и SMS нужна сотовая связь.</p></section>`);
- const map=$('#od-family-map');
+ const map=$('#od-family-map'), detail=$('#od-family-selection'), wideButton=$('#od-family-wide');
+ let selected=points.findIndex(point=>onOfflineMap(area,point)), wide=false;
+ if(selected<0)selected=0;
  const select=index=>{
-  selectTripPin(map,index);
-  const card=document.querySelector('[data-od-member="'+index+'"]');
-  document.querySelectorAll('[data-od-member]').forEach((item,i)=>item.classList.toggle('od-selected',i===index));
-  if(card)card.scrollIntoView({block:'nearest'});
+  selected=index;
+  chooseOfflineMapPin(map,index);
+  document.querySelectorAll('[data-od-member]').forEach((item,i)=>item.setAttribute('aria-pressed',String(i===index)));
+  const point=mapPoints[index];
+  if(point.kind==='home'){
+   detail.innerHTML=`<strong>${esc(center.name)}</strong><span>${esc(center.addr||trip.dest.name)}</span>`;
+   return;
+  }
+  const covered=onOfflineMap(area,point);
+  const distance=dist(center.lat,center.lng,point.lat,point.lng);
+  const accuracy=Number.isFinite(point.accuracy)?' · точность около '+Math.round(point.accuracy)+' м':'';
+  detail.innerHTML=`<strong>${esc(point.name)}${point.sample?' · пример':''}</strong><span>${when(point)}${accuracy}</span>
+   <span>${covered?esc(dTxt(distance))+' от отеля по прямой':'За пределами карты этого района'}</span>
+   ${covered?'':`<span dir="ltr">${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}</span>`}`;
  };
- paintTripMap(map,points,{select});selectTripPin(map,0);
+ const draw=()=>renderOfflineStreetMap(map,area,mapPoints,{select,selected,wide});
+ wideButton.onclick=()=>{
+  wide=!wide;wideButton.setAttribute('aria-pressed',String(wide));
+  wideButton.textContent=wide?'Приблизить отметки':'Весь район';draw();
+ };
+ document.querySelectorAll('[data-od-member]').forEach(button=>button.onclick=()=>select(Number(button.dataset.odMember)));
+ draw();select(selected);
  const actions=$('#od-contact-actions');
  const paint=phone=>{actions.innerHTML=offlinePhone(phone)?`<a class="act" href="tel:${phone}">Позвонить</a><a class="act" href="sms:${phone}">Написать SMS</a><button class="act" id="od-sms-copy">Скопировать текст SMS</button>`:'';const copy=$('#od-sms-copy');if(copy)copy.onclick=()=>navigator.clipboard.writeText('Я у точки встречи: '+offlineTripCard(trip).meeting.name+'.').then(()=>toast('Текст SMS скопирован'),()=>toast('Копирование недоступно'))};
  paint(contact.phone);
@@ -174,6 +253,7 @@ function showOfflineTripQR(){
  <section class="card od-panel" id="od-share">
  <form id="od-share-note" class="od-form-grid"><label>Короткое сообщение<input class="inp" maxlength="180" required placeholder="Я у входа"></label>
  <div class="j-stage-actions"><button class="act pri">Сообщение в QR</button><button class="act" type="button" id="od-share-point">Моя точка в QR</button><button class="act" type="button" id="od-share-card">Карточка поездки в QR</button></div></form>
+ <label>Имя на карте для вашей отметки<input class="inp" id="od-share-name" maxlength="40" value="${esc(offlineText(dataForOffline(trip).senderName||me(trip)?.n,40))}" autocomplete="off"></label>
  <p id="od-qr-kind" class="j-section-note"></p><div class="od-qr" id="od-share-qr"></div>
  <textarea class="inp" id="od-share-code" readonly dir="ltr" rows="2" aria-label="Код для передачи"></textarea>
  <button class="act" id="od-share-copy">Скопировать код</button></section>
@@ -192,10 +272,15 @@ function showOfflineTripQR(){
  };
  $('#od-share-point').onclick=()=>{
   if(!navigator.geolocation){status.textContent='Геолокация недоступна.';return}
+  const name=offlineText($('#od-share-name').value,40);
   status.textContent='Определяем ваше местоположение…';
   navigator.geolocation.getCurrentPosition(({coords})=>{
    if(!target.isConnected)return;
-   const point={lat:+coords.latitude.toFixed(5),lng:+coords.longitude.toFixed(5),accuracy:Math.round(coords.accuracy)};
+   const stored=dataForOffline(trip);
+   stored.senderId||=crypto.randomUUID();
+   stored.senderName=name;
+   setOfflineData(trip,stored);
+   const point={lat:+coords.latitude.toFixed(5),lng:+coords.longitude.toFixed(5),accuracy:Math.round(coords.accuracy),name,sender:stored.senderId};
    make(offlineCode('point',point),'Ваше местоположение');status.textContent='Покажите QR тому, кому хотите передать вашу точку.';
   },()=>{status.textContent='Не удалось определить координаты.'},{timeout:11000,maximumAge:15000});
  };
@@ -236,38 +321,50 @@ function offlineHomeCoordinates(trip){
  ...stops,...(data.received?.city===card.city?[{...data.received.meeting,kind:'shared'}]:[])].filter(validOfflinePoint);
 }
 function showOfflineMap(){
- const trip=T, savedRoute=dataForOffline(trip).package?.route;
- let points=offlineHomeCoordinates(trip);
- page('Карта домой',`<div class="j-editorial-head"><h3>Сохранённые ориентиры</h3><p>Схема показывает отель, точку встречи и места из плана. Пунктир соединяет точки по прямой.</p></div>
- <div class="j-picker-map" id="od-home-map" aria-label="Офлайн-схема поездки"></div><div class="od-map-list">${points.map((p,i)=>`<button class="act" data-od-map="${i}">${i+1} · ${esc(p.name)}</button>`).join('')}</div>
- <div class="card" id="od-map-point"></div><button class="act pri" id="od-my-gps">Показать, где я</button>
- ${savedRoute?.length?'<button class="act" id="od-map-saved">Сохранённая схема</button>':''}<p id="od-gps-status" class="j-section-note" role="status"></p>`);
- const map=$('#od-home-map'), info=$('#od-map-point'), status=$('#od-gps-status');
- let index=0,userPoint=null;
+ const trip=T, savedRoute=dataForOffline(trip).package?.route, area=offlineArea(trip);
+ let points=offlineHomeCoordinates(trip), selected=0, userPoint=null;
+ page('Карта домой',`<div class="j-editorial-head"><h3>Отель и точка встречи</h3><p>Улицы возле отеля доступны офлайн. Пунктир соединяет видимые ориентиры по прямой.</p></div>
+ <section class="od-geo-panel"><div class="od-geo-head"><b>${esc(trip.dest.name)} · район отеля</b></div>
+ <div class="od-street-map" id="od-home-map" role="group" aria-label="Офлайн-карта отеля и ориентиров"></div>
+ <div class="od-geo-details" id="od-map-point" aria-live="polite"></div></section>
+ <div class="od-map-list" aria-label="Ориентиры"></div><button class="act pri" id="od-my-gps">Показать, где я</button>
+ ${savedRoute?.length?'<button class="act" id="od-map-saved">Сохранённые ориентиры</button>':''}<p id="od-gps-status" class="j-section-note" role="status"></p>`);
+ const map=$('#od-home-map'), info=$('#od-map-point'), status=$('#od-gps-status'), stopList=$('.od-map-list');
+ const stops=()=>userPoint?[...points,userPoint]:points;
  const select=i=>{
-  index=i;const p=points[i]||userPoint;selectTripPin(map,i);
-  info.innerHTML=`<h3>${esc(p.name)}</h3><p>${esc(p.address||p.note||'')}</p>
-  ${userPoint&&p!==userPoint?`<p>От вас ${esc(dTxt(dist(userPoint.lat,userPoint.lng,p.lat,p.lng)))} по прямой.</p>`:''}
-  <p dir="ltr">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</p>`;
+  const point=stops()[i];if(!point)return;selected=i;
+  chooseOfflineMapPin(map,i);
+  stopList.querySelectorAll('[data-od-map]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.odMap)===i)));
+  const description=point.address||point.note;
+  info.innerHTML=`<strong>${esc(point.name)}</strong>${description?`<span>${esc(description)}</span>`:''}
+   ${onOfflineMap(area,point)?'':'<span>За пределами карты этого района</span>'}
+   ${userPoint&&point!==userPoint?`<span>От вас ${esc(dTxt(dist(userPoint.lat,userPoint.lng,point.lat,point.lng)))} по прямой.</span>`:''}
+   <span dir="ltr">${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}</span>`;
  };
- const render=()=>{paintTripMap(map,userPoint?[...points,userPoint]:points,{route:points.length>1&&!userPoint,select});select(index)};
- const stopList=$('.od-map-list');
+ const draw=()=>{
+  const markers=stops();
+  renderOfflineStreetMap(map,area,markers,{select,selected,route:!userPoint,labels:false});
+  stopList.innerHTML=markers.map((point,i)=>`<button type="button" class="act" data-od-map="${i}">${i+1} · ${esc(point.name)}${onOfflineMap(area,point)?'':' · вне района'}</button>`).join('');
+  select(selected);
+ };
  stopList.onclick=event=>{const stop=event.target.closest('[data-od-map]');if(stop)select(Number(stop.dataset.odMap))};
  const snapshot=$('#od-map-saved');
  if(snapshot)snapshot.onclick=()=>{
-  points=savedRoute;index=0;
-  stopList.innerHTML=points.map((p,i)=>`<button class="act" data-od-map="${i}">${i+1} · ${esc(p.name)}</button>`).join('');
-  render();status.textContent='Сохранённая схема. Линии соединяют точки по прямой.';
+  points=savedRoute.filter(validOfflinePoint);selected=0;
+  if(!points.length)points=offlineHomeCoordinates(trip);
+  draw();status.textContent='Открыты сохранённые ориентиры.';
  };
  $('#od-my-gps').onclick=()=>{
   if(!navigator.geolocation){status.textContent='Телефон не предоставляет координаты.';return}
   status.textContent='Ищем координаты…';
   navigator.geolocation.getCurrentPosition(({coords})=>{
-   if(!map.isConnected)return;userPoint={lat:coords.latitude,lng:coords.longitude,name:'Вы здесь'};
-   render();status.textContent='Точность определения около '+Math.round(coords.accuracy)+' м. Координаты остаются на этом телефоне.';
-  },()=>{status.textContent='Местоположение недоступно. Отель и точка встречи по-прежнему на схеме.'},{enableHighAccuracy:true,timeout:14000,maximumAge:10000});
+   if(!map.isConnected)return;
+   userPoint={lat:coords.latitude,lng:coords.longitude,name:'Вы здесь',kind:'position'};
+   selected=points.length;draw();
+   status.textContent='Точность определения около '+Math.round(coords.accuracy)+' м. Координаты остаются на этом телефоне.';
+  },()=>{if(map.isConnected)status.textContent='Местоположение недоступно. Отель и точка встречи остаются на карте.'},{enableHighAccuracy:true,timeout:14000,maximumAge:10000});
  };
- render();
+ draw();
 }
 function showOfflinePhrases(){
  const trip=T,pack=PACKS[trip.dest.cc],lang=pack?.lang||'en-US';
@@ -311,16 +408,16 @@ function showOfflinePlaces(){
 }
 function showOfflineKit(){
  const trip=T;
- page('Скачать поездку',`<div class="j-editorial-head"><h3>Соберите набор до вылета</h3><p>В демо сохраняются карточка отеля, образец билета, план, схема района, места и разговорник.</p></div>
+ page('Скачать поездку',`<div class="j-editorial-head"><h3>Соберите набор до вылета</h3><p>В демо сохраняются карточка отеля, образец билета, план, карта района, места и разговорник.</p></div>
  <section class="card od-panel"><div id="od-kit-contents" aria-live="polite"></div><div class="j-stage-actions"><button class="act pri" id="od-kit-save">Скачать поездку</button>
  <button class="act" id="od-kit-check">Проверить в авиарежиме</button></div><p id="od-kit-status" class="j-section-note" role="status"></p></section>
- <div class="j-stage-actions"><button class="act" data-v="flight">Демо-билет</button><button class="act" data-v="myplan">План</button><button class="act" data-v="offlineMap">Схема</button><a class="act" href="vault.html">Хранилище паспортов</a></div>`);
+ <div class="j-stage-actions"><button class="act" data-v="flight">Демо-билет</button><button class="act" data-v="myplan">План</button><button class="act" data-v="offlineMap">Карта района</button><a class="act" href="vault.html">Хранилище паспортов</a></div>`);
  const contents=$('#od-kit-contents'), status=$('#od-kit-status');
  const paint=async()=>{
   const states=await readOfflineReadiness(trip);
   if(!contents.isConnected)return;
   const packet=dataForOffline(trip).package;
-  const assets=[['Приложение, разговорник и QR',states.shell],['Карточка отеля и точка встречи',!!packet],['Образец билета и план',!!packet],['Схема и подборки мест',!!packet]];
+  const assets=[['Приложение, разговорник и QR',states.shell],['Карточка отеля и точка встречи',!!packet],['Образец билета и план',!!packet],['Офлайн-карта района',states.shell],['Ориентиры и подборки мест',!!packet]];
   contents.innerHTML='<ul class="j-offline-list">'+assets.map(([label,ready])=>'<li><span>'+label+'</span><strong class="'+(ready?'j-ready':'')+'">'+(ready?'Сохранено':'Ещё не сохранено')+'</strong></li>').join('')+'</ul>'+
    (packet?`<p>${esc(packet.card.hotel)} · ${esc(packet.card.address)}</p><p class="j-section-note">Образец рейса ${esc(packet.flight.out.no||'')} · ${esc(packet.flight.out.dep?.replace('T',' ')||'')}</p>`:'');
   return states.shell;
