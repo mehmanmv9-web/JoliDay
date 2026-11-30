@@ -3,7 +3,8 @@ const mainPlaceCategories=[
  ['food','🍽️','Рестораны'],['shop','🛒','Магазины'],['kids','🎠','Детям'],
  ['beach','🏖️','Пляжи'],['sight','📍','Что посмотреть'],['pharm','✚','Аптеки']
 ];
-const placesLanguage='ru';
+const placePreviewLimit=3, placeExpandedLimit=15;
+const placesLanguage=()=>interfaceLanguage()[0].replace(/^iw$/,'he');
 let placesLibraryPromise;
 
 function placeDirectory(trip,category){
@@ -40,7 +41,7 @@ function getGooglePlaces(key){
  if(window.google?.maps?.importLibrary)return window.google.maps.importLibrary('places');
  if(placesLibraryPromise)return placesLibraryPromise;
  placesLibraryPromise=new Promise((resolve,reject)=>{
-  const params=new URLSearchParams({key,v:'weekly',loading:'async',language:placesLanguage,callback:'joliDayPlacesReady'});
+  const params=new URLSearchParams({key,v:'weekly',loading:'async',language:placesLanguage(),callback:'joliDayPlacesReady'});
   const script=document.createElement('script');
   script.src='https://maps.googleapis.com/maps/api/js?'+params;
   script.async=true;
@@ -84,35 +85,66 @@ function placeCatalog(initial='food'){
  const defaultOrigin=trip.hotel&&!trip.hotel.approx?'отеля':'центра города';
  const apiKey=document.querySelector('meta[name="google-maps-browser-key"]')?.content.trim();
  page(labels.find,`<div class="j-editorial-head j-place-intro"><div><p class="j-kicker">${esc(trip.dest.name)}</p><h3>${labels.prompt}</h3></div>${languageButton('near')}</div>
-  <div class="j-category-buttons" aria-label="Категории">${mainPlaceCategories.map(([key,icon,label])=>`<button type="button" class="act" data-place-category="${key}"><span aria-hidden="true">${icon}</span>${labels[key]||esc(label)}</button>`).join('')}</div>
-  <details class="j-category-more"><summary>Все категории</summary><div class="j-category-buttons">${[...definition].filter(([key])=>!mainPlaceCategories.some(item=>item[0]===key)).map(([key,{icon,label}])=>`<button class="act" data-place-category="${key}"><span aria-hidden="true">${icon}</span>${esc(label)}</button>`).join('')}</div></details>
+  <div class="j-category-buttons" aria-label="Категории">${mainPlaceCategories.map(([key,icon,label])=>`<button type="button" class="act" data-place-category="${key}">${tripIcon(key)}${labels[key]||esc(label)}</button>`).join('')}</div>
+  <details class="j-category-more"><summary>Все категории</summary><div class="j-category-buttons">${[...definition].filter(([key])=>!mainPlaceCategories.some(item=>item[0]===key)).map(([key,{icon,label}])=>`<button class="act" data-place-category="${key}">${tripIcon(key)}${esc(label)}</button>`).join('')}</div></details>
   <div class="j-find-toggle" aria-label="Способ подбора"><button class="act" type="button" data-place-mode="near">${labels.near}</button><button class="act" type="button" data-place-mode="rating">${labels.rating}</button></div>
   <div id="j-place-catalog" class="j-place-catalog">
    <section class="j-catalog-near" aria-labelledby="j-nearby-title"><h3 id="j-nearby-title">${labels.near}</h3><p class="j-section-note" id="j-nearby-origin">От ${defaultOrigin} · ближайшие первыми</p><button class="act j-location-control" id="j-search-location">Рядом со мной</button><p class="j-section-note" id="j-location-status" role="status"></p>
-   <div id="j-catalog-near-list" aria-live="polite"></div><a class="act" id="j-google-near-link" target="_blank" rel="noopener noreferrer">Ещё места в Google Maps ↗</a></section>
+   <div class="j-picker-map" id="j-catalog-map" aria-label="Карта мест поблизости" hidden></div><div class="j-picker-rail" id="j-catalog-near-list" aria-label="Карточки мест"></div><button class="act" id="j-catalog-more" type="button" hidden>Показать ещё места</button><p class="j-section-note" id="j-near-results-status" role="status"></p><a class="act" id="j-google-near-link" target="_blank" rel="noopener noreferrer">Ещё места в Google Maps ↗</a></section>
    <section class="j-catalog-rating" aria-labelledby="j-rating-title"><h3 id="j-rating-title">${labels.rating}</h3><p class="j-section-note">Оценки и отзывы в Google Maps</p>
    <a class="act pri" id="j-google-rating-link" target="_blank" rel="noopener noreferrer">Открыть отзывы в Google Maps ↗</a>
    ${apiKey?'<button class="act" id="j-ratings-load">Показать оценки здесь</button>':''}
    <div id="j-catalog-rating-list" aria-live="polite"></div></section>
-  </div><button class="act j-timed-link" data-v="explore">Подобрать по времени и погоде</button>`);
+  </div><button class="act j-timed-link" data-v="explore">${tripIcon('time')} У нас есть час</button>`);
  const panel=$('#j-place-catalog'), near=$('#j-catalog-near-list'), reviews=$('#j-catalog-rating-list');
  const mapLink=$('#j-google-rating-link'), nearLink=$('#j-google-near-link'), loadRatings=$('#j-ratings-load');
  const chooseLocation=$('#j-search-location'), locationStatus=$('#j-location-status'), originText=$('#j-nearby-origin');
  const currentPlaces=key=>location?locationLists.get(key)||[]:placeDirectory(trip,key);
- const renderNearby=info=>{
-  const candidates=currentPlaces(category).slice(0,12);
-  near.innerHTML=(candidates.length?candidates.map(place=>{
-   const map=gm(place.lat,place.lng);
+ const map=$('#j-catalog-map'), more=$('#j-catalog-more'), resultStatus=$('#j-near-results-status');
+ let expanded=false, active=null, lastMessage='';
+ function renderNearby(info){
+  lastMessage=info;
+  const places=currentPlaces(category);
+  const candidates=places.slice(0,expanded?placeExpandedLimit:placePreviewLimit);
+  more.hidden=places.length<=placePreviewLimit;
+  more.textContent=expanded?'Показать три первых':'Показать ещё места';
+  resultStatus.textContent=info;
+  if(!candidates.some(place=>place.id===active))active=candidates[0]?.id;
+  near.innerHTML=candidates.map((place,i)=>{
+   const hours=place.hrs?basicOpeningHours(place.hrs,Date.now(),trip.dest.tz):null;
+   const minutes=Math.max(1,Math.ceil(place.distance*1.28/75));
+   const current=hours===true?'По графику открыто':hours===false?'По графику закрыто':'Часы работы уточняйте';
    const reviewsUrl=new URL('https://www.google.com/maps/search/');
    reviewsUrl.searchParams.set('api','1');
    reviewsUrl.searchParams.set('query',place.name+' '+trip.dest.name);
-   return `<article class="card j-directory-place"><small>${esc(dTxt(place.distance))} по прямой</small><h4>${esc(place.name)}</h4>
-    ${place.address?`<p>${esc(place.address)}</p>`:''}
-    <div class="j-stage-actions"><a class="act pri" href="${map}" target="_blank" rel="noopener noreferrer">На карте ↗</a>
-    <a class="act" href="${esc(reviewsUrl.href)}" target="_blank" rel="noopener noreferrer">Отзывы ↗</a></div>
-    ${plannerSaveButton({n:place.name,lat:place.lat,lng:place.lng,addr:place.address})}</article>`;
-  }).join(''):'')+(info?`<p class="j-section-note" role="status">${info}</p>`:'');
- };
+   return `<article class="card j-directory-place" data-map-card="${i}" tabindex="0" aria-label="${esc(place.name)}">
+    <small>${i+1} · ${esc(dTxt(place.distance))} по прямой${minutes<=35?' · ≈ '+minutes+' мин пешком':''}</small>
+    <h4 dir="auto">${esc(place.name)}</h4>
+    <p>${current}</p>${place.address?`<p dir="auto">${esc(place.address)}</p>`:''}
+    <div class="j-stage-actions"><a class="act pri" href="${gdir(place.lat,place.lng,'walking')}" target="_blank" rel="noopener noreferrer">Маршрут ↗</a>
+    ${discoverActions(place,{visit:journeyPhase(trip).stage!=='before'})}
+    <a class="act" href="${esc(reviewsUrl.href)}" target="_blank" rel="noopener noreferrer">Отзывы ↗</a></div></article>`;
+  }).join('');
+  const activate=(index,reveal=false)=>{
+   const card=near.children[index];
+   if(!card)return;
+   active=candidates[index].id;
+   selectTripPin(map,index);
+   [...near.children].forEach((item,i)=>item.classList.toggle('j-active-map-card',i===index));
+   if(reveal){card.scrollIntoView({block:'nearest',inline:'center'});card.focus({preventScroll:true})}
+  };
+  paintTripMap(map,candidates,{street:mode==='near'&&SCR==='page'&&!!map.closest('.scr.on'),select:index=>activate(index,true)});
+  activate(candidates.findIndex(place=>place.id===active));
+  near.onfocusin=event=>{const card=event.target.closest('[data-map-card]');if(card)activate(Number(card.dataset.mapCard))};
+  near.onclick=near.onfocusin;
+  near.onscroll=()=>{
+   if(!near.children.length||near.scrollWidth<=near.clientWidth+12)return;
+   const bounds=near.getBoundingClientRect(), align=getComputedStyle(near).direction==='rtl'?'right':'left';
+   const nearest=[...near.children].reduce((best,card)=>Math.abs(card.getBoundingClientRect()[align]-bounds[align])<Math.abs(best.getBoundingClientRect()[align]-bounds[align])?card:best,near.firstElementChild);
+   activate(Number(nearest.dataset.mapCard));
+  };
+ }
+ more.onclick=()=>{expanded=!expanded;renderNearby(lastMessage)};
  async function showNearby(){
   const seq=++nearbyRun, key=category, here=location;
   const point=here||HB();
@@ -123,7 +155,7 @@ function placeCatalog(initial='food'){
   try{
    const found=here&&locationLists.has(key)?locationLists.get(key):await nearLoad(key,here);
    if(!panel.isConnected||T!==trip||seq!==nearbyRun)return;
-   if(here)locationLists.set(key,found.map(item=>({...item,name:item.n,address:item.addr||'',distance:item.m})));
+   if(here)locationLists.set(key,found.flatMap(item=>{const place=plannerPlace(item);return place&&Number.isFinite(place.lat)?[{...item,...place,distance:item.m}]:[]}));
    renderNearby(currentPlaces(key).length?'':'В этой категории рядом ничего не найдено.');
   }catch(error){
    if(panel.isConnected&&T===trip&&seq===nearbyRun)renderNearby(places.length?'Показаны сохранённые места.':'Поиск рядом временно недоступен. Откройте места в Google Maps.');
@@ -170,16 +202,28 @@ function placeCatalog(initial='food'){
   reviews.textContent='Загружаем оценки…';
   try{
    const {Place}=await getGooglePlaces(apiKey);
-   const request={textQuery:term+' in '+(trip.cache?.enName||trip.dest.name),language:placesLanguage,maxResultCount:20,
+   const request={textQuery:term+' in '+(trip.cache?.enName||trip.dest.name),language:placesLanguage(),maxResultCount:20,
     fields:['displayName','formattedAddress','googleMapsURI','rating','userRatingCount']};
    const {places=[]}=await Place.searchByText(request);
    if(!reviews.isConnected||seq!==reviewRun)return;
-   const sorted=rankGooglePlaces(places).slice(0,10);
-   reviews.innerHTML=sorted.length?'<p class="j-google-attribution" translate="no">Google Maps</p>'+sorted.map(place=>`<article class="card j-directory-place">
+   const sorted=rankGooglePlaces(places).slice(0,placeExpandedLimit);
+   let showAll=false;
+   const paintRated=()=>{
+    const display=sorted.slice(0,showAll?placeExpandedLimit:placePreviewLimit);
+   reviews.innerHTML=sorted.length?'<p class="j-google-attribution" translate="no">Google Maps</p>'+display.map(place=>`<article class="card j-directory-place">
     <span class="j-actual-rating">★ ${place.rating.toLocaleString('ru',{minimumFractionDigits:1,maximumFractionDigits:1})}</span>
     <small>${place.userRatingCount.toLocaleString('ru')} ${plural(place.userRatingCount,'оценка','оценки','оценок')}</small><h4>${esc(place.displayName||'Место')}</h4>
     <p>${esc(place.formattedAddress||'')}</p><a class="act" href="${esc(officialMapUrl(place.googleMapsURI))}" target="_blank" rel="noopener noreferrer">Читать отзывы ↗</a></article>`).join('')+
     '<p class="foot">Учитываем средний балл и число оценок.</p>':'<p class="j-section-note">Оценки не найдены. Откройте результаты в Google Maps.</p>';
+    if(sorted.length>placePreviewLimit){
+     const button=document.createElement('button');
+     button.type='button';button.className='act';
+     button.textContent=showAll?'Показать три первых':'Показать ещё места';
+     button.onclick=()=>{showAll=!showAll;paintRated();reviews.querySelector('button').focus()};
+     reviews.appendChild(button);
+    }
+   };
+   paintRated();
   }catch(error){
    if(reviews.isConnected&&seq===reviewRun)reviews.textContent='Оценки временно доступны по ссылке в Google Maps.';
   }finally{if(seq===reviewRun)loadRatings.disabled=false}
@@ -195,14 +239,16 @@ function placeCatalog(initial='food'){
  $('#s-page').onclick=event=>{
   const control=event.target.closest('[data-place-category],[data-place-mode]');
   if(!control)return;
-  if(control.dataset.placeMode){mode=control.dataset.placeMode;paintButtons();return}
+  if(control.dataset.placeMode){const changed=mode!==control.dataset.placeMode;mode=control.dataset.placeMode;paintButtons();if(changed&&mode==='near')renderNearby(lastMessage);else if(changed&&loadRatings)loadRatings.click();return}
   if(category===control.dataset.placeCategory)return;
   category=control.dataset.placeCategory;
+  expanded=false;active=null;
   if(control.closest('details')){
    control.closest('details').open=false;
    control.closest('details').querySelector('summary').focus();
   }
   paintButtons();ratingState();
+  if(mode==='rating'&&loadRatings)loadRatings.click();
   showNearby();
  };
  paintButtons();
