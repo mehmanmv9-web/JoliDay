@@ -814,6 +814,7 @@ function renderHome(){
  ${isDemo(T)?`<div class="j-demo-note"><span>Демонстрационная поездка</span><button data-go="land">Выйти из примера →</button></div>
  <div class="od-home-entry"><button class="act pri" data-v="offlineDemo">${tripIcon('bag')} Офлайн-демо</button><button class="act" data-v="offlineFamily">${tripIcon('kids')} Где наши?</button></div>`:''}
  <div class="j-home-language">${languageButton()}</div>
+ ${document.querySelector('meta[name="joliday-family"]')?'<a class="act pri" href="family.html">Семейная комната</a>':''}
  <div class="j-home-spread">
  ${stage==='stay'?'':journeyCard(trip)}
  <section class="j-feature j-discover-feature" aria-labelledby="j-feature-title">
@@ -1331,6 +1332,7 @@ function gte(){
    label.classList.add('notranslate');
   });
  }
+ startJoliLocalizer(code);
  if(code!=='ru'&&globalThis.Translator){
   Translator.availability({sourceLanguage:'ru',targetLanguage:code}).then(state=>{
    if(state==='available')void translateOnDevice(code,false);
@@ -1397,7 +1399,8 @@ function setLang(code){
   label.textContent=navigationLabels()[index+3];
   label.translate=false;label.classList.add('notranslate');
  });
- void translateOnDevice(code,true);
+ startJoliLocalizer(code);
+ void translateOnDevice(code,false);
 }
 
 function languageButton(returnTo=''){

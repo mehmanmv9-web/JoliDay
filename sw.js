@@ -1,7 +1,7 @@
 const prefix = 'joliday:' + self.registration.scope + ':';
-const coreCache = prefix + 'core-14';
+const coreCache = prefix + 'core-15';
 const dataCache = prefix + 'data-2';
-const core = ['index.html', 'app.js?v=14', 'document-reader.html', 'editorial.css?v=13', 'journey.js?v=14', 'experiences.js?v=9', 'place-catalog.js?v=9', 'trip-film.js?v=9', 'city-cover.js?v=11', 'discover.js?v=13', 'offline-near.js?v=14', 'family-map-data.js?v=13', 'offline-demo.js?v=13', 'offline-qr.js', 'speech.js', 'joliday-coast.jpg',
+const core = ['index.html', 'app.js?v=15','ui-locales.js?v=15', 'document-reader.html', 'editorial.css?v=13', 'journey.js?v=15', 'experiences.js?v=9', 'place-catalog.js?v=9', 'trip-film.js?v=9', 'city-cover.js?v=11', 'discover.js?v=13', 'offline-near.js?v=14', 'family-map-data.js?v=13', 'offline-demo.js?v=13', 'offline-qr.js', 'speech.js', 'joliday-coast.jpg',
   'cover-almaty-day.jpg', 'cover-almaty-night.jpg', 'cover-dubai-day.jpg', 'cover-dubai-night.jpg',
   'vault.html', 'vault-language.js', 'vault.js', 'vault.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
 core.push('editorial.css'); // The isolated passport vault uses the unversioned stylesheet.
