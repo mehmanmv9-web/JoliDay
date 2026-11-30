@@ -225,7 +225,7 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 .li.pur{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}.li.pur>span{font-size:34px;flex:none}.li.pur b{font-size:17px}.li.pur small{display:block;color:var(--mut);margin-top:2px}.li.pur.on{outline:3px solid var(--c1);background:color-mix(in srgb,var(--c1) 8%,#fff)!important}
 .tagl{font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;align-self:flex-end;margin:0 0 6px 4px}
 </style>
-<link rel="stylesheet" href="editorial.css">
+<link rel="stylesheet" href="editorial.css?v=9">
 </head>
 <body><div class="app" id="app"><div class="amb" aria-hidden="true"></div><div class="amb2" aria-hidden="true"><i></i><i></i><i></i></div>
  <section class="scr" id="s-land"></section>
@@ -243,11 +243,12 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <div class="toast" id="toast"></div>
 </div>
 <script src="speech.js"></script>
-<script src="journey.js"></script>
-<script src="experiences.js"></script>
-<script src="place-catalog.js"></script>
-<script src="trip-film.js"></script>
+<script src="journey.js?v=9"></script>
+<script src="experiences.js?v=9"></script>
+<script src="place-catalog.js?v=9"></script>
+<script src="trip-film.js?v=9"></script>
 <script src="city-cover.js"></script>
+<script src="discover.js?v=9"></script>
 <script>
 /* ---------- Наборы стран ---------- */
 const PACKS={
@@ -765,8 +766,8 @@ function applyTheme(){
 }
 function sceneType(){const p=PK();if(p)return p.scene;const w=CACHE.marine;const lat=Math.abs(T.dest.lat);if(w&&lat<32)return 'tropic';if(lat<35&&/AE|SA|QA|OM|KW|BH|JO|MA|TN|DZ/.test(T.dest.cc))return 'desert';if((T.dest.pop||0)>700000)return 'city';if(w)return 'old';return 'mountain'}
 /* ---------- экраны ---------- */
-let SCR='land',leaveTranslation=null,leaveFilm=null;
-function show(id){if(leaveFilm){leaveFilm();leaveFilm=null}if($('#full').classList.contains('on'))closeFull();if(leaveTranslation){leaveTranslation();leaveTranslation=null}$('#app').dataset.screen=id;const fs=$('#fsos');if(fs)fs.style.display=T&&['home','page','map','kids','cab'].includes(id)?'flex':'none';document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));SCR=id;$('#tabs').style.display=T&&['home','page','map','kids','cab'].includes(id)?'grid':'none';if(id!=='page')onMsgCb=null;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===(id==='page'?TABOF:id)));$('#s-'+id).scrollTop=0}
+let SCR='land',leaveTranslation=null,leaveFilm=null,leaveMemory=null;
+function show(id){if(leaveMemory){leaveMemory();leaveMemory=null}if(leaveFilm){leaveFilm();leaveFilm=null}if($('#full').classList.contains('on'))closeFull();if(leaveTranslation){leaveTranslation();leaveTranslation=null}$('#app').dataset.screen=id;const fs=$('#fsos');if(fs)fs.style.display=T&&['home','page','map','kids','cab'].includes(id)?'flex':'none';document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));SCR=id;$('#tabs').style.display=T&&['home','page','map','kids','cab'].includes(id)?'grid':'none';if(id!=='page')onMsgCb=null;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===(id==='page'?TABOF:id)));$('#s-'+id).scrollTop=0}
 let TABOF='home';
 /* ---------- лендинг ---------- */
 function renderLand(){
@@ -984,38 +985,41 @@ function renderHome(){
  const previousQuery=existingSearch?.value||'', hadFocus=document.activeElement===existingSearch, scroll=$('#s-home').scrollTop;
  const trip=T, d=trip.dest, c=tc(), cover=cityCoverState(trip), nudge=cover.recommendation;
  const labels=placeLabels();
+ const wasExpanded=$('#j-all-tools')?.open;
+ const stage=journeyPhase(trip).stage;
  const cur=c.fc&&c.fc.d.current,w=cur?WMO(cur.weather_code):null,td=c.fc?c.fc.d.daily:null,m=c.marine&&c.marine.d.current;
  const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['myplan','🗓️','Мой план','#e8590c'],['plan','📋','Автопрограмма','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285']]],
- ['Вокруг',[['near','📍','Места и отзывы','#e64980'],['pretty','📸','Красивые места','#c2255c'],['sights','🏛️','Места','#7048e8'],['favorites','♡','Избранное','#0b7285'],['explore','🧭','Куда сейчас?','#16463f'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
- ['Семья',[['chat','💬','Чат семьи','#1c7ed6'],['fam','👨‍👩‍👧','Где наши','#ae3ec9'],['familyChoice','🗳️','Семейный выбор','#7048e8'],['album','📷','Фотоальбом','#e64980'],['diary','📔','Дневник','#f76707'],['film','🎞️','Фильм поездки','#875535'],['card','💌','Открытка родным','#d6336c'],['roles','🧑‍🤝‍🧑','Роли','#2b8a3e'],['sun','🧴','Солнце и вода','#f59f00']]],
+ ['Вокруг',[['pretty','📸','Красивые места','#c2255c'],['favorites','♡','Избранное','#0b7285'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
+ ['Семья',[['chat','💬','Чат семьи','#1c7ed6'],['fam','👨‍👩‍👧','Где наши','#ae3ec9'],['familyChoice','🗳️','Семейный выбор','#7048e8'],['album','📷','Фотоальбом','#e64980'],['memoryMap','📔','Дневник на карте','#f76707'],['diary','📔','Заметки поездки','#f76707'],['film','🎞️','Фильм поездки','#875535'],['card','💌','Открытка родным','#d6336c'],['roles','🧑‍🤝‍🧑','Роли','#2b8a3e'],['sun','🧴','Солнце и вода','#f59f00']]],
  ['Деньги',[['exp','💰','Расходы','#2b8a3e'],['budget','💼','Бюджет','#5c940d'],['money','💱','Курс','#2f9e44'],['prices','🏷️','Цены','#e67700'],['shop','🛍️','Tax Free и сувениры','#ae3ec9']]],
  ['Полезное',[['pack','🧳','Что взять','#d6336c'],['emb','🏛️','Посольство','#364fc7'],['notif','🔔','Напоминания','#f08c00'],['offline','⬇️','Готовность офлайн','#364fc7'],['eco','🪶','Лёгкий режим','#5c940d'],['facts','💡','О стране','#f59f00'],['print','🖨️','PDF','#495057'],['share','📲','Поделиться','#495057']]]];
  $('#s-home').innerHTML=`${renderCityCover(trip,cover)}
  <div class="wrap">
  ${isDemo(T)?'<div class="j-demo-note"><span>Демонстрационная поездка</span><button data-go="land">Выйти из примера →</button></div>':''}
  <div class="j-home-language">${languageButton()}</div>
- <section class="j-feature" aria-labelledby="j-feature-title">
+ ${stage==='stay'?'':journeyCard(trip)}
+ <section class="j-feature j-discover-feature" aria-labelledby="j-feature-title">
   <div class="j-feature-copy"><h2 id="j-feature-title">${labels.title}</h2>
-   <p>${labels.intro}</p>
-   <button class="j-feature-cta" data-v="near">${labels.find} <span aria-hidden="true">↗</span></button></div>
-  <div class="j-feature-graphic" aria-hidden="true"><i></i><i></i><i></i><span>↗</span></div>
+   <div class="j-home-categories">
+    ${[['food','Поесть'],['shop','Магазины'],['kids','С детьми'],['sight','Гулять']].map(([key,label])=>`<button type="button" data-discover="${key}">${tripIcon(key==='sight'?'walk':key)}<span>${key==='food'&&interfaceLanguage()[0]==='ru'?label:labels[key]||esc(label)}</span></button>`).join('')}
+   </div>
+   <button class="j-feature-cta" data-v="explore">${tripIcon('time')} У нас есть час <span aria-hidden="true">↗</span></button>
+  </div>
  </section>
- ${nudge?`<aside class="j-weather-nudge" data-weather="${cover.condition}">
-   <span>${esc(nudge.text)}</span><button class="act" data-v="coverExplore">${esc(nudge.button)} <span aria-hidden="true">↗</span></button>
+ ${nudge&&['rain','storm','snow','heat'].includes(cover.condition)?`<aside class="j-weather-nudge" data-weather="${cover.condition}">
+   <span>${esc(nudge.text)}</span><button class="act" data-v="coverExplore">Поменять маршрут <span aria-hidden="true">↗</span></button>
  </aside>`:''}
- ${journeyCard(T)}
- <div class="j-quick" aria-label="Быстрый доступ"><button data-v="myplan">План дня</button><button data-v="hotel">Мой отель</button><button data-v="trans">Переводчик</button></div>
- <div class="j-experience-rail">
-  <button data-v="familyChoice"><b>Семейный выбор</b><span>Собрать общий план</span><i aria-hidden="true">↗</i></button>
-  <button data-v="driver"><b>Покажи водителю</b><span>Адрес без интернета</span><i aria-hidden="true">↗</i></button>
-  <button data-v="film"><b>Фильм о поездке</b><span>Из ваших кадров</span><i aria-hidden="true">↗</i></button>
+ ${stage==='stay'?journeyCard(trip):''}
+ <div class="j-quick j-discover-quick" aria-label="Быстрый доступ">
+  ${[['myplan','План'],['trans','Переводчик'],['memoryMap','Дневник']].map(([view,label])=>`<button data-v="${view}">${tripIcon(view)}<span>${label}</span></button>`).join('')}
  </div>
- <div class="card">${cur?`<div class="wx"><div class="ico">${w[0]}</div><div><b>${Math.round(cur.temperature_2m)}°</b><p>${w[1]} · сейчас в ${esc(d.name)}</p></div></div>
+ <details class="j-home-tools" id="j-all-tools" ${wasExpanded||previousQuery?'open':''}><summary>${tripIcon('tools')} Все инструменты</summary>
+ <div class="card">${cur?`<div class="wx"><div class="ico j-weather-icon">${tripIcon(cover.condition==='rain'||cover.condition==='storm'?'rain':'sun')}</div><div><b>${Math.round(cur.temperature_2m)}°</b><p>${w[1]} · сейчас в ${esc(d.name)}</p></div></div>
   <div class="chips4"><div><b>${m?Math.round(m.sea_surface_temperature)+'°':td?Math.round(td.temperature_2m_max[0])+'°':'—'}</b><small>${m?'море':'днём'}</small></div><div><b>${td?Math.round(td.temperature_2m_min[0])+'°':'—'}</b><small>ночью</small></div><div><b>${td?td.sunrise[0].slice(11):'—'}</b><small>рассвет</small></div><div><b>${td?td.sunset[0].slice(11):'—'}</b><small>закат</small></div></div>`:'<p class="foot">Погода появится, когда будет интернет</p>'}</div>
  ${(()=>{const pg=purposeGroup();if(pg&&G[0][0]!==pg[0])G.unshift(pg);return ''})()}
  <div class="j-search"><label for="guide-search">Найти в путеводителе</label><input type="search" class="inp" id="guide-search" placeholder="Например, погода или документы" autocomplete="off"><p id="guide-empty" role="status" hidden>Ничего не нашли. Попробуйте другой запрос.</p></div>
- ${G.map(([g,L])=>`<section class="j-section"><div class="sec gsec" style="--t:${L[0][3]}">${g}</div><div class="tiles">${L.map(([k,e,t,col])=>`<button class="tile" data-v="${k}" style="--t:${col}"><span>${e}</span>${t}</button>`).join('')}</div></section>`).join('')}
- ${factCard()}
+ ${G.map(([g,L])=>`<section class="j-section"><div class="sec gsec" style="--t:${L[0][3]}">${g}</div><div class="tiles">${L.map(([k,e,t,col])=>`<button class="tile" data-v="${k}" style="--t:${col}"><span>${tripIcon(k)}</span>${t}</button>`).join('')}</div></section>`).join('')}
+ ${factCard()}</details>
  <p class="foot">JoliDay · путеводитель для ${esc(T.people.map(x=>x.n).join(', '))}</p></div>`;
  const search=$('#guide-search');
  const filter=()=>{
@@ -1059,7 +1063,7 @@ function openGuide(){
   loadAll().then(()=>{if(SCR==='home'&&T===trip)renderHome()}).catch(()=>{});
  }
 }
-function page(title,html,tab){TABOF=tab||'home';$('#s-page').innerHTML=`<div class="ph"><button class="bk" data-back>←</button><h2>${title}</h2></div><div class="pg">${html}</div>`;show('page');history.pushState({p:1},'')}
+function page(title,html,tab){TABOF=tab||'home';$('#s-page').onclick=null;$('#s-page').innerHTML=`<div class="ph"><button class="bk" data-back>←</button><h2>${title}</h2></div><div class="pg">${html}</div>`;show('page');history.pushState({p:1},'')}
 addEventListener('popstate',()=>{if(SCR==='page'||SCR==='map'||SCR==='kids'||SCR==='cab'){if($('#kstage').classList.contains('on')){kClose();return}openGuide()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){history.back();return}
  const v=e.target.closest('[data-v]');if(v){VIEWS[v.dataset.v]&&VIEWS[v.dataset.v]();return}
@@ -1181,7 +1185,7 @@ function openMap(k){TABOF='map';show('map');history.pushState({p:1},'');const h=
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;history.back();setTimeout(()=>openMap(b.dataset.mk||''),60)});
 /* ---------- дети ---------- */
 function openKids(){TABOF='kids';const kids=T.people.filter(p=>p.age!=='a');const Z=[['🎨','Раскраска','#ff8fb1',kColor],['🃏','Найди пару','#7fb8ff',()=>kMemory()],['🫧','Лопни пузыри','#7fd6e8',kBubbles],...GAMES];
- $('#s-kids').innerHTML=`<div class="ph"><h2>🧸 Для детей</h2></div><div class="pg"><p class="foot" style="margin-top:0">${kids.length?esc(kids.map(k=>k.e+' '+k.n).join(', '))+' — ':''}${Z.length} игр, работают без интернета.</p><div class="ktiles">${Z.map(([e,t,c],i)=>`<button class="ktile" data-kg="${i}" style="--c:${c}"><span>${e}</span><b>${t}</b></button>`).join('')}</div></div>`;show('kids');history.pushState({p:1},'');
+ $('#s-kids').innerHTML=`<div class="ph"><h2>🧸 Для детей</h2></div><div class="pg"><p class="foot" style="margin-top:0">${kids.length?esc(kids.map(k=>k.e+' '+k.n).join(', '))+' — ':''}${Z.length} игр, работают без интернета.</p><div class="ktiles">${Z.map(([e,t,c],i)=>`<button class="ktile" data-kg="${i}" style="--c:${c}"><span>${tripIcon(['photo','tools','kids'][i%3])}</span><b>${t}</b></button>`).join('')}</div></div>`;show('kids');history.pushState({p:1},'');
  $('#s-kids').onclick=e=>{const b=e.target.closest('[data-kg]');if(!b)return;beep(700,.06);sayKid(Z[+b.dataset.kg][1]);Z[+b.dataset.kg][3]()}}
 /* ---------- кабинет ---------- */
 function renderCab(){TABOF='cab';$('#s-cab').innerHTML=`<div class="ph"><button class="bk" data-go="land" aria-label="На стартовую страницу">←</button><h2>Мои поездки</h2></div><div class="pg">${TRIPS.map(t=>`<div class="trip ${t.id===CUR?'on':''}"><span class="f">${flagE(t.dest.cc)}</span><div style="flex:1;min-width:0"><b>${esc(t.title||t.dest.name)}</b><small>${fmtD(t.from)} — ${fmtD(t.to)} · ${t.people.length} чел.</small></div><button class="act" data-open="${t.id}">Открыть</button></div>`).join('')}
@@ -1518,7 +1522,7 @@ function setLang(code){
 
 function languageButton(returnTo=''){
  const [code,,native]=interfaceLanguage();
- return `<button type="button" class="j-lang-trigger notranslate" data-langpick="${returnTo}" aria-label="${esc(navigationLabels()[0])}" aria-haspopup="dialog"><span aria-hidden="true">🌐</span><span lang="${esc(code==='iw'?'he':code)}" dir="auto">${esc(native||interfaceLanguage()[1])}</span></button>`;
+ return `<button type="button" class="j-lang-trigger notranslate" data-langpick="${returnTo}" aria-label="${esc(navigationLabels()[0])}" aria-haspopup="dialog">${tripIcon('globe')}<span lang="${esc(code==='iw'?'he':code)}" dir="auto">${esc(native||interfaceLanguage()[1])}</span></button>`;
 }
 
 const languageDialog=$('#interface-language');
@@ -2026,7 +2030,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!
  if(RTOP)[1,2,3].forEach(i=>fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:RTOP+'n',title:'JoliDay',message:k==='sun'?'🧴 Пора обновить крем':'💧 Пора попить воды',delay:String(Math.floor((Date.now()+i*m*6e4)/1000))})}).catch(()=>{}))}const el=$('#tmst');if(el)el.innerHTML=tmTxt()});
 /* ===================== Фотоальбом (общий, зашифрованный) ===================== */
 const IDB2=()=>new Promise((ok,no)=>{const r=indexedDB.open('voyalo',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id'});if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=no});
-async function phPut(o){const db=await IDB2();return new Promise(ok=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(o);tx.oncomplete=ok})}
+async function phPut(photo){
+ const db=await IDB2();
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('photos','readwrite');
+   tx.objectStore('photos').put(photo);
+   tx.oncomplete=resolve;
+   tx.onabort=()=>reject(tx.error);
+  });
+ }finally{db.close()}
+}
 async function phList(tripId=T.id){
  const db=await IDB2();
  try{
@@ -2046,12 +2060,12 @@ VIEWS.album=async function(){page('📷 Фотоальбом поездки',`<l
  const draw=async()=>{const L=await phList();const by={};L.forEach(p=>(by[p.day]=by[p.day]||[]).push(p));const el=$('#albl');if(!el)return;el.innerHTML=Object.keys(by).sort().map(d=>`<div class="sec">${fmtD(d)}</div><div class="phg">${by[d].map(p=>`<img src="${URL.createObjectURL(p.blob)}" data-phv="${p.id}" alt="">`).join('')}</div>`).join('')||'<div class="empty">Пока нет фото</div>'};
  $('#phin').onchange=async e=>{toast('Добавляем…');await phAdd([...e.target.files]);draw()};$('#albl').onclick=e=>{const i=e.target.closest('[data-phv]');if(i)showFull(`<img src="${i.src}" style="max-width:100%;max-height:80vh;border-radius:16px">`)};draw();phSync().then(draw)};
 /* ===================== Дневник ===================== */
-VIEWS.diary=function(sel){const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);sel=sel||todayStr();const D=LS.get('dia_'+T.id,{});const cur=D[sel]||{t:'',m:''};
- page('📔 Дневник поездки',`<div class="days">${days.map(s=>`<button class="day ${s===sel?'on':''}" data-dia="${s}"><small>${WD[dObj(s).getDay()]}</small><b>${dObj(s).getDate()}</b><i>${(D[s]||{}).m||''}</i></button>`).join('')}</div>
- <div class="card" style="margin-top:10px"><b>${fmtD(sel)}</b><div class="pchips" style="margin:8px 0">${['😍','😊','🤩','😴','🥵','🌧️','🎉','🍽️','🏖️'].map(m=>`<button data-mood="${m}" class="${cur.m===m?'on':''}">${m}</button>`).join('')}</div><textarea class="inp" id="diat" rows="6" placeholder="Что было сегодня? Что понравилось детям?">${esc(cur.t)}</textarea></div>
- <button class="act pri" style="width:100%" id="diash">📤 Поделиться всей историей поездки</button><button class="act" style="width:100%;margin-top:8px" data-v="film">Собрать фильм о поездке</button>`);
+VIEWS.diary=function(sel){const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);sel=sel||tripDay(T);const D=LS.get('dia_'+T.id,{});const cur=D[sel]||{t:'',m:''};
+ page('📔 Дневник поездки',`<div class="days">${days.map(s=>`<button class="day ${s===sel?'on':''}" data-dia="${s}"><small>${WD[dObj(s).getDay()]}</small><b>${dObj(s).getDate()}</b><i>${journalMoods[D[s]?.m]?tripIcon(journalMoods[D[s].m][0]):''}</i></button>`).join('')}</div>
+ <div class="card" style="margin-top:10px"><b>${fmtD(sel)}</b><div class="pchips" style="margin:8px 0">${Object.entries(journalMoods).map(([m,[icon,label]])=>`<button type="button" data-mood="${m}" aria-label="${label}" aria-pressed="${cur.m===m}" title="${label}" class="${cur.m===m?'on':''}">${tripIcon(icon)}</button>`).join('')}</div><textarea class="inp" id="diat" rows="6" placeholder="Что было сегодня? Что понравилось детям?">${esc(cur.t)}</textarea></div>
+ <button class="act pri" style="width:100%" id="diash">📤 Поделиться всей историей поездки</button><button class="act" style="width:100%;margin-top:8px" data-v="memoryMap">Дневник на карте</button><button class="act" style="width:100%;margin-top:8px" data-v="film">Собрать фильм о поездке</button>`);
  const save=()=>{const D2=LS.get('dia_'+T.id,{});D2[sel]={t:$('#diat').value,m:(document.querySelector('[data-mood].on')||{}).dataset?.mood||''};LS.set('dia_'+T.id,D2)};$('#diat').oninput=save;
- $('#s-page').onclick=e=>{const m=e.target.closest('[data-mood]');if(m){document.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('on',x===m));save();return}const d=e.target.closest('[data-dia]');if(d){save();history.back();setTimeout(()=>VIEWS.diary(d.dataset.dia),60)}};
+ $('#s-page').onclick=e=>{const m=e.target.closest('[data-mood]');if(m){document.querySelectorAll('[data-mood]').forEach(x=>{x.classList.toggle('on',x===m);x.setAttribute('aria-pressed',String(x===m))});save();return}const d=e.target.closest('[data-dia]');if(d){save();history.back();setTimeout(()=>VIEWS.diary(d.dataset.dia),60)}};
  $('#diash').onclick=()=>{save();const D2=LS.get('dia_'+T.id,{});const txt=`📔 Наша поездка: ${T.dest.name} ${flagE(T.dest.cc)}\n${fmtD(T.from)} — ${fmtD(T.to)}\n\n`+days.filter(s=>D2[s]&&(D2[s].t||D2[s].m)).map((s,i)=>`${fmtD(s)} ${D2[s].m||''}\n${D2[s].t}`).join('\n\n')+'\n\n— JoliDay';if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast('Скопировано')}}};
 /* ===================== Открытка родным ===================== */
 VIEWS.card=async function(){page('💌 Открытка родным',`<p class="foot" style="margin-top:0">Красивая открытка с фото города, погодой и днём поездки — отправьте бабушкам и дедушкам.</p><input class="inp" id="pcm" placeholder="Текст: Привет из ${esc(T.dest.name)}! Скучаем 💛" maxlength="60"><button class="act pri" style="width:100%;margin-top:8px" id="pcgo">🎨 Сделать открытку</button><div id="pcout" style="margin-top:10px"></div>`);
@@ -2184,6 +2198,7 @@ window.addEventListener('unhandledrejection',e=>{BOOTERR=String(e.reason&&e.reas
 setTimeout(()=>{if(!visibleScr()){try{if(curTrip())openGuide();else{renderLand();show('land')}}catch(e){BOOTERR=e.message}setTimeout(()=>{if(!visibleScr())rescue(BOOTERR||'Экран не открылся')},800)}},3500);
 installJourneyFeatures();
 installExperiences();
+installDiscovery();
 VIEWS.coverExplore=()=>showExplore(cityCoverState(T).recommendation?.filter||'any');
 document.addEventListener('visibilitychange',refreshCityCover);
 (function init(){gte();const m=location.hash.match(/#trip=([\w-]+)/);if(m){try{const t=b64d(m[1]);const i=TRIPS.findIndex(x=>x.id===t.id);if(i>=0)TRIPS[i]={...t,cache:TRIPS[i].cache};else TRIPS.push(t);CUR=t.id;saveTrips();history.replaceState(null,'',location.pathname);toast('Путеводитель добавлен в «Мои поездки»')}catch(e){}}

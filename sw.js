@@ -1,16 +1,17 @@
 const prefix = 'joliday:' + self.registration.scope + ':';
-const coreCache = prefix + 'core-8';
+const coreCache = prefix + 'core-9';
 const dataCache = prefix + 'data-1';
-const core = ['index.html', 'editorial.css', 'journey.js', 'experiences.js', 'place-catalog.js', 'trip-film.js', 'city-cover.js', 'speech.js', 'joliday-coast.jpg',
+const core = ['index.html', 'editorial.css?v=9', 'journey.js?v=9', 'experiences.js?v=9', 'place-catalog.js?v=9', 'trip-film.js?v=9', 'city-cover.js', 'discover.js?v=9', 'speech.js', 'joliday-coast.jpg',
   'cover-almaty-day.jpg', 'cover-almaty-night.jpg', 'cover-dubai-day.jpg', 'cover-dubai-night.jpg',
   'vault.html', 'vault-language.js', 'vault.js', 'vault.css', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png'];
+core.push('editorial.css'); // The isolated passport vault uses the unversioned stylesheet.
 const indexUrl = new URL('index.html', self.registration.scope).href;
 const vaultUrl = new URL('vault.html', self.registration.scope).href;
 const coreUrls = new Set(core.map(file => new URL(file, self.registration.scope).href));
 const resources = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com|wikimedia\.org)$/;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(coreCache).then(cache => cache.addAll(core)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(coreCache).then(cache => cache.addAll(core.map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {

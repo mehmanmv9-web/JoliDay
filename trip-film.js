@@ -155,6 +155,7 @@ function readFilmImage(blob){
 function showTripFilm(){
  const trip=T;
  const notes=LS.get('dia_'+trip.id,{});
+ const visits=visitState(trip);
  const fileType=filmRecorderType();
  page('Поездка в одном фильме',`<div class="j-editorial-head"><p class="j-kicker">Дневник поездки</p><h3>${esc(trip.dest.name)}</h3><p>Выберите до восьми кадров. Видео собирается на этом устройстве из выбранных фото и заметок.</p></div>
  <div class="j-film-layout"><div class="j-film-stage"><canvas id="j-film-canvas" width="720" height="900" aria-label="Предпросмотр кадра"></canvas>
@@ -176,9 +177,11 @@ function showTripFilm(){
  const formatDay=value=>/^\d{4}-\d{2}-\d{2}$/.test(value||'')?fmtD(value):fmtD(trip.from);
  const scenes=()=>{
   const picked=[...catalog.values()].filter(item=>selected.has(item.id)).sort((a,b)=>a.day.localeCompare(b.day)||a.ts-b.ts);
-  const film=filmMetadata(trip,picked.map(item=>({tag:formatDay(item.day),title:trip.dest.name,subtitle:diary.checked?String(notes[item.day]?.t||'').slice(0,135):'',seconds:2.7,source:item})));
+  const film=filmMetadata(trip,picked.map(item=>({tag:formatDay(item.day),title:visits.days[item.day]?.find(place=>place.id===visits.photos[item.photoId]?.place)?.name||trip.dest.name,subtitle:diary.checked?String(notes[item.day]?.t||'').slice(0,135):'',seconds:2.7,source:item})));
   const story=[film.cover];
-  if(map.checked){
+  const dayRoutes=map.checked?Object.entries(visits.days).sort().slice(0,6).filter(([,stops])=>stops.length).map(([day,stops])=>
+   ({tag:formatDay(day),title:'Маршрут дня',subtitle:stops.map(p=>p.name).join(' · '),seconds:2.5,points:stops,day})):[];
+  if(map.checked&&!dayRoutes.length){
    const points=[trip.home,trip.dest].filter(place=>Number.isFinite(place.lat)&&Number.isFinite(place.lng));
    if(points.length>1)story.push({tag:'Схема поездки',title:trip.home.name+' → '+trip.dest.name,subtitle:'Города отправления и назначения',points,seconds:2.1});
   }
@@ -186,8 +189,8 @@ function showTripFilm(){
    const depicted=new Set(picked.map(item=>item.day));
    const written=Object.entries(notes).filter(([day,note])=>!depicted.has(day)&&String(note?.t||'').trim()).sort().slice(0,3)
     .map(([day,note])=>({tag:formatDay(day),title:'Из дневника',subtitle:String(note.t).trim().slice(0,155),seconds:3.1,day}));
-   story.push(...[...film.frames,...written].sort((a,b)=>(a.source?.day||a.day).localeCompare(b.source?.day||b.day)));
-  }else story.push(...film.frames);
+   story.push(...[...dayRoutes,...film.frames,...written].sort((a,b)=>(a.source?.day||a.day).localeCompare(b.source?.day||b.day)));
+  }else story.push(...[...dayRoutes,...film.frames].sort((a,b)=>(a.source?.day||a.day).localeCompare(b.source?.day||b.day)));
   story.push(film.end);
   return story;
  };
@@ -215,10 +218,10 @@ function showTripFilm(){
     <img src="${item.url}" alt="" loading="lazy"><small>${esc(formatDay(item.day))}</small></label>`).join(''):
    '<p class="j-section-note">В альбоме пока нет фото. Вы можете добавить кадры только для этого фильма.</p>';
  };
- const register=(blob,day,stamp)=>{
+ const register=(blob,day,stamp,photoId)=>{
   const url=URL.createObjectURL(blob);urls.add(url);
   const id=String(catalog.size);
-  catalog.set(id,{id,day,ts:stamp,blob,url});
+  catalog.set(id,{id,day,ts:stamp,blob,url,photoId});
  };
  library.onchange=event=>{
   const box=event.target.closest('input[type=checkbox]');
@@ -297,7 +300,7 @@ function showTripFilm(){
   for(const photo of photos.slice(-40)){
    if(catalog.size<60&&photo.blob instanceof Blob&&/^image\/(jpeg|png|webp)$/i.test(photo.blob.type)){
     const day=photo.day&&photo.day>=trip.from&&photo.day<=trip.to?photo.day:tripDay(trip,photo.ts);
-    register(photo.blob,day,photo.ts);
+    register(photo.blob,day,photo.ts,photo.id);
    }
   }
   libraryPaint();
