@@ -218,7 +218,7 @@ function showMapPlaces(category, onPlaces) {
  }
 }
 
-const offlineCore = ['index.html','editorial.css?v=13','journey.js?v=13','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=9','city-cover.js?v=11','discover.js?v=13', 'offline-near.js?v=12', 'family-map-data.js?v=13', 'offline-demo.js?v=13', 'offline-qr.js','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
+const offlineCore = ['index.html','app.js?v=14','document-reader.html','editorial.css?v=13','journey.js?v=14','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=9','city-cover.js?v=11','discover.js?v=13', 'offline-near.js?v=14', 'family-map-data.js?v=13', 'offline-demo.js?v=13', 'offline-qr.js','cover-almaty-day.jpg','cover-almaty-night.jpg','cover-dubai-day.jpg','cover-dubai-night.jpg','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
 
 async function readOfflineReadiness(trip) {
  let shell=false, documents=null;

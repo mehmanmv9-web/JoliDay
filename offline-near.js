@@ -50,8 +50,10 @@ function bindOfflineScanner(root,receipt){
  let stream=null, loop=0, generation=0;
  const stop=()=>{
   generation++;clearTimeout(loop);stream?.getTracks().forEach(track=>track.stop());stream=null;video.srcObject=null;
+  document.removeEventListener('visibilitychange',stopHidden);
   video.hidden=true;control.textContent='Сканировать камерой';
  };
+ const stopHidden=()=>{if(document.hidden)stop()};
  const decode=frame=>{
   const width=frame.videoWidth||frame.width,height=frame.videoHeight||frame.height;
   if(!width||!height)return '';
@@ -64,6 +66,7 @@ function bindOfflineScanner(root,receipt){
   if(stream){stop();return}
   if(!navigator.mediaDevices?.getUserMedia){status.textContent='Используйте снимок QR или вставьте код.';return}
   const start=++generation;
+  document.addEventListener('visibilitychange',stopHidden);
   try{
    await loadOfflineQr();
    if(!root.isConnected||start!==generation)return;
@@ -127,11 +130,19 @@ function localPeerDescription(value,type){
  const description=payload.data;
  if(payload.kind!=='peer'||description?.type!==type||typeof description.sdp!=='string'||description.sdp.length>7000||
  !/^a=fingerprint:sha-256 (?:[0-9a-f]{2}:){31}[0-9a-f]{2}\r?$/im.test(description.sdp))throw new Error('peer');
- const candidates=description.sdp.split(/\r?\n/).filter(line=>line.startsWith('a=candidate:'));
+ const lines=description.sdp.split(/\r?\n/);
+ const media=lines.filter(line=>line.startsWith('m='));
+ if(media.length!==1||!/^m=application \d+ UDP\/DTLS\/SCTP webrtc-datachannel$/.test(media[0])||
+    lines.some(line=>line.startsWith('a=remote-candidates:')))throw Error('data channel');
+ const candidates=lines.filter(line=>line.startsWith('a=candidate:'));
  const localAddress=/^(?:[a-z0-9-]+\.local|(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.|127\.)\d[\d.]*|::1|fe80:[\da-f:]+|f[cd][\da-f]{2}:[\da-f:]*)$/i;
- if(!candidates.length||candidates.some(line=>{
-  const parts=line.split(/\s+/);return parts[7]!=='host'||!localAddress.test(parts[4]||'');
- }))throw new Error('network');
+ const local=address=>localAddress.test(address||'');
+ const connections=lines.filter(line=>line.startsWith('c='));
+ if(connections.some(line=>!/^c=IN IP[46] /.test(line)||!['0.0.0.0','::'].includes(line.split(' ')[2])&&!local(line.split(' ')[2]))||
+    !candidates.length||candidates.length>24||candidates.some(line=>{
+     const parts=line.split(/\s+/),port=Number(parts[5]);
+     return parts[6]!=='typ'||parts[7]!=='host'||!local(parts[4])||!Number.isInteger(port)||port<1||port>65535;
+    }))throw new Error('network');
  return description;
 }
 async function offlinePairCheck(peer){
@@ -258,8 +269,9 @@ function showOfflineNearby(){
  $('#od-ring').onclick=()=>{if(emit({kind:'ring'}))add('Сигнал отправлен.')};
  $('#od-send-point').onclick=()=>{
   if(!navigator.geolocation){say('Геолокация недоступна на этом телефоне.');return}
+  const intended=channel;
   navigator.geolocation.getCurrentPosition(({coords})=>{
-   if(!verified||!incoming||!root.isConnected)return;
+   if(!verified||!incoming||channel!==intended||!root.isConnected)return;
    if(emit({kind:'point',lat:+coords.latitude.toFixed(5),lng:+coords.longitude.toFixed(5),accuracy:Math.round(coords.accuracy)}))add('Ваша точка передана второму телефону.');
   },()=>say('Не удалось определить местоположение.'),{maximumAge:30000,timeout:10000});
  };

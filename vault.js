@@ -29,6 +29,7 @@ function openDatabase() {
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(Error('Database unavailable'));
   });
 }
 
@@ -148,7 +149,7 @@ auth.onsubmit = async event => {
       // add() prevents a second tab from replacing a vault created concurrently.
       await dbRequest('settings','readwrite',store => store.add({salt,verifier},settingsId));
     }
-    if (revision !== generation) return;
+    if (revision !== generation || document.hidden) return;
     key = access;
     auth.hidden = true;
     content.hidden = false;
@@ -371,6 +372,7 @@ async function openPreview(access,id,info) {
       const pdf = document.createElement('iframe');
       pdf.title = vaultText('pdfPreview');
       pdf.setAttribute('sandbox','');
+      pdf.referrerPolicy='no-referrer';
       pdf.src = previewUrl;
       const copy = document.createElement('a');
       copy.className = 'vault-secondary';
@@ -395,7 +397,10 @@ async function openPreview(access,id,info) {
     }
     preview.showModal();
   } catch (error) {
-    if (key === access) status.textContent = vaultText('openFailed');
+    if (key === access && pending === previewEpoch) {
+      clearPreview();
+      status.textContent = vaultText('openFailed');
+    }
   } finally {
     bytes?.fill(0);
   }
@@ -441,10 +446,15 @@ document.addEventListener('visibilitychange',() => {
   if (document.hidden && document.activeElement !== fileInput) lock();
 });
 window.addEventListener('pagehide',() => lock());
+window.addEventListener('pageshow',event=>{if(event.persisted)lock()});
 document.addEventListener('pointerdown',resetLockTimer);
 document.addEventListener('keydown',resetLockTimer);
 
 (async () => {
+  if (window.top!==window.self) {
+    document.body.replaceChildren();
+    return;
+  }
   if (!window.isSecureContext || !window.crypto?.subtle || !window.indexedDB) {
     status.textContent = vaultText('secureBrowser');
     return;
