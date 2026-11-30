@@ -559,3 +559,63 @@ html.eco .j-city-atmosphere { animation:none!important }
  .j-home-categories button { padding-inline:3px;font-size:11px;overflow-wrap:normal }
  .j-home-categories button>span { overflow-wrap:anywhere }
 }
+
+/* Forecast remains part of the city photograph. */
+#s-home .j-city-cover {
+ display:flex;align-items:flex-end;height:auto;min-height:clamp(420px,57svh,530px);
+ padding:clamp(158px,32svh,275px) 18px 16px;
+}
+#s-home .j-city-cover + .wrap { margin-top:12px }
+.j-city-cover::after {
+ background:linear-gradient(180deg,#101f2347,transparent 24%,#0c1c1a66 52%,#081c18eb) !important;
+}
+.j-city-cover .clk {
+ inset-inline-end:14px;inset-inline-start:auto;
+ flex-direction:row;align-items:start;
+}
+.j-city-cover .clk > div { text-align:start }
+.j-city-cover .clk b { color:#fff9ed;font-variant-numeric:tabular-nums }
+.j-city-cover .j-city-credit { inset:calc(16px + var(--safe-t)) auto auto 15px }
+.j-city-cover .j-city-content {
+ position:relative;inset:auto;width:100%;padding:0;
+ grid-template-columns:minmax(0,1fr) minmax(275px,.87fr);align-items:end;gap:18px;
+}
+.j-city-intro { display:grid;gap:8px;min-width:0 }
+.j-city-cover .j-city-content h1 { font-size:clamp(43px,8vw,83px);line-height:.99 }
+.j-city-cover .j-city-meta { line-height:1.3 }
+.j-cover-forecast {
+ min-width:0;padding:10px 13px 11px;border:1px solid #ffffff45;border-radius:16px;
+ background:#102722cb;color:#fff8eb;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.j-cover-current { display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0 }
+.j-cover-reading { display:flex;align-items:center;gap:9px;min-width:0 }
+.j-city-cover .j-cover-reading svg {
+ position:static;inset:auto;width:29px;height:29px;flex:none;color:#f4d8a7;
+}
+.j-cover-reading strong {
+ font:650 clamp(42px,8vw,58px)/.98 var(--display);font-variant-numeric:tabular-nums;
+ white-space:nowrap;flex:none;
+}
+.j-cover-reading > span { font-size:13px;line-height:1.2;font-weight:680;color:#f9ecdb;overflow-wrap:anywhere }
+.j-cover-weather-link {
+ width:42px;height:42px;flex:none;display:grid;place-items:center;
+ border:1px solid #ffffff4d;background:#ffffff12;color:#fff9ee;border-radius:10px;font-size:21px;
+}
+.j-cover-weather-link:focus-visible { outline:2px solid white;outline-offset:2px }
+.j-cover-stats {
+ margin:9px 0 0;padding-top:9px;border-top:1px solid #ffffff32;
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.j-cover-stats div { display:grid;gap:4px;text-align:center;min-width:0;padding:0 2px }
+.j-cover-stats div + div { border-inline-start:1px solid #ffffff2b }
+.j-cover-stats dt { color:#e4e8de;font-size:11px;line-height:1.1;overflow-wrap:anywhere }
+.j-cover-stats dd { margin:0;color:#fff9ed;font-size:clamp(15px,4vw,20px);font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums }
+@media(max-width:600px){
+ #s-home .j-city-cover { padding:clamp(132px,23svh,212px) 12px 13px;min-height:400px }
+ .j-city-cover .j-city-content { grid-template-columns:minmax(0,1fr);gap:11px }
+ .j-city-cover .j-city-content h1 { font-size:clamp(42px,11vw,62px) }
+ .j-city-cover .clk { gap:4px }
+ .j-city-cover .clk > div { padding:5px 7px }
+ .j-city-cover .clk small { font-size:10px }
+}
