@@ -121,6 +121,7 @@ function renderCityCover(trip,state){
   <div class="j-city-art" aria-hidden="true">${sceneSVG(sceneType(),!state.light,pack?.c||['#16463f','#875535','#27685d'])}</div>
   ${photo?`<img class="j-city-photo" src="${esc(photo.src)}" alt="" decoding="async" fetchpriority="high">`:''}
   <div class="j-city-atmosphere" aria-hidden="true"></div>
+  <div class="j-cover-masthead notranslate"><span class="j-mark" aria-hidden="true"></span>JoliDay</div>
   <div class="clk"><div><b id="ck1">${hm(now,dest.tz)}</b><small>Время в городе</small></div>
    ${trip.home.tz!==dest.tz?`<div><b id="ck2">${hm(now,trip.home.tz)}</b><small>${esc(trip.home.name)}</small></div>`:''}</div>
   <div class="j-city-content">
