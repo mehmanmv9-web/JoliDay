@@ -19,12 +19,12 @@ function cityCoverState(trip,stamp=Date.now()){
  const minute=Number(clock.hour)%24*60+Number(clock.minute);
  const daily=cache?.fc?.d?.daily;
  const index=daily?.time?.indexOf(today)??-1;
- const reading=value=>{
-  const found=value?.match(/T(\d{2}):(\d{2})/);
-  return found?Number(found[1])*60+Number(found[2]):null;
- };
- const sunrise=reading(daily?.sunrise?.[index])??390;
- const sunset=reading(daily?.sunset?.[index])??1110;
+ const solarTime=value=>typeof value==='string'?value.match(/T((?:[01]\d|2[0-3]):[0-5]\d)/)?.[1]||null:null;
+ const sunriseTime=solarTime(daily?.sunrise?.[index]);
+ const sunsetTime=solarTime(daily?.sunset?.[index]);
+ const minutes=(value,fallback)=>value?Number(value.slice(0,2))*60+Number(value.slice(3)):fallback;
+ const sunrise=minutes(sunriseTime,390);
+ const sunset=minutes(sunsetTime,1110);
  const period=minute<sunrise-30||minute>=sunset+65?'night':
   minute<sunrise+115?'morning':minute>=sunset-55?'evening':'day';
  const light=minute>=sunrise-20&&minute<sunset+15;
@@ -42,9 +42,19 @@ function cityCoverState(trip,stamp=Date.now()){
   else if(temp>=32)condition='heat';
   else if(code===3)condition='cloud';
  }
+ const storedMarine=cache?.marine;
+ const sea=storedMarine?.t&&stamp-storedMarine.t<=12*3600000?storedMarine.d?.current?.sea_surface_temperature:null;
+ const degrees=value=>Number.isFinite(value)?Math.round(value)+'°':null;
+ const seaTemperature=degrees(sea);
+ const stats=[
+  [seaTemperature?'Море':'Днём',seaTemperature||degrees(daily?.temperature_2m_max?.[index])],
+  ['Ночью',degrees(daily?.temperature_2m_min?.[index])],
+  ['Рассвет',sunriseTime],
+  ['Закат',sunsetTime]
+ ];
  const recommendation=coverRecommendation(period,condition,code,temp);
- const key=[period,hourColor,condition,code,temp].join('|');
- return {period,hourColor,light,condition,code,temp,recommendation,key};
+ const key=[period,hourColor,condition,code,temp,...stats.flat()].join('|');
+ return {period,hourColor,light,condition,code,temp,stats,recommendation,key};
 }
 
 function coverRecommendation(period,condition,code,temp){
@@ -70,12 +80,43 @@ function cityCoverPhoto(trip,state){
  return coversForCities[coverCity(trip)]?.[state.hourColor]||trip.cache?.cityCover?.[state.hourColor]?.photo||null;
 }
 
+function coverWeatherIcon(state){
+ const art={
+  moon:'M20 15.2A8.8 8.8 0 0 1 8.8 4 8.8 8.8 0 1 0 20 15.2Z',
+  cloud:'M5 17a4 4 0 1 1 .45-7.98A6 6 0 0 1 17 9a4 4 0 1 1 1 8Z',
+  snow:'M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5',
+  fog:'M3 8h13a2 2 0 0 0 0-4M2 12h18a2 2 0 0 1 0 4h-3M5 16h8m-9 4h13',
+  storm:'M6 14a4 4 0 1 1 0-8 6 6 0 0 1 11 0 4 4 0 1 1 1 8h-2m-4-3-4 6h4l-1 5 5-7h-4'
+ };
+ let icon=state.condition;
+ if(icon==='clear')icon=state.period==='night'?'moon':state.code>0?'cloud':'sun';
+ if(icon==='heat')icon='sun';
+ if(art[icon])return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+art[icon]+'"/></svg>';
+ return tripIcon(icon);
+}
+
+function renderCoverWeather(state){
+ const hasCurrent=state.temp!==null||state.code!==null;
+ const condition=state.code!==null?WMO(state.code)[1]:'';
+ return `<section class="j-cover-forecast" aria-label="Погода в городе">
+   <div class="j-cover-current">
+    <div class="j-cover-reading">
+     ${hasCurrent?coverWeatherIcon(state):''}
+     ${state.temp!==null?`<strong dir="ltr">${state.temp}°</strong>`:''}
+     <span>${condition?'Сейчас · '+esc(condition):hasCurrent?'Сейчас':'Погода пока недоступна'}</span>
+    </div>
+    <button class="j-cover-weather-link" type="button" data-v="weather" aria-label="Открыть прогноз погоды"><span aria-hidden="true">↗</span></button>
+   </div>
+   <dl class="j-cover-stats">${state.stats.map(([label,value])=>
+    `<div><dt>${label}</dt><dd dir="ltr">${value||'—'}</dd></div>`).join('')}</dl>
+  </section>`;
+}
+
 function renderCityCover(trip,state){
  const dest=trip.dest, pack=PK(), now=Date.now();
  const photo=!ECO()?cityCoverPhoto(trip,state):null;
  const family=trip.people.map(person=>`<span title="${esc(person.n)}">${esc(person.e)}</span>`).join('');
  const lodging=trip.hotel?.name&&!trip.hotel.approx?trip.hotel.name:dest.country;
- const current=state.code!=null?`${WMO(state.code)[0]}${state.temp!=null?' '+state.temp+'°':''} · ${WMO(state.code)[1]}`:'';
  return `<div class="hero j-city-cover" data-period="${state.period}" data-weather="${state.condition}" data-cover-key="${esc(state.key)}">
   <div class="j-city-art" aria-hidden="true">${sceneSVG(sceneType(),!state.light,pack?.c||['#16463f','#875535','#27685d'])}</div>
   ${photo?`<img class="j-city-photo" src="${esc(photo.src)}" alt="" decoding="async" fetchpriority="high">`:''}
@@ -83,9 +124,12 @@ function renderCityCover(trip,state){
   <div class="clk"><div><b id="ck1">${hm(now,dest.tz)}</b><small>Время в городе</small></div>
    ${trip.home.tz!==dest.tz?`<div><b id="ck2">${hm(now,trip.home.tz)}</b><small>${esc(trip.home.name)}</small></div>`:''}</div>
   <div class="j-city-content">
-   <div class="j-city-period">${flagE(dest.cc)} <span>${coverLabels[state.period]}</span>${current?`<span class="j-city-weather">${esc(current)}</span>`:''}</div>
-   <h1>${esc(dest.name)}</h1>
-   <div class="j-city-meta">${family?`<div class="fam">${family}</div>`:''}<span>${esc([lodging,trip.title].filter(Boolean).join(' · '))}</span></div>
+   <div class="j-city-intro">
+    <div class="j-city-period"><span>${flagE(dest.cc)} ${coverLabels[state.period]}</span></div>
+    <h1>${esc(dest.name)}</h1>
+    <div class="j-city-meta">${family?`<div class="fam">${family}</div>`:''}<span>${esc([lodging,trip.title].filter(Boolean).join(' · '))}</span></div>
+   </div>
+   ${renderCoverWeather(state)}
   </div>
   ${photo?'<button class="j-city-credit" type="button" data-cover-credit hidden>Фото</button>':''}
  </div>`;

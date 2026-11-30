@@ -225,7 +225,7 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 .li.pur{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}.li.pur>span{font-size:34px;flex:none}.li.pur b{font-size:17px}.li.pur small{display:block;color:var(--mut);margin-top:2px}.li.pur.on{outline:3px solid var(--c1);background:color-mix(in srgb,var(--c1) 8%,#fff)!important}
 .tagl{font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;align-self:flex-end;margin:0 0 6px 4px}
 </style>
-<link rel="stylesheet" href="editorial.css?v=9">
+<link rel="stylesheet" href="editorial.css?v=10">
 </head>
 <body><div class="app" id="app"><div class="amb" aria-hidden="true"></div><div class="amb2" aria-hidden="true"><i></i><i></i><i></i></div>
  <section class="scr" id="s-land"></section>
@@ -243,11 +243,11 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <div class="toast" id="toast"></div>
 </div>
 <script src="speech.js"></script>
-<script src="journey.js?v=9"></script>
+<script src="journey.js?v=10"></script>
 <script src="experiences.js?v=9"></script>
 <script src="place-catalog.js?v=9"></script>
 <script src="trip-film.js?v=9"></script>
-<script src="city-cover.js"></script>
+<script src="city-cover.js?v=10"></script>
 <script src="discover.js?v=9"></script>
 <script>
 /* ---------- Наборы стран ---------- */
@@ -951,8 +951,8 @@ function buildAnim(){T=curTrip();relInit();applyTheme();const steps=['☀️ У�
 /* ---------- данные ---------- */
 function tc(){T.cache=T.cache||{};return T.cache}
 async function loadAll(){const trip=curTrip();if(!trip)return;const c=trip.cache ||= {};const d=trip.dest,h=trip.hotel||d;const jobs=[
- J(`https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lng}&current=temperature_2m,weather_code,wind_speed_10m,is_day,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=16`).then(x=>c.fc={t:Date.now(),d:x}),
- J(`https://marine-api.open-meteo.com/v1/marine?latitude=${h.lat}&longitude=${h.lng}&current=wave_height,sea_surface_temperature&daily=wave_height_max&timezone=auto&forecast_days=16`).then(x=>{c.marine=(x.current&&x.current.sea_surface_temperature!=null)?{t:Date.now(),d:x}:null}).catch(()=>c.marine=null),
+ J(`https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lng}&current=temperature_2m,weather_code,wind_speed_10m,is_day,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=16`).then(x=>{c.fc={t:Date.now(),d:x};if(T===trip)refreshCityCover()}),
+ J(`https://marine-api.open-meteo.com/v1/marine?latitude=${h.lat}&longitude=${h.lng}&current=wave_height,sea_surface_temperature&daily=wave_height_max&timezone=auto&forecast_days=16`).then(x=>{c.marine=Number.isFinite(x.current?.sea_surface_temperature)?{t:Date.now(),d:x}:null;if(T===trip)refreshCityCover()}).catch(()=>{}),
  J(`https://restcountries.com/v3.1/alpha/${d.cc}?fields=name,currencies,languages,capital,population,car,idd,translations,timezones`).then(x=>c.country=x).catch(()=>{}),
  Promise.all([...new Set([T.from.slice(0,4),T.to.slice(0,4)])].map(y=>J(`https://date.nager.at/api/v3/PublicHolidays/${y}/${d.cc}`).catch(()=>[]))).then(a=>c.hol=a.flat()),
  (/^[\x00-\x7f]+$/.test(d.name)?Promise.resolve(c.enName=d.name):J(`https://ru.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=langlinks&lllang=en&titles=${encodeURIComponent(d.name)}`).then(x=>{const p=Object.values(x.query.pages)[0];const n=p.langlinks&&p.langlinks[0]['*'];if(!n)throw 0;c.enName=n.replace(/\s*\(.*\)$/,'').replace(/,.*$/,'')})).catch(()=>J(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${d.lat}&lon=${d.lng}&zoom=10&accept-language=en`).then(x=>{const A=x.address||{};c.enName=(A.city||A.town||A.municipality||A.state||d.name).replace(/\s+(Emirate|Province|Region|Governorate|Oblast|District)$/i,'')})).catch(()=>{c.enName=c.enName||d.name}),
@@ -983,11 +983,10 @@ function tripState(){const now=Date.now(),tz=T.dest.tz,today=ymdTz(now,tz);const
 function renderHome(){
  const existingSearch=$('#guide-search');
  const previousQuery=existingSearch?.value||'', hadFocus=document.activeElement===existingSearch, scroll=$('#s-home').scrollTop;
- const trip=T, d=trip.dest, c=tc(), cover=cityCoverState(trip), nudge=cover.recommendation;
+ const trip=T, cover=cityCoverState(trip), nudge=cover.recommendation;
  const labels=placeLabels();
  const wasExpanded=$('#j-all-tools')?.open;
  const stage=journeyPhase(trip).stage;
- const cur=c.fc&&c.fc.d.current,w=cur?WMO(cur.weather_code):null,td=c.fc?c.fc.d.daily:null,m=c.marine&&c.marine.d.current;
  const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['myplan','🗓️','Мой план','#e8590c'],['plan','📋','Автопрограмма','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285']]],
  ['Вокруг',[['pretty','📸','Красивые места','#c2255c'],['favorites','♡','Избранное','#0b7285'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
  ['Семья',[['chat','💬','Чат семьи','#1c7ed6'],['fam','👨‍👩‍👧','Где наши','#ae3ec9'],['familyChoice','🗳️','Семейный выбор','#7048e8'],['album','📷','Фотоальбом','#e64980'],['memoryMap','📔','Дневник на карте','#f76707'],['diary','📔','Заметки поездки','#f76707'],['film','🎞️','Фильм поездки','#875535'],['card','💌','Открытка родным','#d6336c'],['roles','🧑‍🤝‍🧑','Роли','#2b8a3e'],['sun','🧴','Солнце и вода','#f59f00']]],
@@ -1014,8 +1013,6 @@ function renderHome(){
   ${[['myplan','План'],['trans','Переводчик'],['memoryMap','Дневник']].map(([view,label])=>`<button data-v="${view}">${tripIcon(view)}<span>${label}</span></button>`).join('')}
  </div>
  <details class="j-home-tools" id="j-all-tools" ${wasExpanded||previousQuery?'open':''}><summary>${tripIcon('tools')} Все инструменты</summary>
- <div class="card">${cur?`<div class="wx"><div class="ico j-weather-icon">${tripIcon(cover.condition==='rain'||cover.condition==='storm'?'rain':'sun')}</div><div><b>${Math.round(cur.temperature_2m)}°</b><p>${w[1]} · сейчас в ${esc(d.name)}</p></div></div>
-  <div class="chips4"><div><b>${m?Math.round(m.sea_surface_temperature)+'°':td?Math.round(td.temperature_2m_max[0])+'°':'—'}</b><small>${m?'море':'днём'}</small></div><div><b>${td?Math.round(td.temperature_2m_min[0])+'°':'—'}</b><small>ночью</small></div><div><b>${td?td.sunrise[0].slice(11):'—'}</b><small>рассвет</small></div><div><b>${td?td.sunset[0].slice(11):'—'}</b><small>закат</small></div></div>`:'<p class="foot">Погода появится, когда будет интернет</p>'}</div>
  ${(()=>{const pg=purposeGroup();if(pg&&G[0][0]!==pg[0])G.unshift(pg);return ''})()}
  <div class="j-search"><label for="guide-search">Найти в путеводителе</label><input type="search" class="inp" id="guide-search" placeholder="Например, погода или документы" autocomplete="off"><p id="guide-empty" role="status" hidden>Ничего не нашли. Попробуйте другой запрос.</p></div>
  ${G.map(([g,L])=>`<section class="j-section"><div class="sec gsec" style="--t:${L[0][3]}">${g}</div><div class="tiles">${L.map(([k,e,t,col])=>`<button class="tile" data-v="${k}" style="--t:${col}"><span>${tripIcon(k)}</span>${t}</button>`).join('')}</div></section>`).join('')}
