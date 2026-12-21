@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#16463f"/>
-  <circle cx="256" cy="256" r="136" fill="none" stroke="#afc4b8" stroke-width="12"/>
-  <path d="m256 142 50 114-50 114-50-114z" fill="#fff5d9" transform="rotate(38 256 256)"/>
-  <circle cx="256" cy="256" r="12" fill="#16463f"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img"><title>JoliDay — иконка приложения</title><g transform="translate(0 0) scale(1.0)"><rect x="0" y="0" width="128" height="128" rx="31" fill="#092E32"/><path d="M33 91 C46 101 62 96 70 85 C78 75 71 64 75 56 C79 48 88 47 97 48" fill="none" stroke="#F5FFFA" stroke-width="14" stroke-linecap="round"/><circle cx="83" cy="26" r="10" fill="#FFD477"/></g></svg>

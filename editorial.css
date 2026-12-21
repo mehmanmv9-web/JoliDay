@@ -956,3 +956,19 @@ html { background:radial-gradient(ellipse at 24% 6%,#fffaf0,#eeeddd 72%) fixed!i
  .j-kz-card-copy{padding:13px 14px}
  .j-kz-thread{height:20px;background-size:60px 20px;margin-bottom:12px}
 }
+
+/* JoliDay brand system: approved road and sun */
+.j-header .j-brand,a.j-brand[href="./"],.j-city-cover .j-cover-masthead{
+ display:block;flex:none;width:clamp(122px,15vw,168px);aspect-ratio:328/80;
+ font-size:0;background:url("joliday-logo-light.svg") left center/contain no-repeat;
+}
+.j-header .j-brand .j-mark,a.j-brand[href="./"] .j-mark,.j-city-cover .j-cover-masthead .j-mark{display:none}
+.j-city-cover .j-cover-masthead{
+ width:clamp(102px,12vw,142px);padding:3px;border-radius:8px;
+ background:#092e32 url("joliday-logo-dark.svg") 3px center/calc(100% - 6px) auto no-repeat;
+}
+@media(forced-colors:active){
+ .j-header .j-brand,a.j-brand[href="./"],.j-city-cover .j-cover-masthead{
+ width:auto;aspect-ratio:auto;font-size:1.25rem;color:CanvasText;background:Canvas;
+ }
+}
