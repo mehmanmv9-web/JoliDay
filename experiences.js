@@ -26,7 +26,7 @@ function explorePlaces(trip) {
   }
  }
  for(const item of cache.pool?.d||[])put(item,item.k||'sight',cache.pool.t);
- for(const item of cache.sights||[])put(item,'sight',0);
+ for(const item of (cache.sights||[]).filter(place=>suggestedPlace(place.t)))put(item,'sight',0);
  return [...results.values()];
 }
 

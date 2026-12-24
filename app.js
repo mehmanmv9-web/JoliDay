@@ -1,5 +1,10 @@
 /* ---------- Наборы стран ---------- */
 const PACKS={
+ UZ:{scene:'old',c:['#0b7285','#c9a227','#1971c2'],hi:'Assalomu alaykum!',lang:'uz-UZ',
+  emerg:[['Единый номер','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],apps:'Такси: Yandex Go, MyTaxi · Поезда: «Афросиаб» · Еда: Yandex Eats, Uzum Tezkor',
+  tips:['Хлеб не кладут вверх дном и не режут ножом — его ломают руками.','Чай наливают неполную пиалу: это знак уважения.','В мечеть — закрытые плечи и колени, женщинам платок, обувь снимают.','На базаре торгуются спокойно и с улыбкой.','Летом днём жарко: памятники лучше смотреть утром и вечером.'],
+  facts:['Ташкентское метро — первое в Средней Азии, оно открылось в 1977 году.','Самарканду больше двух с половиной тысяч лет.','Скоростной поезд «Афросиаб» соединяет Ташкент и Самарканд примерно за два часа.','Плов из Узбекистана входит в список наследия ЮНЕСКО.','Узбекистан — одна из двух стран мира, где до океана нужно пересечь две границы.'],
+  ph:[['Привет','Assalomu alaykum','ассалому алейкум'],['Спасибо','Rahmat','рахмат'],['Сколько стоит?','Qancha turadi?','канча туради'],['Где туалет?','Hojatxona qayerda?','ходжатхона каерда'],['Не остро','Achchiq emas','аччик эмас'],['Помогите!','Yordam bering!','ёрдам беринг'],['Счёт, пожалуйста','Hisobni bering, iltimos','хисобни беринг илтимос'],['Очень вкусно','Juda mazali','жуда мазали'],['Не понимаю','Tushunmayapman','тушунмаяпман'],['Воду, пожалуйста','Suv bering, iltimos','сув беринг илтимос']]},
  TH:{scene:'tropic',c:['#f08c00','#e64980','#1c7ed6'],hi:'สวัสดี · Sawasdee',lang:'th-TH',
   emerg:[['Туристическая полиция','1155'],['Скорая','1669'],['Полиция','191'],['Пожарные','199']],
   apps:'Такси: Grab, Bolt · Еда: Grab Food',entry:['Карта прибытия TDAC — заполнить онлайн за 3 дня до прилёта','https://tdac.immigration.go.th/'],
@@ -576,7 +581,7 @@ function showTripInvitation(encoded){
   CUR=imported.id;saveTrips();openGuide();toast('Поездка добавлена');
  };
 }
-const PK=()=>PACKS[T.dest.cc]||null;
+const PK=()=>{const pack=PACKS[T.dest.cc];return pack?{...pack,...cityGuide(T.dest)?.pack}:null};
 /* ---------- тема ---------- */
 function applyTheme(){
  document.querySelector('meta[name=theme-color]').content='#f5f0e4';
@@ -598,9 +603,10 @@ function renderLand(){
    </nav>
  </header>
  <main class="j-main j-shell">
-   <section class="j-intro j-kz-intro" aria-labelledby="j-title">
-     <div class="j-intro-copy">
-       <p class="j-eyebrow">Ваш путеводитель</p><div class="j-kz-thread" aria-hidden="true"></div>
+   <section class="j-hero" aria-labelledby="j-title">
+     <div class="j-hero-photos" aria-hidden="true">${cityGuides.map((city,i)=>`<img ${i?'data-src':'fetchpriority="high" class="on" src'}="${heroPhoto(city).src}" data-hero-photo="${city.key}" alt="" decoding="async">`).join('')}</div>
+     <div class="j-hero-copy">
+       <p class="j-eyebrow">Ваш путеводитель</p>
        <h1 id="j-title">Всё готово<br> <em>к поездке.</em></h1>
        <p class="j-lead">Даты, отель и места рядом в одном путеводителе для всей семьи.</p>
        <div class="j-actions">
@@ -608,16 +614,16 @@ function renderLand(){
          <button class="j-secondary" data-up>Из билета и ваучера</button>
        </div>
      </div>
-     <figure class="j-image"><img src="kz-almaty.jpg" alt="Большое Алматинское озеро среди гор" width="1560" height="1170" fetchpriority="high"><figcaption><a href="?view=nature#photo-almaty">Большое Алматинское озеро · Автор фото</a></figcaption></figure>
+     <div class="j-hero-panel">
+       <div class="j-hero-now" id="j-hero-now" aria-live="polite"></div>
+       <div class="j-hero-tabs" role="group" aria-label="Выберите город">${cityGuides.map((city,i)=>`<button type="button" data-hero="${city.key}" aria-pressed="${!i}">${city.name}</button>`).join('')}</div>
+     </div>
    </section>
-   <section class="j-kz-routes" aria-labelledby="j-kz-title">
-     <div class="j-kz-heading"><h2 id="j-kz-title">Поездки по Казахстану</h2><a href="?view=nature">Природа Казахстана ↗</a></div>
-     <div class="j-kz-grid">${kazakhstanDemos.map(route=>{
-       const photo=naturePhoto(route.photo);
-       return `<article class="j-kz-card">${photo?`<figure><img src="${photo.src}" alt="${photo.name}" loading="lazy" decoding="async"><figcaption><a href="?view=nature#photo-${photo.id}" aria-label="Автор фото · ${photo.name}">${photo.name} ↗</a></figcaption></figure>`:'<div class="j-kz-ornament" aria-hidden="true"></div>'}
-       <div class="j-kz-card-copy"><h3>${route.name}</h3><p>${route.description}</p><p class="j-kz-origin">${route.origin[0]}, ${route.origin[1]} → ${route.name}</p>
-       <p class="notranslate">${route.hotel[0]}</p><button type="button" data-demo="${route.key}">Открыть пример ↗</button></div></article>`;
-     }).join('')}</div>
+   <section class="j-cities-section" aria-labelledby="j-cities-title">
+     <div class="j-section-head"><h2 id="j-cities-title">Готовые примеры поездок</h2><a href="?view=cities">Фото городов и авторы ↗</a></div>
+     <div class="j-city-cards">${cityGuides.map(city=>`<button type="button" class="j-city-card" data-demo="${city.key}">
+       <img src="${city.photos[0].src}" alt="" loading="lazy" decoding="async">
+       <span class="j-city-card-copy"><b>${city.name}</b><span>${city.description}</span><small class="notranslate">${city.hotel[0]}</small><i>Открыть пример →</i></span></button>`).join('')}</div>
    </section>
    <ul class="j-benefits">
      <li><h2>Перед вылетом</h2><p>Билеты, чек-лист и время до рейса.</p></li>
@@ -625,7 +631,29 @@ function renderLand(){
      <li><h2>Без связи</h2><p>Сохранённые документы, фразы и игры доступны в дороге.</p></li>
    </ul>
  </main>`;
+ showHeroCity(cityGuides[0].key);
 }
+const heroPhoto=city=>city.photos.find(photo=>photo.time==='night')||city.photos[0];
+function showHeroCity(key){
+ const city=cityGuides.find(item=>item.key===key), now=$('#j-hero-now');
+ if(!city||!now)return;
+ document.querySelectorAll('[data-hero-photo]').forEach(image=>{
+  const active=image.dataset.heroPhoto===key;
+  if(active&&image.dataset.src){image.src=image.dataset.src;delete image.dataset.src}
+  image.classList.toggle('on',active);
+ });
+ document.querySelectorAll('[data-hero]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.hero===key)));
+ now.innerHTML=`<div><strong>${city.name}</strong><span>${city.description}</span><span class="notranslate">${esc(city.hotel[0])}</span></div><button type="button" class="j-primary" data-demo="${city.key}">Открыть пример →</button>`;
+}
+function openCityDemo(key){
+ const city=cityGuides.find(item=>item.key===key);
+ if(!city)return;
+ if(!TRIPS.some(saved=>saved.id===city.id))TRIPS.push(rollingDemo(cityDemo(city)));
+ CUR=city.id;
+ saveTrips();
+ openGuide();
+}
+document.addEventListener('click',event=>{const tab=event.target.closest('[data-hero]');if(tab)showHeroCity(tab.dataset.hero)});
 function showLanding(){
  renderLand();
  show('land');
@@ -643,7 +671,7 @@ function newWiz(t,quick=false,origin=SCR){setupOrigin=origin;quickSetup=quick;W=
  if((t||quick)&&!W.purpose)W.purpose='tour';
  if(quick){W.people=[{n:'Путешественник',age:'a',e:'👤'}];W.ints=[]}
  WS=0;renderWiz();show('wiz')}
-const QUICK_CITIES=kazakhstanDemos.map(route=>kazakhstanDemo(route).dest);
+const QUICK_CITIES=cityGuides.map(cityDest);
 let WSTEPS=['purpose','dest','dates','hotel','people','about','flight','ints'];
 function setSteps(){if(quickSetup){WSTEPS=['dest','dates','hotel'];return}WSTEPS=W.purpose==='biz'?['purpose','biz','dest','dates','hotel','people','about','flight','ints']:['purpose','dest','dates','hotel','people','about','flight','ints']}
 const CITS=[['KZ','Казахстан'],['RU','Россия'],['UZ','Узбекистан'],['KG','Кыргызстан'],['TJ','Таджикистан'],['TM','Туркменистан'],['AZ','Азербайджан'],['AM','Армения'],['GE','Грузия'],['BY','Беларусь'],['UA','Украина'],['MN','Монголия'],['TR','Турция'],['CN','Китай'],['IN','Индия'],['AE','ОАЭ'],['SA','Саудовская Аравия'],['EG','Египет'],['DE','Германия'],['GB','Великобритания'],['FR','Франция'],['IT','Италия'],['ES','Испания'],['PL','Польша'],['US','США'],['KR','Корея'],['JP','Япония']];
@@ -757,13 +785,7 @@ document.addEventListener('click',e=>{
  }
  const demo=e.target.closest('[data-demo]');
  if(demo){
-  const route=kazakhstanDemos.find(item=>item.key===demo.dataset.demo);
-  if(!route)return;
-  const trip=kazakhstanDemo(route);
-  if(!TRIPS.some(saved=>saved.id===trip.id))TRIPS.push(rollingDemo(trip));
-  CUR=trip.id;
-  saveTrips();
-  openGuide();
+  openCityDemo(demo.dataset.demo);
  }
 });
 function finishWiz(){if(!validRoom(W.room))W.room=newRoom();W.cit=W.cit||W.home.cc;const i=TRIPS.findIndex(t=>t.id===W.id);W.cache=null;if(i>=0)TRIPS[i]=W;else TRIPS.push(W);CUR=W.id;saveTrips();buildAnim()}
@@ -776,7 +798,6 @@ function tc(){T.cache=T.cache||{};return T.cache}
 async function loadAll(){const trip=curTrip();if(!trip)return;const c=trip.cache ||= {};const d=trip.dest,h=trip.hotel||d;const jobs=[
  J(`https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lng}&current=temperature_2m,weather_code,wind_speed_10m,is_day,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=16`).then(x=>{c.fc={t:Date.now(),d:x};if(T===trip)refreshCityCover()}),
  J(`https://marine-api.open-meteo.com/v1/marine?latitude=${h.lat}&longitude=${h.lng}&current=wave_height,sea_surface_temperature&daily=wave_height_max&timezone=auto&forecast_days=16`).then(x=>{c.marine=Number.isFinite(x.current?.sea_surface_temperature)?{t:Date.now(),d:x}:null;if(T===trip)refreshCityCover()}).catch(()=>{}),
- J(`https://restcountries.com/v3.1/alpha/${d.cc}?fields=name,currencies,languages,capital,population,car,idd,translations,timezones`).then(x=>c.country=x).catch(()=>{}),
  Promise.all([...new Set([T.from.slice(0,4),T.to.slice(0,4)])].map(y=>J(`https://date.nager.at/api/v3/PublicHolidays/${y}/${d.cc}`).catch(()=>[]))).then(a=>c.hol=a.flat()),
  (/^[\x00-\x7f]+$/.test(d.name)?Promise.resolve(c.enName=d.name):J(`https://ru.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=langlinks&lllang=en&titles=${encodeURIComponent(d.name)}`).then(x=>{const p=Object.values(x.query.pages)[0];const n=p.langlinks&&p.langlinks[0]['*'];if(!n)throw 0;c.enName=n.replace(/\s*\(.*\)$/,'').replace(/,.*$/,'')})).catch(()=>J(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${d.lat}&lon=${d.lng}&zoom=10&accept-language=en`).then(x=>{const A=x.address||{};c.enName=(A.city||A.town||A.municipality||A.state||d.name).replace(/\s+(Emirate|Province|Region|Governorate|Oblast|District)$/i,'')})).catch(()=>{c.enName=c.enName||d.name}),
  J(`https://open.er-api.com/v6/latest/${homeCur()}`).then(x=>c.rates={t:Date.now(),r:x.rates}).catch(()=>{}),
@@ -790,11 +811,48 @@ const HOMECUR={KZ:'KZT',RU:'RUB',UZ:'UZS',KG:'KGS',AZ:'AZN',BY:'BYN',UA:'UAH',TR
 const homeCur=()=>HOMECUR[T.home.cc]||'USD';
 const CURM=Object.fromEntries('AE:AED,AR:ARS,AM:AMD,AU:AUD,AT:EUR,AZ:AZN,BH:BHD,BY:BYN,BE:EUR,BR:BRL,BG:BGN,KH:KHR,CA:CAD,CL:CLP,CN:CNY,CO:COP,HR:EUR,CY:EUR,CZ:CZK,DK:DKK,DO:DOP,EG:EGP,EE:EUR,FI:EUR,FR:EUR,GE:GEL,DE:EUR,GR:EUR,HK:HKD,HU:HUF,IS:ISK,IN:INR,ID:IDR,IE:EUR,IL:ILS,IT:EUR,JP:JPY,JO:JOD,KZ:KZT,KE:KES,KR:KRW,KW:KWD,KG:KGS,LA:LAK,LV:EUR,LT:EUR,LU:EUR,MY:MYR,MV:MVR,MT:EUR,MX:MXN,MD:MDL,MN:MNT,ME:EUR,MA:MAD,NL:EUR,NZ:NZD,NO:NOK,OM:OMR,PK:PKR,PH:PHP,PL:PLN,PT:EUR,QA:QAR,RO:RON,RU:RUB,SA:SAR,RS:RSD,SC:SCR,SG:SGD,SK:EUR,SI:EUR,ZA:ZAR,ES:EUR,LK:LKR,SE:SEK,CH:CHF,TW:TWD,TJ:TJS,TZ:TZS,TH:THB,TN:TND,TR:TRY,TM:TMT,UA:UAH,GB:GBP,US:USD,UZ:UZS,VN:VND,CU:CUP,MU:MUR,BA:BAM,AL:ALL,MK:MKD,NP:NPR,MM:MMK,PE:PEN,EC:USD,CR:CRC,PA:PAB,JM:JMD,BS:BSD,ET:ETB,TZ:TZS'.split(',').map(x=>x.split(':')));
 const LEFTDRIVE='GB IE MT CY IN PK LK NP BD TH MY SG ID BN JP HK MO AU NZ ZA KE TZ UG MU SC MV JM BS BB TT'.split(' ');
-const destCur=()=>{const c=(T.cache||{}).country;return c&&c.currencies?Object.keys(c.currencies)[0]:CURM[T.dest.cc]||null};
+/* Справочник стран внутри сайта: внешняя служба закрыла бесплатный доступ. Столица | языки | телефонный код */
+const COUNTRY_FACTS=Object.fromEntries(`AE|Абу-Даби|арабский|+971
+AM|Ереван|армянский|+374
+AZ|Баку|азербайджанский|+994
+BY|Минск|белорусский, русский|+375
+CN|Пекин|китайский|+86
+CZ|Прага|чешский|+420
+DE|Берлин|немецкий|+49
+EG|Каир|арабский|+20
+ES|Мадрид|испанский|+34
+FR|Париж|французский|+33
+GB|Лондон|английский|+44
+GE|Тбилиси|грузинский|+995
+GR|Афины|греческий|+30
+ID|Джакарта|индонезийский|+62
+IN|Нью-Дели|хинди, английский|+91
+IT|Рим|итальянский|+39
+JP|Токио|японский|+81
+KG|Бишкек|киргизский, русский|+996
+KR|Сеул|корейский|+82
+KZ|Астана|казахский, русский|+7
+MN|Улан-Батор|монгольский|+976
+MV|Мале|мальдивский|+960
+MY|Куала-Лумпур|малайский|+60
+QA|Доха|арабский|+974
+RU|Москва|русский|+7
+SA|Эр-Рияд|арабский|+966
+SG|Сингапур|английский, малайский, китайский, тамильский|+65
+TH|Бангкок|тайский|+66
+TJ|Душанбе|таджикский|+992
+TM|Ашхабад|туркменский|+993
+TR|Анкара|турецкий|+90
+UA|Киев|украинский|+380
+US|Вашингтон|английский|+1
+UZ|Ташкент|узбекский|+998
+VN|Ханой|вьетнамский|+84`.split('\n').map(row=>{const [cc,capital,languages,phone]=row.split('|');return [cc,{capital,languages,phone}]}));
+const currencyName=code=>{try{return new Intl.DisplayNames(['ru'],{type:'currency'}).of(code)}catch(e){return ''}};
+const destCur=()=>CURM[T.dest.cc]||Object.keys(T.cache?.country?.currencies||{})[0]||null;
 const cName=cc=>{try{return new Intl.DisplayNames(['ru'],{type:'region'}).of(cc)}catch(e){return cc}};
 async function wikiNear(lat,lng){const u=l=>`https://${l}.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=10000&ggslimit=50&prop=extracts|coordinates&exintro=1&explaintext=1&exsentences=2&exlimit=20&format=json&origin=*`;
  let d=await J(u('ru')).catch(()=>null);let pg=d&&d.query?Object.values(d.query.pages):[];if(pg.length<6){const e=await J(u('en')).catch(()=>null);if(e&&e.query)pg=pg.concat(Object.values(e.query.pages).map(p=>({...p,en:1})))}
- return pg.filter(p=>p.coordinates).map(p=>({t:p.title,x:(p.extract||'').slice(0,260),lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,l:p.en?'en':'ru'})).sort((a,b)=>b.x.length-a.x.length).slice(0,50)}
+ return pg.filter(p=>p.coordinates&&suggestedPlace(p.title)).map(p=>({t:p.title,x:(p.extract||'').slice(0,260),lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,l:p.en?'en':'ru'})).sort((a,b)=>b.x.length-a.x.length).slice(0,50)}
 function daysUntil(){const now=new Date();return Math.round((dObj(T.from)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)}
 /* ---------- погода ---------- */
 const WMO=c=>c===0?['☀️','ясно']:c<=2?['🌤️','малооблачно']:c===3?['☁️','облачно']:c<=48?['🌫️','туман']:c<=57?['🌦️','морось']:c<=67?['🌧️','дождь']:c<=77?['🌨️','снег']:c<=82?['🌧️','ливни']:c<=86?['🌨️','снегопад']:['⛈️','гроза'];
@@ -870,7 +928,7 @@ function renderHome(){
  if(hadFocus)search.focus({preventScroll:true});
  $('#s-home').scrollTop=scroll;
 }
-setInterval(()=>{if(!T)return;const a=$('#ck1'),b=$('#ck2');if(a)a.textContent=hm(Date.now(),T.dest.tz);if(b)b.textContent=hm(Date.now(),T.home.tz);refreshCityCover()},20000);
+setInterval(()=>{if(!T)return;const a=$('#ck1'),b=$('#ck2');if(a)a.textContent=hm(Date.now(),T.dest.tz);if(b)b.textContent=hm(Date.now(),T.home.tz);setCityDials();refreshCityCover()},20000);
 /* ---------- навигация ---------- */
 function openGuide(){
  T=curTrip();
@@ -888,7 +946,7 @@ function openGuide(){
   loadAll().then(()=>{if(SCR==='home'&&T===trip)renderHome()}).catch(()=>{});
  }
 }
-function page(title,html,tab){TABOF=tab||'home';$('#s-page').onclick=null;$('#s-page').innerHTML=`<div class="ph"><button class="bk" data-back>←</button><h2>${title}</h2></div><div class="pg">${html}</div>`;show('page');history.pushState({p:1},'')}
+function page(title,html,tab){TABOF=tab||'home';$('#s-page').onclick=null;$('#s-page').innerHTML=`<div class="ph"><button class="bk" data-back aria-label="Назад">←</button><h2>${titleWithIcon(title)}</h2></div><div class="pg">${html}</div>`;show('page');history.pushState({p:1},'')}
 addEventListener('popstate',()=>{if(SCR==='page'||SCR==='map'||SCR==='kids'||SCR==='cab'){if($('#kstage').classList.contains('on')){kClose();return}openGuide()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){history.back();return}
  const v=e.target.closest('[data-v]');if(v){const name=v.dataset.v;if(Object.hasOwn(VIEWS,name)&&typeof VIEWS[name]==='function')VIEWS[name]();return}
@@ -909,7 +967,7 @@ const HB=()=>T.hotel&&!T.hotel.approx?T.hotel:{...T.dest,name:'центр гор
 const NEAR={food:['🍽️','Кафе и рестораны','nwr["amenity"~"^(restaurant|cafe|fast_food)$"]',1500],halal:['☪️','Халяльная еда','nwr["diet:halal"~"yes|only"];nwr["cuisine"~"halal"]',6000],pharm:['💊','Аптеки','nwr["amenity"="pharmacy"]',3000],med:['🏥','Больницы и клиники','nwr["amenity"~"^(hospital|clinic|doctors)$"]',8000],shop:['🛒','Магазины','nwr["shop"~"^(supermarket|convenience|mall|grocery|department_store|clothes|shoes|electronics|gift|bakery|chemist)$"]',2000],money:['🏧','Банкоматы и обмен','nwr["amenity"~"^(atm|bank|bureau_de_change)$"]',2000],kids:['🛝','Для детей','nwr["leisure"~"^(playground|water_park)$"];nwr["tourism"~"^(theme_park|zoo|aquarium)$"]',8000],beach:['🏖️','Пляжи','nwr["natural"="beach"]',10000],sight:['📸','Смотровые и музеи','nwr["tourism"~"^(attraction|museum|viewpoint)$"]',8000],spa:['💆','Спа и массаж','nwr["leisure"="spa"];nwr["shop"="massage"];nwr["amenity"="spa"]',3000]};
 async function nearLoad(k,origin){const c=tc();c.near=c.near||{};if(!origin&&c.near[k]&&Date.now()-c.near[k].t<7*864e5)return c.near[k].d;const h=origin||HB(),[,,f,r]=NEAR[k];const q=`[out:json][timeout:25];(${f.split(';').map(x=>x+`(around:${r},${h.lat},${h.lng});`).join('')});out center 150;`;
  const d=await OP(q);
- const L=d.elements.map(x=>{const t=x.tags||{},lat=x.lat||(x.center&&x.center.lat),lng=x.lon||(x.center&&x.center.lon);const n=t['name:ru']||t['name:en']||t.name;if(!n||!lat)return null;return{n,a:t.amenity||t.shop||'',local:t.name,lat,lng,m:dist(h.lat,h.lng,lat,lng),hrs:t.opening_hours||'',tel:t.phone||t['contact:phone']||'',cu:t.cuisine||'',web:t.website||t['contact:website']||'',wp:t.wikipedia||''}}).filter(Boolean).sort((a,b)=>a.m-b.m);
+ const L=d.elements.map(x=>{const t=x.tags||{},lat=x.lat||(x.center&&x.center.lat),lng=x.lon||(x.center&&x.center.lon);const n=t['name:ru']||t['name:en']||t.name;if(!n||!lat||k!=='worship'&&!suggestedPlace(n,t))return null;return{n,a:t.amenity||t.shop||'',local:t.name,lat,lng,m:dist(h.lat,h.lng,lat,lng),hrs:t.opening_hours||'',tel:t.phone||t['contact:phone']||'',cu:t.cuisine||'',web:t.website||t['contact:website']||'',wp:t.wikipedia||''}}).filter(Boolean).sort((a,b)=>a.m-b.m);
  const seen=new Set();const out=L.filter(x=>{const k2=x.n.toLowerCase();if(seen.has(k2))return false;seen.add(k2);return true}).slice(0,80);if(!origin){c.near[k]={t:Date.now(),d:out};saveTrips()}return out}
 let nearK='food';
 function nearView(k){nearK=k||nearK;if(!NEAR[nearK])nearK='food';const h=HB();page('📍 Рядом с отелем',`<div class="chiprow">${Object.entries(NEAR).map(([kk,v])=>`<button data-nk="${kk}" class="${kk===nearK?'on':''}">${v[0]} ${v[1]}</button>`).join('')}</div><a class="act pri" style="width:100%;margin-bottom:10px" href="https://www.google.com/maps/search/${encodeURIComponent(gTerm(nearK))}/@${h.lat},${h.lng},15z" target="_blank">🗺️ ${NEAR[nearK][1]} — все в Google Картах</a>${h.approx?'<p class="foot">Отель не найден на карте — считаем от центра города. Поменять можно в «Кабинете».</p>':''}<div id="nearlist"><div class="spin"></div></div><p class="foot">Данные OpenStreetMap — часы работы уточняйте на месте.</p>`);
@@ -920,18 +978,18 @@ const VIEWS={
  near:()=>nearView('food'),
  road(){const h=T.hotel;if(!h||!h.lat){toast('Отель не указан');return}window.open(gdir(h.lat,h.lng),'_blank')},
  weather(){const c=tc(),f=c.fc;let h='';const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);
-  if(f){const D=f.d.daily;h+=`<div class="sec">Ближайшие дни</div>`+D.time.map((s,i)=>{const w=WMO(D.weather_code[i]);const inT=s>=T.from&&s<=T.to;return `<div class="li" style="${inT?'outline:2px solid var(--c1)':''}"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:30px">${w[0]}</span><div style="flex:1"><b>${WDF[dObj(s).getDay()]}, ${fmtD(s)}${inT?' · 🧳':''}</b><small>${w[1]} · ${Math.round(D.temperature_2m_max[i])}° / ${Math.round(D.temperature_2m_min[i])}° · дождь ${D.precipitation_probability_max[i]??0}% · УФ ${Math.round(D.uv_index_max[i]||0)}</small></div></div></div>`}).join('')}
+  if(f){const D=f.d.daily;h+=`<div class="sec">Ближайшие дни</div>`+D.time.map((s,i)=>{const w=WMO(D.weather_code[i]);const inT=s>=T.from&&s<=T.to;return `<div class="li" style="${inT?'outline:2px solid var(--c1)':''}"><div style="display:flex;align-items:center;gap:12px"><span class="j-day-weather">${weatherArt(weatherKind(D.weather_code[i]))}</span><div style="flex:1"><b>${WDF[dObj(s).getDay()]}, ${fmtD(s)}${inT?' · 🧳':''}</b><small>${w[1]} · ${Math.round(D.temperature_2m_max[i])}° / ${Math.round(D.temperature_2m_min[i])}° · дождь ${D.precipitation_probability_max[i]??0}% · УФ ${Math.round(D.uv_index_max[i]||0)}</small></div></div></div>`}).join('')}
   if(c.arch&&c.arch.daily)h=`<div class="li"><b>📊 Как было в эти дни в прошлом году</b><p>Точный прогноз появится за 2 недели до поездки.</p></div>`+days.map(s=>{const a=archDay(s);return a?`<div class="li"><b>${fmtD(s)}</b><small>${a.mx}° / ${a.mn}° · осадки ${a.r} мм</small></div>`:''}).join('')+h;
   if(c.marine){const M=c.marine.d;h=`<div class="card"><b>🌊 Море сейчас</b><p style="margin:6px 0 0;font-weight:700">Вода ${Math.round(M.current.sea_surface_temperature)}° · волна ${M.current.wave_height} м ${M.current.wave_height<.8?'— спокойно, можно купаться 👍':M.current.wave_height<1.5?'— умеренно, малышей держите у берега':'— высокие волны, лучше не купаться ⚠️'}</p></div>`+h}
   page('☀️ Погода',h||'<div class="empty">Нужен интернет</div>')},
- sights(){const S=tc().sights||[];page('🏛️ Интересные места',S.length?S.map(x=>{const m=dist(T.dest.lat,T.dest.lng,x.lat,x.lng);return `<div class="li"><div class="sight"><div><b>${esc(x.t)}</b><small>${dTxt(m)} от центра</small><p>${esc(x.x)}</p></div></div>${pbtns({n:x.t,lat:x.lat,lng:x.lng,e:'🏛️'})}<a class="act" style="width:100%;margin-top:6px" href="https://${x.l==='en'?'en':'ru'}.wikipedia.org/wiki/${encodeURIComponent(x.t)}" target="_blank">📖 Подробнее в Википедии</a></div>`}).join('')+'<p class="foot">Описания — Википедия.</p>':'<div class="empty">Места появятся, когда будет интернет</div>')},
+ sights(){const S=[...cityHighlights(T).map(x=>({t:x.n,x:x.x,lat:x.lat,lng:x.lng,guide:true})),...(tc().sights||[]).filter(x=>suggestedPlace(x.t))];page('🏛️ Интересные места',S.length?S.map(x=>{const m=dist(T.dest.lat,T.dest.lng,x.lat,x.lng);return `<div class="li"><div class="sight"><div><b>${esc(x.t)}</b><small>${dTxt(m)} от центра</small><p>${esc(x.x)}</p></div></div>${pbtns({n:x.t,lat:x.lat,lng:x.lng,e:'🏛️'})}${x.guide?'':`<a class="act" style="width:100%;margin-top:6px" href="https://${x.l==='en'?'en':'ru'}.wikipedia.org/wiki/${encodeURIComponent(x.t)}" target="_blank">📖 Подробнее в Википедии</a>`}</div>`}).join('')+'<p class="foot">Описания — Википедия.</p>':'<div class="empty">Места появятся, когда будет интернет</div>')},
  days(sel){const tz=T.dest.tz,today=ymdTz(Date.now(),tz);const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);sel=sel||(days.includes(today)?today:days[0]);const hol=tc().hol||[];
   const H=s=>hol.filter(x=>x.date===s);const f=fcDay(sel),a=archDay(sel),i=days.indexOf(sel),wd=dObj(sel).getDay();
   let ev=[];H(sel).forEach(x=>ev.push(['🎉','Праздник: '+x.localName,(x.name!==x.localName?x.name+'. ':'')+'Возможны закрытые банки и госучреждения, больше людей в центре.']));
   if(i===0)ev.push(['🛬','Заселение','Обычно заселение с 14:00. Сумки можно оставить на ресепшене и идти гулять.']);if(i===days.length-1)ev.push(['🧳','Выезд','Расчётный час обычно 12:00. Проверьте сейф и зарядки.']);
   if(T.out.arr&&T.out.arr.slice(0,10)===sel)ev.push(['✈️','Прилёт '+(T.out.no||''),'Посадка в '+T.out.arr.slice(11)+' по местному времени.']);if(T.back.dep&&T.back.dep.slice(0,10)===sel)ev.push(['✈️','Вылет домой '+(T.back.no||''),'Вылет в '+T.back.dep.slice(11)+'. Регистрация обычно закрывается за 40–60 минут.']);
   if(wd===5||wd===6)ev.push(['🛍️','Выходные','Рынки и торговые центры многолюднее — популярные места лучше утром.']);if(f&&f.p>=60)ev.push(['☔','Возможен дождь '+f.p+'%','Хороший день для музеев, торговых центров и аквариума.']);if(f&&f.uv>=8)ev.push(['🧴','Сильное солнце · УФ '+Math.round(f.uv),'Крем SPF 50, панамки детям, с 11 до 15 лучше в тени.']);
-  page('📅 Календарь поездки',`<div class="days">${days.map(s=>{const w=fcDay(s);return `<button class="day ${s===sel?'on':''} ${s===today?'today':''}" data-day="${s}"><small>${WD[dObj(s).getDay()]}</small><b>${dObj(s).getDate()}</b><i>${w?WMO(w.c)[0]:''}</i>${H(s).length?'<em></em>':''}</button>`}).join('')}</div>
+  page('📅 Календарь поездки',`<div class="days">${days.map(s=>{const w=fcDay(s);return `<button class="day ${s===sel?'on':''} ${s===today?'today':''}" data-day="${s}"><small>${WD[dObj(s).getDay()]}</small><b>${dObj(s).getDate()}</b><i>${w?weatherArt(weatherKind(w.c)):''}</i>${H(s).length?'<em></em>':''}</button>`}).join('')}</div>
   <div class="card" style="margin-top:12px"><b class="serif" style="font-size:20px">День ${i+1} · ${fmtD(sel)}, ${WDF[wd]}</b>${f?`<p style="margin:6px 0 0;font-weight:700">${WMO(f.c)[0]} ${WMO(f.c)[1]} · ${f.mx}° / ${f.mn}° · дождь ${f.p??0}%</p>`:a?`<p style="margin:6px 0 0;font-weight:700;color:var(--mut)">В прошлом году: ${a.mx}° / ${a.mn}°</p>`:''}</div>
   ${ev.map(x=>`<div class="li"><b>${x[0]} ${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join('')||'<div class="li"><b>🌿 Свободный день</b><p>Посмотрите «Места» и «Рядом с отелем» — там идеи на сегодня.</p></div>'}
   <div class="acts2"><button class="act" data-v="sights">🏛️ Идеи: места</button><button class="act" data-v="near">📍 Что рядом</button></div>`,'days')},
@@ -945,7 +1003,7 @@ const VIEWS={
   ${PK()&&PK().entry?`<a class="act pri" style="width:100%" href="${PK().entry[1]}" target="_blank">📝 ${esc(PK().entry[0])}</a>`:`<a class="act" style="width:100%" href="https://www.google.com/search?q=${encodeURIComponent('правила въезда '+T.dest.country+' для граждан '+(T.home.country||''))}" target="_blank">🛂 Проверить правила въезда</a>`}
   <div class="sec">Чек‑лист перед вылетом</div>${ckl('fly',['🛂 Загранпаспорта всех, включая детей','🎫 Билеты и ваучер — скриншоты в телефоне','🩺 Страховка','💵 Наличные и карты','🔋 Пауэрбанк — только в ручную кладь','💊 Лекарства — в ручную кладь','🍼 Перекус и вода для детей','📲 JoliDay на экране «Домой»'])}`)},
  money(){const c=tc(),hc=homeCur(),dc=destCur();const r=c.rates&&dc?c.rates.r[dc]:null;
-  page('💱 Деньги',dc?`<div class="card"><b>Валюта: ${dc}${c.country&&c.country.currencies?' · '+esc(c.country.currencies[dc].name)+' '+(c.country.currencies[dc].symbol||''):''}</b>${r?`<p style="margin:6px 0 0;font-weight:700">1 ${hc} = ${r<.01?r.toFixed(5):r.toFixed(r<1?4:2)} ${dc} · 1 ${dc} = ${(1/r).toFixed(1/r<1?3:1)} ${hc}</p>
+  page('💱 Деньги',dc?`<div class="card"><b>Валюта: ${dc}${' · '+esc(currencyName(dc))}</b>${r?`<p style="margin:6px 0 0;font-weight:700">1 ${hc} = ${r<.01?r.toFixed(5):r.toFixed(r<1?4:2)} ${dc} · 1 ${dc} = ${(1/r).toFixed(1/r<1?3:1)} ${hc}</p>
   <label class="lab">Сколько ${dc}?</label><input class="inp" id="mx" type="number" inputmode="decimal" placeholder="Например, 1000"><p id="mres" style="font-size:26px;font-weight:800;margin:10px 2px"></p>
   <div class="li">${[100,500,1000,5000].map(v=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><b>${v.toLocaleString('ru')} ${dc}</b><span>${Math.round(v/r).toLocaleString('ru')} ${hc}</span></div>`).join('')}</div>`:'<p>Курс появится с интернетом</p>'}</div>
   <div class="li"><b>💡 Советы</b><p>Снимайте местную валюту в банкоматах банков, а не в аэропорту. Карточкой платите в местной валюте — откажитесь от «конвертации» на терминале. ${PK()?esc(PK().apps):''}</p></div><p class="foot">Курс: open.er-api.com, обновлён ${c.rates?new Date(c.rates.t).toLocaleString('ru'):'—'}</p>`:'<div class="empty">Нужен интернет</div>');
@@ -982,9 +1040,9 @@ const VIEWS={
   ${h.lat?pbtns({n:h.name,local:h.name,addr:h.addr,lat:h.lat,lng:h.lng,e:'🏨'}):''}
   <button class="act pri" style="width:100%;margin-top:10px" data-hfull>Покажи водителю</button>
   <a class="act" style="width:100%;margin-top:8px" href="${h.lat?gdir(h.lat,h.lng):'#'}" target="_blank">🧭 Дорога в отель (Google Карты)</a>`)},
- facts(){const c=tc().country,p=PK();const cur=destCur();page('💡 О стране',`${!c?`<div class="card"><b class="serif" style="font-size:22px">${flagE(T.dest.cc)} ${esc(cName(T.dest.cc))}</b><p style="margin:8px 0 0;line-height:1.7;font-weight:600">💱 Валюта: ${cur||'—'}<br>🚗 Движение: ${LEFTDRIVE.includes(T.dest.cc)?'левостороннее — смотрите направо!':'правостороннее'}<br>🕒 Часовой пояс: ${esc(T.dest.tz)}</p></div>`:''}${c?`<div class="card"><b class="serif" style="font-size:22px">${flagE(T.dest.cc)} ${esc(c.translations&&c.translations.rus?c.translations.rus.common:c.name.common)}</b><p style="margin:8px 0 0;line-height:1.7;font-weight:600">🏛️ Столица: ${esc((c.capital||[]).join(', '))}<br>👥 Население: ${c.population?(c.population/1e6).toFixed(1)+' млн':'—'}<br>🗣️ Языки: ${esc(Object.values(c.languages||{}).join(', '))}<br>🚗 Движение: ${c.car&&c.car.side==='left'?'левостороннее — смотрите направо!':'правостороннее'}<br>📞 Код страны: ${c.idd?esc(c.idd.root+(c.idd.suffixes&&c.idd.suffixes.length===1?c.idd.suffixes[0]:'')):'—'}</p></div>`:''}
+ facts(){const f=COUNTRY_FACTS[T.dest.cc],p=PK();const cur=destCur();page('💡 О стране',`<div class="card"><b class="serif" style="font-size:22px">${flagE(T.dest.cc)} ${esc(cName(T.dest.cc))}</b><p style="margin:8px 0 0;line-height:1.7;font-weight:600">${f?`🏛️ Столица: ${esc(f.capital)}<br>🗣️ Языки: ${esc(f.languages)}<br>`:''}💱 Валюта: ${cur?esc(currencyName(cur))+' · '+cur:'—'}<br>🚗 Движение: ${LEFTDRIVE.includes(T.dest.cc)?'левостороннее — смотрите направо!':'правостороннее'}${f?`<br>📞 Код страны: ${f.phone}`:''}<br>🕒 Часовой пояс: ${esc(T.dest.tz)}</p></div>
   ${p?`<div class="sec">Правила и советы</div>${p.tips.map(t=>`<div class="li"><p style="margin:0">✅ ${esc(t)}</p></div>`).join('')}<div class="li"><p style="margin:0">🚕 ${esc(p.apps)}</p></div><div class="sec">Интересные факты</div>${p.facts.map(t=>`<div class="li"><p style="margin:0">💡 ${esc(t)}</p></div>`).join('')}`:''}<div id="wsum"></div>`);
-  {const n=c?(c.translations&&c.translations.rus?c.translations.rus.common:c.name.common):cName(T.dest.cc);J('https://ru.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(n)).then(w=>{const el=$('#wsum');if(el&&w.extract)el.innerHTML=`<div class="sec">Из Википедии</div><div class="li"><p style="margin:0">${esc(w.extract)}</p><a href="https://ru.wikipedia.org/wiki/${encodeURIComponent(w.title||n)}" target="_blank" rel="noopener noreferrer">Источник ↗</a></div>`}).catch(()=>{})}},
+  {const n=cName(T.dest.cc);J('https://ru.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(n)).then(w=>{const el=$('#wsum');if(el&&w.extract)el.innerHTML=`<div class="sec">Из Википедии</div><div class="li"><p style="margin:0">${esc(w.extract)}</p><a href="https://ru.wikipedia.org/wiki/${encodeURIComponent(w.title||n)}" target="_blank" rel="noopener noreferrer">Источник ↗</a></div>`}).catch(()=>{})}},
  share(){if(!validRoom(T.room)){T.room=newRoom();TRIPS[TRIPS.findIndex(t=>t.id===T.id)]=T;saveTrips()}let L;try{L=shareLink(T)}catch{toast('Проверьте даты, город и участников поездки перед отправкой.');return}page('📲 Поделиться с семьёй',`<div class="card"><p style="margin:0;font-weight:600;line-height:1.5">Отправьте ссылку только людям из вашей поездки. Она даёт доступ к данным путеводителя и семейной комнате.</p></div>
   <button class="act pri" style="width:100%" id="shb">📤 Отправить ссылку</button><button class="act" style="width:100%;margin-top:8px" id="shc">📋 Скопировать</button>
   <div class="sec">Как сделать приложением</div><div class="li"><p style="margin:0"><b>iPhone:</b> Safari → кнопка «Поделиться» → «На экран Домой».<br><b>Android:</b> Chrome → ⋮ → «Добавить на главный экран».</p></div>
@@ -1032,7 +1090,7 @@ function openMap(category='', staying=false){
 document.addEventListener('click',event=>{const button=event.target.closest('[data-mk]');if(button)openMap(button.dataset.mk||'',true)});
 /* ---------- дети ---------- */
 function openKids(){TABOF='kids';const kids=T.people.filter(p=>p.age!=='a');const Z=[['🎨','Раскраска','#ff8fb1',kColor],['🃏','Найди пару','#7fb8ff',()=>kMemory()],['🫧','Лопни пузыри','#7fd6e8',kBubbles],...GAMES];
- $('#s-kids').innerHTML=`<div class="ph"><h2>🧸 Для детей</h2></div><div class="pg"><p class="foot" style="margin-top:0">${kids.length?esc(kids.map(k=>k.e+' '+k.n).join(', '))+' — ':''}${Z.length} игр, работают без интернета.</p><div class="ktiles">${Z.map(([e,t,c],i)=>`<button class="ktile" data-kg="${i}" style="--c:${c}"><span>${tripIcon(['photo','tools','kids'][i%3])}</span><b>${t}</b></button>`).join('')}</div></div>`;show('kids');history.pushState({p:1},'');
+ $('#s-kids').innerHTML=`<div class="ph"><h2>${titleWithIcon('🧸 Для детей')}</h2></div><div class="pg"><p class="foot" style="margin-top:0">${kids.length?esc(kids.map(k=>k.e+' '+k.n).join(', '))+' — ':''}${Z.length} игр, работают без интернета.</p><div class="ktiles">${Z.map(([e,t,c],i)=>`<button class="ktile" data-kg="${i}" style="--c:${c}"><span>${tripIcon(['photo','tools','kids'][i%3])}</span><b>${t}</b></button>`).join('')}</div></div>`;show('kids');history.pushState({p:1},'');
  $('#s-kids').onclick=e=>{const b=e.target.closest('[data-kg]');if(!b)return;beep(700,.06);sayKid(Z[+b.dataset.kg][1]);Z[+b.dataset.kg][3]()}}
 /* ---------- кабинет ---------- */
 function renderCab(){TABOF='cab';$('#s-cab').innerHTML=`<div class="ph"><button class="bk" data-go="land" aria-label="На стартовую страницу">←</button><h2>Мои поездки</h2></div><div class="pg">${TRIPS.map(t=>`<div class="trip ${t.id===CUR?'on':''}"><span class="f">${flagE(t.dest.cc)}</span><div style="flex:1;min-width:0"><b>${esc(t.title||t.dest.name)}</b><small>${fmtD(t.from)} — ${fmtD(t.to)} · ${t.people.length} чел.</small></div><button class="act" data-open="${t.id}">Открыть</button></div>`).join('')}
@@ -1052,7 +1110,8 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if
  }
 });
 /* ---------- пример ---------- */
-function isDemo(trip){return trip.id==='demo'||kazakhstanDemos.some(route=>route.id===trip.id)}
+const isRetiredDemo=trip=>retiredDemos.includes(trip.id);
+function isDemo(trip){return isRetiredDemo(trip)||cityGuides.some(city=>city.id===trip.id)}
 function rollingDemo(trip){
  const today=ymdTz(Date.now(),trip.dest.tz);
  const shift=Math.round((dObj(addD(today,7))-dObj(trip.from))/864e5);
@@ -1062,14 +1121,16 @@ function rollingDemo(trip){
   back:{...trip.back,dep:date(trip.back.dep),arr:date(trip.back.arr)}};
 }
 function updateSavedExamples(){
- const route=kazakhstanDemos[0];
- const index=TRIPS.findIndex(trip=>trip.id===route.id && trip.hotel?.name==='The Ritz-Carlton Almaty');
- if(index<0)return;
- const current=TRIPS[index];
- const fresh=rollingDemo(kazakhstanDemo(route));
- const {dest,hotel,home,out,back,cit,title}=fresh;
- TRIPS[index]={...current,dest,hotel,home,out,back,cit,title,cache:null};
- saveTrips();
+ let changed=false;
+ for(const city of cityGuides){
+  const index=TRIPS.findIndex(trip=>trip.id===city.id&&trip.guide!==guideVersion);
+  if(index<0)continue;
+  // Notes, budget and family details the visitor added stay; only the sample itself is renewed.
+  const {guide,title,dest,home,hotel,from,to,out,back,ints,cit,cache}=rollingDemo(cityDemo(city));
+  TRIPS[index]={...TRIPS[index],guide,title,dest,home,hotel,from,to,out,back,ints,cit,cache};
+  changed=true;
+ }
+ if(changed)saveTrips();
 }
 /* ---------- экстренные номера по странам ---------- */
 const EMG={KZ:[['Единый','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],RU:[['Единый','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],UZ:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],KG:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],AZ:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],AM:[['Единый','112']],BY:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],
@@ -1098,14 +1159,14 @@ async function poolLoad(){const c=tc();if(c.pool&&c.pool.d.length&&Date.now()-c.
  const q=`[out:json][timeout:40];(${F.map(f=>f+`(around:${R},${h.lat},${h.lng});`).join('')});out center tags 400;`;
  const d=await OP(q);
  const kind=t=>t.natural==='beach'?'beach':/water_park|zoo|aquarium|theme_park/.test(t.tourism+t.leisure)?'kids':t.tourism==='museum'||t.tourism==='gallery'?'museum':t.amenity==='theatre'||t.amenity==='cinema'?'show':t.amenity==='marketplace'?'market':t.shop==='mall'?'mall':t.tourism==='viewpoint'?'view':t.leisure==='park'?'park':'sight';
- const seen=new Set();const L=d.elements.map(x=>{const t=x.tags||{};const n=t['name:ru']||t['name:en']||t.name;const lat=x.lat||(x.center&&x.center.lat),lng=x.lon||(x.center&&x.center.lon);if(!n||!lat)return null;const s=(t.wikidata?2:0)+(t.wikipedia?3:0)+(t['name:en']?1:0)+(t.website?2:0)+(t['name:ru']?1:0)+(t.tourism==='attraction'||t.tourism==='museum'||t.tourism==='zoo'||t.tourism==='aquarium'?2:0)-(t.memorial||t.artwork_type||t.tourism==='artwork'?5:0);return{n,local:t.name,lat,lng,k:kind(t),s,m:dist(h.lat,h.lng,lat,lng),hrs:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||t['contact:phone']||'',wp:t.wikipedia||''}}).filter(x=>x&&!seen.has(x.n)&&seen.add(x.n));
- const BAD=/sex|erot|strip|adult|секс|эрот|cannabis|weed|casino/i;const L2=L.filter(x=>!BAD.test(x.n));
+ const seen=new Set();const L=d.elements.map(x=>{const t=x.tags||{};const n=t['name:ru']||t['name:en']||t.name;const lat=x.lat||(x.center&&x.center.lat),lng=x.lon||(x.center&&x.center.lon);if(!n||!lat||!suggestedPlace(n,t))return null;const s=(t.wikidata?2:0)+(t.wikipedia?3:0)+(t['name:en']?1:0)+(t.website?2:0)+(t['name:ru']?1:0)+(t.tourism==='attraction'||t.tourism==='museum'||t.tourism==='zoo'||t.tourism==='aquarium'?2:0)-(t.memorial||t.artwork_type||t.tourism==='artwork'?5:0);return{n,local:t.name,lat,lng,k:kind(t),s,m:dist(h.lat,h.lng,lat,lng),hrs:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||t['contact:phone']||'',wp:t.wikipedia||''}}).filter(x=>x&&!seen.has(x.n)&&seen.add(x.n));
+ const BAD=/sex|erot|strip|adult|секс|эрот|cannabis|weed|casino/i;const guided=cityHighlights(T), L2=[...guided,...L.filter(x=>!BAD.test(x.n)&&!guided.some(g=>g.n===x.n||dist(g.lat,g.lng,x.lat,x.lng)<90))];
  try{const ids=[...new Set(d.elements.map(x=>x.tags&&x.tags.wikidata).filter(Boolean))].slice(0,200);const pop={};for(let i=0;i<ids.length;i+=50){const w=await J(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.slice(i,i+50).join('|')}&props=sitelinks&format=json&origin=*`);Object.entries(w.entities||{}).forEach(([q,e])=>pop[q]=Object.keys(e.sitelinks||{}).length)}
   d.elements.forEach(x=>{const t=x.tags||{};if(t.wikidata&&pop[t.wikidata]){const it=L2.find(y=>y.n===(t['name:ru']||t['name:en']||t.name));if(it)it.s+=Math.min(14,pop[t.wikidata]/6)}})}catch(e){}
  c.pool={t:Date.now(),d:L2};saveTrips();return L2}
 /* ---------- программа по дням ---------- */
 const KI={beach:'🏖️',kids:'🎢',museum:'🖼️',show:'🎭',market:'🛍️',mall:'🏬',view:'🌅',park:'🌳',sight:'📸',wiki:'🏛️',food:'🍽️'};
-function buildPlan(){const c=tc();const pool=(c.pool&&c.pool.d||[]).slice();const W2=(c.sights||[]).filter(x=>!/sex|erot|секс|эрот/i.test(x.t)).map(x=>({n:x.t,lat:x.lat,lng:x.lng,k:'wiki',s:4,m:dist(HB().lat,HB().lng,x.lat,x.lng),x:x.x}));const all=[...W2,...pool];
+function buildPlan(){const c=tc();const pool=(c.pool&&c.pool.d||[]).slice();const W2=(c.sights||[]).filter(x=>!/sex|erot|секс|эрот/i.test(x.t)&&suggestedPlace(x.t)&&!pool.some(p=>p.guide&&dist(p.lat,p.lng,x.lat,x.lng)<150)).map(x=>({n:x.t,lat:x.lat,lng:x.lng,k:'wiki',s:4,m:dist(HB().lat,HB().lng,x.lat,x.lng),x:x.x}));const all=[...W2,...pool];
  const I=T.ints||[],kids=T.people.some(p=>p.age!=='a');const used=new Set();
  const score=(x,pref)=>{let s=x.s||0;if(pref.includes(x.k))s+=6;if(I.includes('beach')&&x.k==='beach')s+=3;if(I.includes('culture')&&(x.k==='museum'||x.k==='wiki'||x.k==='sight'))s+=3;if(kids&&x.k==='kids')s+=4;if(I.includes('shop')&&(x.k==='mall'||x.k==='market'))s+=3;if(I.includes('nature')&&(x.k==='park'||x.k==='view'||x.k==='beach'))s+=3;if(I.includes('night')&&x.k==='show')s+=2;s-=x.m/4000;return s};
  const pick=pref=>{const S=all.filter(x=>!used.has(x.n)).sort((a,b)=>score(b,pref)-score(a,pref));const c2=S[0];if(c2){used.add(c2.n);c2.alt=S.slice(1,4)}return c2};
@@ -1119,7 +1180,7 @@ function buildPlan(){const c=tc();const pool=(c.pool&&c.pool.d||[]).slice();cons
 VIEWS.plan=function(){const c=tc();if(!c.pool){page('🗓️ Программа по дням','<div class="spin"></div><p class="foot">Подбираем лучшие места на ваши даты… При первом открытии это занимает до минуты, потом программа сохранится и откроется сразу.</p>');Promise.all([poolLoad().catch(()=>{tc().pool={t:0,d:[]}}),nearLoad('food').catch(()=>[]),T.rel==='muslim'?nearLoad('halal').catch(()=>[]):0]).then(()=>{if(SCR==='page'){history.back();setTimeout(VIEWS.plan,80)}}).catch(()=>{const el=$('#s-page .pg');if(el)el.innerHTML='<div class="empty">Нужен интернет, чтобы составить программу. Потом она сохранится.</div>'});return}
  if(!(c.near&&c.near.food))nearLoad('food').catch(()=>{});const P=buildPlan();
  page('🗓️ Программа по дням',`<p class="foot" style="margin-top:0">Составлено автоматически под ваши даты, погоду${T.people.some(p=>p.age!=='a')?', детей':''} и интересы. Нажмите на место — маршрут и карта.</p>`+P.map((d,i)=>`<div class="card"><b class="serif" style="font-size:19px">День ${i+1} · ${WDF[dObj(d.s).getDay()]}, ${fmtD(d.s)}</b>${d.f?`<p style="margin:4px 0 6px;font-weight:700;color:var(--mut)">${WMO(d.f.c)[0]} ${d.f.mx}° · дождь ${d.f.p??0}%</p>`:''}${d.hol.map(h=>`<p style="margin:4px 0;font-weight:800;color:#e64980">🎉 ${esc(h.localName)}</p>`).join('')}
- ${d.sl.map(([e,t,x,o])=>`<div style="border-top:1px dashed #eee;padding:8px 0"><b>${e} ${esc(t)}</b><p style="margin:3px 0 0;font-weight:${o?'800':'600'}">${o?(KI[o.k]||'📍')+' ':''}${esc(x)}${o&&o.m?` <small style="display:inline;color:var(--mut)">· ${dTxt(o.m)} от отеля</small>`:''}</p>${o&&o.x?`<small>${esc(o.x.slice(0,140))}…</small>`:''}${o?pbtns({...o,e:KI[o.k]||'📍',walk:o.m<2000})+bookBtns(o):''}${o&&o.alt&&o.alt.length?`<div class="alts"><small>Ещё варианты:</small>${o.alt.map(x=>`<a href="${gplace(x)}" target="_blank">${KI[x.k]||'📍'} ${esc(x.n)}</a>`).join('')}</div>`:''}</div>`).join('')}</div>`).join('')+`<div class="acts2"><button class="act" data-v="sights">🏛️ Все места</button><button class="act" data-v="near">📍 Что рядом</button></div><p class="foot">Места — OpenStreetMap и Википедия. Часы работы уточняйте на месте.</p>`,'home')};
+ ${d.sl.map(([e,t,x,o])=>`<div style="border-top:1px dashed #eee;padding:8px 0"><b>${e} ${esc(t)}</b><p style="margin:3px 0 0;font-weight:${o?'800':'600'}">${o?(KI[o.k]||'📍')+' ':''}${esc(x)}${o&&o.m?` <small style="display:inline;color:var(--mut)">· ${dTxt(o.m)} от отеля</small>`:''}</p>${o&&o.x?`<small>${esc(o.x.length>140?o.x.slice(0,140)+'…':o.x)}</small>`:''}${o?pbtns({...o,e:KI[o.k]||'📍',walk:o.m<2000})+bookBtns(o):''}${o&&o.alt&&o.alt.length?`<div class="alts"><small>Ещё варианты:</small>${o.alt.map(x=>`<a href="${gplace(x)}" target="_blank">${KI[x.k]||'📍'} ${esc(x.n)}</a>`).join('')}</div>`:''}</div>`).join('')}</div>`).join('')+`<div class="acts2"><button class="act" data-v="sights">🏛️ Все места</button><button class="act" data-v="near">📍 Что рядом</button></div><p class="foot">Места — OpenStreetMap и Википедия. Часы работы уточняйте на месте.</p>`,'home')};
 /* ---------- плавающая SOS ---------- */
 (function(){const b=document.createElement('button');b.id='fsos';b.innerHTML='SOS<small>помощь</small>';b.style.display='none';$('#app').appendChild(b);b.onclick=()=>VIEWS.sos()})();
 
@@ -1458,12 +1519,16 @@ async function room(){
  const key=await crypto.subtle.importKey('raw',digest,'AES-GCM',false,['encrypt','decrypt']);
  if(T===trip&&trip.room===id){RK={id,k:key};RTOP=(isV2?'jday':'voy')+b64u(topicDigest).replace(/[-_]/g,'').slice(0,22)}
 }
-async function notifyTrip(topic,options){
+/* ntfy.sh принимает сообщения только с серверов, не с сайтов: отправляем через свой сервер (адрес в index.html). */
+const relayUrl=document.querySelector('meta[name="joliday-relay"]')?.content||'';
+async function deliver(topic,kind,body,headers={}){
+ if(!relayUrl)return false;
  try{
-  const response=await fetch('https://ntfy.sh/',{method:'POST',referrerPolicy:'no-referrer',body:JSON.stringify({topic,title:'JoliDay',...options,click:location.origin+location.pathname})});
+  const response=await fetch(relayUrl+'?'+new URLSearchParams({room:topic,kind}),{method:'POST',referrerPolicy:'no-referrer',body,headers,signal:AbortSignal.timeout(kind==='photo'?60000:15000)});
   return response.ok;
  }catch{return false}
 }
+const notifyTrip=(topic,options)=>deliver(topic,'notice',JSON.stringify(options));
 async function seal(o,key=RK.k){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o)));return b64u(iv)+'.'+b64u(c)}
 async function open_(s,key=RK.k){
  if(typeof s!=='string'||s.length>20000||!/^[-_A-Za-z0-9]{16}\.[-_A-Za-z0-9]{22,}$/.test(s))throw Error('Invalid envelope');
@@ -1502,10 +1567,9 @@ async function send(o){
  setMSGS([...MSGS(trip),message],trip);
  onMsg();
  try{
-  const response=await fetch('https://ntfy.sh/'+topic,{method:'POST',body:await seal(message,key)});
-  if(!response.ok)throw new Error('message delivery');
+  if(!await deliver(topic,'message',await seal(message,key)))throw new Error('message delivery');
   if(o.k==='t'||o.k==='poll'||o.k==='sos'){
-   void notifyTrip(topic+'n',{message:'Откройте JoliDay, чтобы посмотреть обновление.',priority:o.k==='sos'?5:3});
+   void notifyTrip(topic,{message:'Откройте JoliDay, чтобы посмотреть обновление.',priority:o.k==='sos'?5:3});
   }
   return true;
  }catch(error){
@@ -1547,8 +1611,7 @@ async function sync(){
   try{
    const message={...saved};
    delete message.pend;
-   const response=await fetch('https://ntfy.sh/'+topic,{method:'POST',body:await seal(message,key)});
-   if(!response.ok)break;
+   if(!await deliver(topic,'message',await seal(message,key)))break;
    setMSGS(MSGS(trip).map(item=>item.id===message.id?message:item),trip);
   }catch(error){break}
  }
@@ -1620,12 +1683,12 @@ VIEWS.exp=need(function(){const dc=destCur()||homeCur(),hc=homeCur();const P=T.p
   $('#elist').innerHTML=E.slice().reverse().map(x=>`<div class="li"><b>${esc(x.what)} — ${fmtMoney(x.sum,x.cur)}</b><small>Платил(а) ${esc(x.who)} · делим на ${x.for.length} · ${new Date(x.ts).toLocaleDateString('ru')}</small></div>`).join('')};
  onMsgCb=draw;draw();sync()});
 /* ---------- уведомления и напоминания ---------- */
-VIEWS.notif=function(){const trip=T;room().then(()=>{if(T!==trip||RK?.id!==trip.room)return;const nt=RTOP+'n';page('🔔 Уведомления',`<div class="li"><b>1. Установите бесплатное приложение ntfy</b><div class="acts2"><a class="act" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank"> iPhone</a><a class="act" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank">🤖 Android</a></div></div>
+VIEWS.notif=function(){const trip=T;room().then(()=>{if(T!==trip||RK?.id!==trip.room)return;const topic=RTOP,nt=topic+'n';page('🔔 Уведомления',`<div class="li"><b>1. Установите бесплатное приложение ntfy</b><div class="acts2"><a class="act" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank"> iPhone</a><a class="act" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank">🤖 Android</a></div></div>
  <div class="li"><b>2. Подпишитесь на вашу поездку</b><small>В ntfy нажмите «+» и вставьте название:</small><p class="notranslate" style="font-family:monospace;font-size:15px;word-break:break-all;background:#f5f2ec;padding:8px;border-radius:10px">${nt}</p><button class="act pri" style="width:100%" id="ncp">📋 Скопировать название</button></div>
  <div class="li"><b>3. Поставьте напоминания о рейсе</b><small>Подписчики получат нейтральное напоминание. Номера рейсов и содержание сообщений остаются в JoliDay. Сервис принимает напоминания максимум на 3 дня вперёд — нажмите ещё раз ближе к обратному рейсу.</small><button class="act pri" style="width:100%;margin-top:8px" id="nrem">⏰ Поставить напоминания</button><p id="nremm" class="foot"></p></div>
  <button class="act" style="width:100%" id="ntest">🔔 Проверить — прислать тест</button>`);
  $('#ncp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(nt).then(()=>toast('Скопировано'));
- $('#ntest').onclick=()=>notifyTrip(nt,{message:'Проверка уведомлений JoliDay.'}).then(ok=>toast(ok?'Отправили':'Не удалось отправить уведомление'));
+ $('#ntest').onclick=()=>notifyTrip(topic,{message:'Проверка уведомлений JoliDay.'}).then(ok=>toast(ok?'Отправили':'Не удалось отправить уведомление'));
  $('#nrem').onclick=async()=>{
   const R=[],now=Date.now();
   if(trip.out.dep){
@@ -1636,13 +1699,13 @@ VIEWS.notif=function(){const trip=T;room().then(()=>{if(T!==trip||RK?.id!==trip.
   }
   const ok=R.filter(ts=>ts>now+6e4&&ts-now<70*3600e3),later=R.filter(ts=>ts-now>=70*3600e3).length;
   let n=0;
-  for(const time of ok)if(await notifyTrip(nt,{message:'Проверьте напоминание о поездке в JoliDay.',priority:5,delay:String(Math.floor(time/1000))}))n++;
+  for(const time of ok)if(await notifyTrip(topic,{message:'Проверьте напоминание о поездке в JoliDay.',priority:5,delay:String(Math.floor(time/1000))}))n++;
   if(!$('#nremm')||T!==trip)return;
   $('#nremm').textContent=(R.length?`Поставлено: ${n}.`:'Добавьте рейсы в поездку — тогда появятся напоминания.')+(later?` Ещё ${later} — позже, нажмите снова за 2–3 дня.`:'')}})};
 /* ---------- туры на день (любой город) ---------- */
-VIEWS.tours=function(){const c=T.dest.name,en=encodeURIComponent,sea=!!tc().marine,kids=T.people.some(p=>p.age!=='a');
- const TY=[['🗺️','Обзорная экскурсия по городу','city tour'],sea&&['🚤','Морская прогулка и острова','boat trip islands'],kids&&['🧸','С детьми: зоопарк, аквапарк, океанариум','family kids'],['🍜','Гастротур — местная кухня','food tour'],['🏛️','Музеи и билеты без очереди','tickets museum'],['🌅','Закат и вечерние прогулки','sunset tour'],['🌿','Природа: водопады, горы, парки','nature day trip'],['🎭','Шоу и развлечения','show tickets']].filter(Boolean);
- page('🚤 Туры и экскурсии',`<div class="li"><b>💡 Как не переплатить</b><p>Сравните цену на 2–3 сайтах и у уличных агентств. Спросите: входит ли трансфер от вашего отеля, детская цена, бесплатная отмена при плохой погоде.</p></div>${TY.map(([e,t,q])=>`<div class="li"><b>${e} ${t}</b><div class="tc-l"><a class="act" href="https://www.klook.com/search/result/?query=${en(c+' '+q)}" target="_blank">Klook</a><a class="act" href="https://www.getyourguide.com/s/?q=${en(c+' '+q)}" target="_blank">GetYourGuide</a><a class="act" href="https://www.viator.com/searchResults/all?text=${en(c+' '+q)}" target="_blank">Viator</a><a class="act" href="https://www.tripadvisor.com/Search?q=${en(c+' '+q)}" target="_blank">Tripadvisor</a></div></div>`).join('')}
+VIEWS.tours=function(){const c=T.dest.name,eng=cityGuide(T.dest)?.en||tc().enName||c,en=encodeURIComponent,sea=!!tc().marine,kids=T.people.some(p=>p.age!=='a');
+ const TY=[...(cityGuide(T.dest)?.tours||[]),['🗺️','Обзорная экскурсия по городу','city tour'],sea&&['🚤','Морская прогулка и острова','boat trip islands'],kids&&['🧸','С детьми: зоопарк, аквапарк, океанариум','family kids'],['🍜','Гастротур — местная кухня','food tour'],['🏛️','Музеи и билеты без очереди','tickets museum'],['🌅','Закат и вечерние прогулки','sunset tour'],!cityGuide(T.dest)&&['🌿','Природа: водопады, горы, парки','nature day trip'],['🎭','Шоу и развлечения','show tickets']].filter(Boolean);
+ page('🚤 Туры и экскурсии',`<div class="li"><b>💡 Как не переплатить</b><p>Сравните цену на 2–3 сайтах и у уличных агентств. Спросите: входит ли трансфер от вашего отеля, детская цена, бесплатная отмена при плохой погоде.</p></div>${TY.map(([e,t,q])=>`<div class="li"><b>${e} ${t}</b><div class="tc-l"><a class="act" href="https://www.klook.com/search/result/?query=${en(eng+' '+q)}" target="_blank">Klook</a><a class="act" href="https://www.getyourguide.com/s/?q=${en(eng+' '+q)}" target="_blank">GetYourGuide</a><a class="act" href="https://www.viator.com/searchResults/all?text=${en(eng+' '+q)}" target="_blank">Viator</a><a class="act" href="https://www.tripadvisor.com/Search?q=${en(eng+' '+q)}" target="_blank">Tripadvisor</a></div></div>`).join('')}
  <div class="li"><b>🇷🇺 На русском языке</b><div class="tc-l"><a class="act" href="https://www.google.com/search?q=${en('экскурсии '+c+' на русском sputnik8 OR tripster')}" target="_blank">Спутник8 / Трипстер</a><a class="act" href="https://www.google.com/search?q=${en('экскурсии '+c+' отзывы цены')}" target="_blank">Отзывы и цены</a></div></div>`)};
 /* ---------- PDF для печати ---------- */
 VIEWS.print=function(){const P=tc().pool?buildPlan():[];const h=T.hotel||{};const w=window.open('','_blank');if(!w)return toast('Разрешите всплывающие окна');
@@ -1691,9 +1754,10 @@ VIEWS.pretty=function(){
  const sights=(c.sights||[]).map(item=>({n:item.t,lat:item.lat,lng:item.lng,source:`https://${item.l==='en'?'en':'ru'}.wikipedia.org/wiki/${encodeURIComponent(item.t)}`}));
  const known=new Set(sights.map(item=>item.n));
  const nearby=(c.pool?.d||[]).filter(item=>!known.has(item.n)).sort((a,b)=>b.s-a.s);
- const all=[...sights,...nearby].slice(0,35);
- page('Красивые места',`<a class="act pri" href="?view=nature">Природа Казахстана и авторы фото ↗</a>
- ${all.length?all.map(item=>`<div class="li"><b>${esc(item.n)}</b>${pbtns(item)}
+ const guided=cityHighlights(T);
+ const all=[...guided,...[...sights,...nearby].filter(item=>!item.guide&&suggestedPlace(item.n)&&!guided.some(g=>g.n===item.n||dist(g.lat,g.lng,item.lat,item.lng)<90))].slice(0,35);
+ page('Красивые места',`${cityGuide(T.dest)?`<div class="j-pretty-photos">${cityGuide(T.dest).photos.map(photo=>`<figure><img src="${photo.src}" alt="${esc(photo.name)}" loading="lazy" decoding="async"><figcaption>${photo.name}<small class="notranslate">${photoCredit(photo)}</small></figcaption></figure>`).join('')}</div>`:''}
+ ${all.length?all.map(item=>`<div class="li"><b>${esc(item.n)}</b>${item.x?`<p>${esc(item.x)}</p>`:''}${pbtns(item)}
  <a class="act" href="${item.source||'https://commons.wikimedia.org/w/index.php?title=Special%3ASearch&amp;ns6=1&amp;search='+encodeURIComponent(item.n+' '+T.dest.name)}" target="_blank" rel="noopener noreferrer">Источник ↗</a></div>`).join(''):'<div class="empty">Места рядом появятся после загрузки данных</div>'}`);
 };
 /* ===================== Билеты, сайт, телефон у мест ===================== */
@@ -1712,7 +1776,8 @@ VIEWS.eco=function(){const s=LS.get('eco','auto');page('🪶 Лёгкий реж
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eco]');if(b){LS.set('eco',b.dataset.eco);history.back();setTimeout(VIEWS.eco,80)}});
 
 /* ===================== Данные по странам: правила, покупки, фразы ===================== */
-const RULES={KZ:['💊 Наркотики, включая лёгкие, — уголовная ответственность. Сильные лекарства (кодеин, трамадол, снотворные) — только с рецептом и в оригинальной упаковке.','🛂 Регистрация иностранцев: отель делает её автоматически. Если живёте в квартире — хозяин должен зарегистрировать вас в течение 3 рабочих дней.','🚭 Курить и пить алкоголь в общественных местах (парки, остановки, улицы) — штраф. Вейпы продаются только с 21 года.','🚗 За рулём — ноль промилле. Улицу переходят только по зебре и на зелёный — штрафуют.','📸 Не фотографируйте военные объекты, пограничников и полицию.','🏔️ В горах ходите только по маршрутам; в погранзону нужен пропуск.','🗑️ Мусор на улице и в горах — штраф.'],
+const RULES={UZ:['💊 Сильные лекарства (кодеин, трамадол, снотворные) — только с рецептом и в оригинальной упаковке.','🛂 Регистрация иностранцев: отель делает её сам. Если живёте в квартире, спросите хозяина.','🚁 Дроны без специального разрешения ввозить нельзя.','🏺 Антиквариат и старинные вещи вывозят только с разрешением.','🕌 В мечетях и мавзолеях — скромная одежда и тишина.'],
+KZ:['💊 Наркотики, включая лёгкие, — уголовная ответственность. Сильные лекарства (кодеин, трамадол, снотворные) — только с рецептом и в оригинальной упаковке.','🛂 Регистрация иностранцев: отель делает её автоматически. Если живёте в квартире — хозяин должен зарегистрировать вас в течение 3 рабочих дней.','🚭 Курить и пить алкоголь в общественных местах (парки, остановки, улицы) — штраф. Вейпы продаются только с 21 года.','🚗 За рулём — ноль промилле. Улицу переходят только по зебре и на зелёный — штрафуют.','📸 Не фотографируйте военные объекты, пограничников и полицию.','🏔️ В горах ходите только по маршрутам; в погранзону нужен пропуск.','🗑️ Мусор на улице и в горах — штраф.'],
 TH:['👑 Неуважение к королю и королевской семье — уголовная статья, вплоть до тюрьмы. Не шутите и не наступайте на купюры с портретом.','🚭 Электронные сигареты и вейпы запрещены — ввоз и использование, крупные штрафы.','💊 Наркотики — очень суровые наказания. Каннабис можно только в лицензированных местах, курить на улице нельзя.','🛕 В храм — закрытые плечи и колени, обувь снимают. Не трогайте Будду и не поворачивайтесь к нему спиной для селфи.','🍺 Алкоголь продают 11:00–14:00 и 17:00–24:00; в буддийские праздники — не продают.','🐠 Нельзя кормить рыб, трогать кораллы и брать ракушки в нацпарках — штраф.','🚬 На многих пляжах курение запрещено — штраф.'],
  AE:['💑 Поцелуи и объятия на людях запрещены, за руки держаться можно.','🍷 Алкоголь — только в отелях и лицензированных местах. Быть пьяным на улице — арест.','📸 Нельзя фотографировать людей (особенно женщин) без разрешения и госучреждения.','🤬 Ругательства и грубые жесты, в том числе в соцсетях и мессенджерах, — штрафы и арест.','🌙 В Рамадан днём не едят и не пьют на улице — из уважения.','💊 Наркотики — даже следы в анализах = тюрьма. Лекарства с кодеином — только с рецептом.','👗 В ТЦ и мечетях — скромная одежда, плечи и колени закрыты.'],
  TR:['🇹🇷 Оскорбление Ататюрка, турецкого флага и государства — уголовная статья.','🏺 Вывоз антиквариата, старых монет и даже камней с раскопок запрещён — проверяют на таможне.','🕌 В мечеть — плечи и колени закрыты, женщинам платок, обувь снимают. Не заходите во время намаза.','📸 Нельзя снимать военные объекты.','💊 Наркотики — длительные сроки.'],
@@ -1727,7 +1792,8 @@ TH:['👑 Неуважение к королю и королевской сем�
  CN:['🌐 Google, WhatsApp, Instagram заблокированы — заранее скачайте офлайн-карты и мессенджеры, которые работают.','🪪 Паспорт всегда носите с собой — его могут проверить.','💊 Наркотики — вплоть до смертной казни.','📸 Нельзя снимать военных и полицию.','🗣️ Политические темы в публичных местах лучше не обсуждать.'],
  MV:['🍷 Ввоз алкоголя, свинины и порнографии запрещён — изымают в аэропорту.','👙 На местных (не курортных) островах — закрытая одежда, бикини только на пляжах для туристов.','🐢 Нельзя трогать кораллы, черепах и брать ракушки.','🕌 В пятницу днём многое закрыто на время молитвы.']};
 const GENRULES=['💊 Наркотики в большинстве стран — суровые наказания, даже за малое количество.','📸 Не снимайте военные объекты, полицию, аэропорты без разрешения.','🛂 Носите копию паспорта, оригинал — в сейфе отеля.','🕌 В религиозных местах — закрытая одежда и тишина.'];
-const SHOP={KZ:{tf:'Tax Free в Казахстане работает в крупных ТЦ Алматы и Астаны (Esentai Mall, Mega и др.) со знаком «Tax Free»: чек от ~70 000 ₸ в одном магазине, возврат НДС в аэропорту при вылете — покажите покупки и чек на таможне.',buy:['🍎 Яблоки апорт и яблочные сладости','🍫 Шоколад «Рахат» и «Казахстанский»','🧀 Курт (сушёный сыр)','🧣 Войлочные изделия и шапки','🎶 Домбра (маленькая — как сувенир)','🍯 Горный мёд','🐎 Изделия из кожи и сувениры с орнаментом']},
+const SHOP={UZ:{tf:'Условия возврата налога меняются: спросите в магазине до покупки и сохраните чек.',buy:['🧵 Ткани адрас и икат','🪡 Сюзане ручной вышивки','🏺 Керамика из Риштана','🍬 Навват и халва','🌰 Сухофрукты и орехи','📜 Самаркандская бумага','🔪 Ножи пчак — только в багаж']},
+KZ:{tf:'Tax Free в Казахстане работает в крупных ТЦ Алматы и Астаны (Esentai Mall, Mega и др.) со знаком «Tax Free»: чек от ~70 000 ₸ в одном магазине, возврат НДС в аэропорту при вылете — покажите покупки и чек на таможне.',buy:['🍎 Яблоки апорт и яблочные сладости','🍫 Шоколад «Рахат» и «Казахстанский»','🧀 Курт (сушёный сыр)','🧣 Войлочные изделия и шапки','🎶 Домбра (маленькая — как сувенир)','🍯 Горный мёд','🐎 Изделия из кожи и сувениры с орнаментом']},
 TH:{tf:'Tax Free (VAT Refund) в магазинах со знаком «VAT Refund for Tourists»: обычно от 2 000 ฿ в одном магазине за день и от 5 000 ฿ всего. Форму заполняют в магазине, возврат — в аэропорту до регистрации.',buy:['🥥 Кокосовое масло и косметика','🧴 Тайские бальзамы и ингаляторы','🍵 Чай и сушёные фрукты','🧣 Изделия из шёлка','🐘 Сувениры со слонами','🌶️ Специи и пасты для карри']},
  AE:{tf:'Tax Free через систему Planet: в магазинах-участниках от 250 AED, вернуть можно на автоматах в аэропорту.',buy:['🌴 Финики и сладости','🧴 Арабские духи и масла','☕ Арабский кофе и дле','🪙 Золото на Золотом рынке','🐪 Верблюжий шоколад']},
  TR:{tf:'Tax Free в магазинах со знаком Tax Free (обычно от определённой суммы в чеке) — штамп в таможне и возврат в аэропорту.',buy:['🍬 Лукум и пахлава','☕ Турецкий кофе и турка','🧿 Назар (от сглаза)','🧴 Оливковое мыло и масло','🧶 Текстиль и полотенца']},
@@ -1742,7 +1808,7 @@ TH:{tf:'Tax Free (VAT Refund) в магазинах со знаком «VAT Refu
  CN:{tf:'Tax Refund в магазинах со знаком «Tax Free» — возврат в аэропорту.',buy:['🍵 Чай','🥢 Палочки и посуда','🧣 Шёлк','🐼 Сувениры с пандой']},
  MV:{tf:'Tax Free для туристов не работает.',buy:['🐟 Сувениры с морской тематикой','🥥 Кокосовые изделия','🧴 Солнцезащитная косметика (дорого — лучше взять с собой)']}};
 const LOSTPH={KZ:'Мен адасып қалдым, ата-анама қоңырау шалыңызшы. / Я потерялся, позвоните моим родителям.',TH:'หนูหลงทาง กรุณาโทรหาพ่อแม่ของหนู',TR:'Kayboldum, lütfen ailemi arayın.',AE:'لقد ضعت، من فضلك اتصل بوالديّ',EG:'أنا تايه، من فضلك كلم بابا وماما',VN:'Cháu bị lạc, xin hãy gọi cho bố mẹ cháu.',GE:'დავიკარგე, გთხოვთ დაურეკოთ ჩემს მშობლებს',IT:'Mi sono perso, per favore chiama i miei genitori.',ES:'Me he perdido, por favor llama a mis padres.',FR:'Je suis perdu, appelez mes parents s’il vous plaît.',ID:'Saya tersesat, tolong telepon orang tua saya.',CN:'我迷路了，请给我爸爸妈妈打电话。',MV:'I am lost. Please call my parents.'};
-const TAXI={KZ:'Yandex Go и inDrive — цена видна до поездки. В Алматы на улице «бомбилам» не садитесь; из аэропорта — только через приложение или официальную стойку такси.',TH:'Grab и Bolt — цена фиксируется в приложении. На Пхукете уличные такси без счётчика — договаривайтесь о цене заранее.',TR:'BiTaksi и Uber (вызывают обычное жёлтое такси). Просите включить счётчик — «taksimetre lütfen».',AE:'Careem и Uber; городские такси Дубая со счётчиком — честные.',EG:'Uber и Careem. Уличным таксистам называйте цену до посадки.',VN:'Grab, Be, Xanh SM. Уличные — только Mai Linh и Vinasun со счётчиком.',GE:'Bolt и Yandex Go — цена видна сразу.',US:'Uber и Lyft; жёлтое такси в Нью-Йорке со счётчиком.',IT:'FreeNow, itTaxi; из аэропортов Рима — фиксированный тариф в город.',ES:'Cabify, FreeNow, Uber; официальное такси со счётчиком.',FR:'G7, Uber, Bolt; из аэропортов Парижа — фиксированный тариф.',ID:'Grab и Gojek. На Бали в некоторых районах «местные» таксисты против приложений — встречайтесь чуть в стороне.',CN:'DiDi (есть английский). Уличные такси — со счётчиком.',MV:'На Мале — такси по фиксированной цене; между островами — катера и гидросамолёты.'};
+const TAXI={UZ:'Yandex Go — цена видна до поездки. Из аэропорта вызывайте машину в приложении.',KZ:'Yandex Go и inDrive — цена видна до поездки. В Алматы на улице «бомбилам» не садитесь; из аэропорта — только через приложение или официальную стойку такси.',TH:'Grab и Bolt — цена фиксируется в приложении. На Пхукете уличные такси без счётчика — договаривайтесь о цене заранее.',TR:'BiTaksi и Uber (вызывают обычное жёлтое такси). Просите включить счётчик — «taksimetre lütfen».',AE:'Careem и Uber; городские такси Дубая со счётчиком — честные.',EG:'Uber и Careem. Уличным таксистам называйте цену до посадки.',VN:'Grab, Be, Xanh SM. Уличные — только Mai Linh и Vinasun со счётчиком.',GE:'Bolt и Yandex Go — цена видна сразу.',US:'Uber и Lyft; жёлтое такси в Нью-Йорке со счётчиком.',IT:'FreeNow, itTaxi; из аэропортов Рима — фиксированный тариф в город.',ES:'Cabify, FreeNow, Uber; официальное такси со счётчиком.',FR:'G7, Uber, Bolt; из аэропортов Парижа — фиксированный тариф.',ID:'Grab и Gojek. На Бали в некоторых районах «местные» таксисты против приложений — встречайтесь чуть в стороне.',CN:'DiDi (есть английский). Уличные такси — со счётчиком.',MV:'На Мале — такси по фиксированной цене; между островами — катера и гидросамолёты.'};
 /* ===================== Предупреждения о погоде и событиях ===================== */
 function alertsFor(s){const f=fcDay(s),A=[];const M=tc().marine&&tc().marine.d;if(f){if(f.c>=95)A.push(['⛈️','Гроза','Держитесь подальше от воды и открытых пляжей; морские экскурсии могут отменить.']);else if(f.p>=70)A.push(['🌧️','Сильный дождь '+f.p+'%','Возьмите дождевик; на этот день — музеи, ТЦ, аквариум.']);if(f.mx>=36)A.push(['🥵','Жара '+f.mx+'°','С 11 до 16 — в тени и в помещении, много воды, детям панамы.']);if((f.uv||0)>=10)A.push(['☀️','Экстремальный УФ '+Math.round(f.uv),'Крем SPF 50+ каждые 2 часа, футболки для купания детям.']);if(f.mn<=0)A.push(['🥶','Мороз '+f.mn+'°','Тёплая одежда и обувь, скользко.'])}
  if(M&&M.daily&&M.daily.time){const i=M.daily.time.indexOf(s);const w=i>=0?M.daily.wave_height_max[i]:null;if(w>=1.5)A.push(['🌊','Высокие волны '+w+' м','Купаться опасно, особенно детям; следите за красными флагами.'])}
@@ -1950,7 +2016,7 @@ VIEWS.trans=function(){
  leaveTranslation=()=>{work?.abort();recognizer?.abort();travelSpeech.stop();};
 };
 /* ===================== Такси и цены ===================== */
-VIEWS.taxi=async function(){const p=PK();const en=tc().enName||T.dest.name;const sl=en.replace(/\s+/g,'-');page('🚕 Такси без обмана',`<div class="li"><b>📱 Чем пользоваться</b><p>${esc(TAXI[T.dest.cc]||(p?p.apps:'Uber, Bolt или местное приложение такси — цена видна до поездки.'))}</p></div>
+VIEWS.taxi=async function(){const p=PK();const en=tc().enName||T.dest.name;const sl=en.replace(/\s+/g,'-');page('🚕 Такси без обмана',`<div class="li"><b>📱 Чем пользоваться</b><p>${esc((cityGuide(T.dest)?.taxi||TAXI[T.dest.cc])||(p?p.apps:'Uber, Bolt или местное приложение такси — цена видна до поездки.'))}</p></div>
  <div class="li"><b>✅ Правила</b><p>• Цену узнавайте в приложении или договаривайтесь до посадки.<br>• Показывайте адрес через кнопку «🚕 Таксисту» — так не повезут «в объезд».<br>• Фото номера машины отправьте в чат семьи.<br>• В аэропорту — только официальные стойки такси или приложение.</p></div>
  <div class="sec">Сколько стоит доехать</div><select class="inp" id="tdst"><option value="">Куда едем? (места из вашей программы)</option></select><div id="tres"></div>
  <a class="act" style="width:100%;margin-top:8px" href="https://www.numbeo.com/taxi-fare/in/${encodeURIComponent(sl)}" target="_blank">📊 Тарифы такси в ${esc(T.dest.name)} (Numbeo)</a>`);
@@ -1975,7 +2041,7 @@ VIEWS.sun=function(){const s=todayStr(),f=fcDay(s);const uv=f?Math.round(f.uv||0
  <button class="bigbtn" style="background:#f08c00;color:#fff" data-tm="sun|120">🧴 Крем — напоминать каждые 2 часа</button><button class="bigbtn" style="background:#1c7ed6;color:#fff;margin-top:8px" data-tm="water|45">💧 Вода детям — каждые 45 минут</button><button class="act" style="width:100%;margin-top:8px" data-tm="off">⏹️ Выключить напоминания</button>
  <p class="foot">Напоминания приходят, пока JoliDay открыт (звук и вибрация). Чтобы приходили и при закрытом приложении — включите «🔔 Напоминания» через ntfy.</p>`)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;const t=TM();if(b.dataset.tm==='off'){LS.set('tm_'+T.id,{});toast('Выключено')}else{const[k,m]=b.dataset.tm.split('|');t[k]={end:Date.now()+m*6e4,min:+m};LS.set('tm_'+T.id,t);toast('Включено');try{Notification.requestPermission&&Notification.requestPermission()}catch(er){}
- if(RK?.id===T.room&&RTOP)[1,2,3].forEach(i=>void notifyTrip(RTOP+'n',{message:'Проверьте напоминание в JoliDay.',delay:String(Math.floor((Date.now()+i*m*6e4)/1000))}))}const el=$('#tmst');if(el)el.innerHTML=tmTxt()});
+ if(RK?.id===T.room&&RTOP)[1,2,3].forEach(i=>void notifyTrip(RTOP,{message:'Проверьте напоминание в JoliDay.',delay:String(Math.floor((Date.now()+i*m*6e4)/1000))}))}const el=$('#tmst');if(el)el.innerHTML=tmTxt()});
 /* ===================== Фотоальбом (общий, зашифрованный) ===================== */
 const IDB2=()=>new Promise((ok,no)=>{const r=indexedDB.open('voyalo',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id'});if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function phPut(photo){
@@ -2024,7 +2090,7 @@ async function phAdd(files){
    const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer());
    const meta=await seal({id,ts:photo.ts,day:photo.day,n:member.n,e:member.e,iv:b64u(iv)},key);
    if(T!==trip||RK?.id!==trip.room)break;
-   void fetch('https://ntfy.sh/'+topic+'a',{method:'PUT',body:bytes,headers:{Filename:'p.bin',Message:meta}}).catch(()=>{});
+   void deliver(topic,'photo',bytes,{'X-Joliday-Meta':meta});
   }catch{if(T===trip)toast('Не удалось добавить фото')}
  }
 }
@@ -2194,7 +2260,19 @@ function purposeGroup(){const p=T.purpose||'tour';
 BIZ.forEach(([k])=>VIEWS['bz_'+k]=()=>VIEWS.biz(k));
 
 /* ---------- старт ---------- */
-document.addEventListener('click',e=>{if(e.target.closest('[data-sossend]')){if(!me())return pickMe(()=>VIEWS.sos());const trip=T,user=me(trip)?.uid;const go=(p)=>{if(T!==trip||me(trip)?.uid!==user)return;return send({k:'sos',lat:p?+p.coords.latitude.toFixed(5):null,lng:p?+p.coords.longitude.toFixed(5):null}).then(ok=>toast(ok?'🆘 SOS отправлен семье':'Связь недоступна. SOS сохранён на этом устройстве.'))};navigator.geolocation?navigator.geolocation.getCurrentPosition(go,()=>go(null),{timeout:10000}):go(null)}});
+/* SOS всегда можно отправить и без чата: готовый текст с местом для SMS, WhatsApp или другого приложения. */
+function sosDialog(lat,lng){
+ const text='SOS! '+(me()?.n||'')+': мне нужна помощь.'+(lat!=null?' Я здесь: '+gm(lat,lng):T.hotel?.name?' Наш отель: '+T.hotel.name:'');
+ const body=encodeURIComponent(text);
+ showFull(`<div class="j-phrase-dialog"><div class="big">SOS</div><p id="j-sos-state" role="status">Отправляем в чат семьи…</p>
+  <a class="act pri" style="width:100%" href="sms:?&body=${body}">Отправить по SMS</a>
+  <a class="act" style="width:100%;margin-top:8px" href="https://wa.me/?text=${body}" target="_blank" rel="noopener noreferrer">Отправить в WhatsApp</a>
+  ${navigator.share?'<button class="act" style="width:100%;margin-top:8px" id="j-sos-share">Другое приложение</button>':''}
+  <p class="foot">Выберите, кому отправить, и нажмите отправку в открывшемся приложении.</p>
+  <a class="act" style="width:100%" href="tel:112">📞 112</a></div>`);
+ const share=$('#j-sos-share');if(share)share.onclick=()=>navigator.share({text}).catch(()=>{});
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-sossend]')){if(!me())return pickMe(()=>VIEWS.sos());const trip=T,user=me(trip)?.uid;const go=(p)=>{if(T!==trip||me(trip)?.uid!==user)return;const lat=p?+p.coords.latitude.toFixed(5):null,lng=p?+p.coords.longitude.toFixed(5):null;if(p||!$('#j-sos-state'))sosDialog(lat,lng);return send({k:'sos',lat,lng}).then(ok=>{const state=$('#j-sos-state');if(state)state.textContent=ok?'SOS отправлен в чат семьи. Для надёжности отправьте ещё и SMS.':'В чат SOS не ушёл. Отправьте его сами:'})};sosDialog(null,null);navigator.geolocation?navigator.geolocation.getCurrentPosition(go,()=>go(null),{timeout:10000}):go(null)}});
 /* ---------- защита от белого экрана ---------- */
 let BOOTERR='';
 function visibleScr(){return [...document.querySelectorAll('.scr')].some(s=>getComputedStyle(s).display!=='none'&&s.innerHTML.length>50)}
@@ -2218,12 +2296,12 @@ document.addEventListener('visibilitychange',refreshCityCover);
  if(invitation)history.replaceState(null,'',location.pathname+location.search);
  gte();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- try{updateSavedExamples();if(new URLSearchParams(location.search).get('view')==='nature'){
+ try{updateSavedExamples();if(['cities','nature'].includes(new URLSearchParams(location.search).get('view'))){
   show('land');
   const landing=$('#s-land');
-  landing.innerHTML=`<main class="j-shell j-nature-page"><header class="j-nature-heading"><a href="?view=home">← JoliDay</a><h1>Природа Казахстана</h1><p>Горы, каньоны и озёра. У каждого снимка указаны автор, оригинал и условия использования.</p></header>${natureGallery()}</main>`;
+  landing.innerHTML=`<main class="j-shell j-gallery"><header><a href="?view=home">← JoliDay</a><h1>Города</h1><p>Центр, вечерние огни и известные места. У каждого снимка указан автор.</p></header>${cityGallery()}</main>`;
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
- }else if(new URLSearchParams(location.search).get('view')==='home')showLanding();else if(curTrip())openGuide();else showLanding()}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}
+ }else if(new URLSearchParams(location.search).get('view')==='home'){const asked=location.hash.match(/^#open-(\w+)$/);if(asked){history.replaceState(null,'',location.pathname);openCityDemo(asked[1])}if(!asked||!curTrip())showLanding()}else if(curTrip()&&!isRetiredDemo(curTrip()))openGuide();else showLanding()}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}
  let returnTo;
  try{
   returnTo=sessionStorage.getItem('joliday-language-return');

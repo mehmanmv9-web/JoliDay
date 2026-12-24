@@ -218,7 +218,7 @@ function showMapPlaces(category, onPlaces) {
  }
 }
 
-const offlineCore = ['index.html','kz-travel.js?v=1','kz-ornament.svg','kz-almaty.jpg','kz-altyn-emel.jpg','kz-bozzhyra.jpg','kz-burabay.jpg','kz-charyn.jpg','kz-kaindy.jpg','kz-kolsay.jpg','app.js?v=16','ui-locales.js?v=15','document-reader.html','editorial.css?v=16','journey.js?v=16','experiences.js?v=9','place-catalog.js?v=9','trip-film.js?v=16','city-cover.js?v=16','discover.js?v=16', 'offline-near.js?v=14', 'family-map-data.js?v=13', 'offline-demo.js?v=16', 'offline-qr.js','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
+const offlineCore = ['index.html','city-guides.js?v=1','kz-ornament.svg','city/astana.webp','city/astana-night.webp','city/dubai.webp','city/dubai-night.webp','city/newyork.webp','city/newyork-night.webp','city/tashkent.webp','city/samarkand.webp','city/samarkand-square.webp','city/almaty.webp','city/almaty-night.webp','app.js?v=18','ui-locales.js?v=16','document-reader.html','editorial.css?v=20','journey.js?v=17','experiences.js?v=10','place-catalog.js?v=10','trip-film.js?v=16','city-cover.js?v=18','discover.js?v=17', 'offline-near.js?v=14', 'family-map-data.js?v=14', 'offline-demo.js?v=17', 'offline-qr.js','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
 
 async function readOfflineReadiness(trip) {
  let shell=false, documents=null;

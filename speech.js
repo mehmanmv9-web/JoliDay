@@ -99,17 +99,29 @@ const travelTranslation = (() => {
     const engine = window.Translator;
     if (!engine) throw new Error('unavailable');
     const options = {sourceLanguage:onDeviceTag(from), targetLanguage:onDeviceTag(to)};
-    const available = await engine.availability(options);
-    signal.throwIfAborted();
-    if (available === 'unavailable') throw new Error('unavailable');
-    const translator = await engine.create({
-      ...options,
-      signal,
-      monitor(monitor) {
-        monitor.addEventListener('downloadprogress', event =>
-          progress('Загружаем языковую модель · ' + Math.round(event.loaded * 100) + '%'));
-      }
-    });
+    // Браузер иногда не отвечает и не сообщает об ошибке: через 12 секунд предлагаем Google.
+    let giveUp, timer, translator;
+    const stalled = new Promise((resolve, reject) => { giveUp = () => reject(new Error('unavailable')); });
+    stalled.catch(() => {});
+    const wait = () => { clearTimeout(timer); timer = setTimeout(giveUp, 12000); };
+    wait();
+    try {
+      const available = await Promise.race([engine.availability(options), stalled]);
+      signal.throwIfAborted();
+      if (available === 'unavailable') throw new Error('unavailable');
+      translator = await Promise.race([engine.create({
+        ...options,
+        signal,
+        monitor(monitor) {
+          monitor.addEventListener('downloadprogress', event => {
+            wait();
+            progress('Загружаем языковую модель · ' + Math.round(event.loaded * 100) + '%');
+          });
+        }
+      }), stalled]);
+    } finally {
+      clearTimeout(timer);
+    }
     try {
       return await translator.translate(text, {signal});
     } finally {

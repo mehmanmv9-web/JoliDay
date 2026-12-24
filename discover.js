@@ -32,8 +32,13 @@ const journalMoods={
  '😍':['delighted','В восторге'],'😊':['happy','Радостно'],'🤩':['surprise','Удивительно'],'😴':['rest','Устали'],
  '🥵':['sun','Жарко'],'🌧️':['rain','Дождливо'],'🎉':['party','Праздник'],'🍽️':['food','Вкусно'],'🏖️':['beach','Отдых']
 };
+const titleIcons={'✈️':'flight','🗓️':'plan','💼':'bag','🏛️':'sight','☀️':'sun','🪶':'diary','🧳':'bag','🛍️':'shop','🚤':'beach','🚕':'map','🗳️':'chat','🔔':'clock','📷':'photo','📔':'diary','📎':'diary','📍':'sight','📋':'plan','📅':'plan','💱':'budget','💰':'budget','💬':'language','💌':'chat','👨‍👩‍👧':'kids','🧑‍🤝‍🧑':'kids','👤':'cab','🏨':'hotel','🆘':'help','⚖️':'help','🧸':'kids','🏷️':'shop','📲':'chat','📇':'cab'};
+function titleWithIcon(title){
+ const found=Object.keys(titleIcons).find(sign=>title.startsWith(sign));
+ return found?`<span class="j-title-icon" aria-hidden="true">${tripIcon(titleIcons[found])}</span>${title.slice(found.length).trim()}`:title;
+}
 function tripIcon(name){
- return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+(tripIconPaths[tripIconName[name]||name]||tripIconPaths.tools)+'"/></svg>';
+ return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle class="ti-dot" cx="17.5" cy="6.5" r="5.5" stroke="none"/><path d="'+(tripIconPaths[tripIconName[name]||name]||tripIconPaths.tools)+'"/></svg>';
 }
 
 function visitState(trip){

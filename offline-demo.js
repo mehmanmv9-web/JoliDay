@@ -1,4 +1,4 @@
-/* Offline travel kit. Tools are exposed in the two sample trips. */
+/* Offline travel kit. Tools are exposed in the sample trips. */
 // Bundled Wikimedia Commons samples in the supplied MP3 transcodes.
 const offlineVoiceSamples={
  "AE": {
@@ -89,7 +89,7 @@ function saveOfflineLocalPoint(point){
  delete data.peer;
  setOfflineData(trip,data);
 }
-const offlineArea = trip => isDemo(trip) ? familyMapAreas[trip.dest.cc] : null;
+const offlineArea = trip => isDemo(trip) ? familyMapAreas[cityGuide(trip.dest)?.key]||null : null;
 function offlineMapXY(area, point){
  const [west,south,east,north]=area.bounds;
  return [800*(point.lng-west)/(east-west),800*(north-point.lat)/(north-south)];
@@ -99,6 +99,7 @@ function onOfflineMap(area, point){
  return offlineMapXY(area,point).every(value=>value>=0&&value<=800);
 }
 function renderOfflineStreetMap(element,area,points,{select,selected=0,wide=false,route=false,labels=true}){
+ if(!area){element.innerHTML='<p class="j-section-note od-no-map">Карта этого района не входит в набор. Адрес и координаты ниже.</p>';return}
  const visible=points.flatMap((point,index)=>onOfflineMap(area,point)?[{point,index,xy:offlineMapXY(area,point)}]:[]);
  const xs=visible.map(item=>item.xy[0]),ys=visible.map(item=>item.xy[1]);
  const span=visible.length?Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)):0;

@@ -21,7 +21,7 @@ function placeDirectory(trip,category){
  for(const item of cache.pool?.d||[]){
   if(categoryMap[category]?.includes(item.k))include(item);
  }
- if(category==='sight')for(const item of cache.sights||[])include(item);
+ if(category==='sight')for(const item of (cache.sights||[]).filter(place=>suggestedPlace(place.t)))include(item);
  return [...places.values()].sort((a,b)=>a.distance-b.distance);
 }
 
