@@ -249,6 +249,7 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 </style>
 <link rel="stylesheet" href="editorial.css?v=20">
 <noscript><style>#s-land{display:block}</style></noscript>
+<link rel="stylesheet" href="unified.css?v=1">
 </head>
 <body><div class="app" id="app"><div class="amb" aria-hidden="true"></div><div class="amb2" aria-hidden="true"><i></i><i></i><i></i></div>
  <section class="scr" id="s-land">
@@ -284,14 +285,14 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <section class="scr" id="s-map"><div class="ph"><h2>🗺️ Карта</h2></div><div class="chiprow pg" id="mapcats"></div><div id="map"></div><div class="acts2 pg" id="mapgo" style="margin-top:8px"></div><section class="pg" id="j-map-places"></section></section>
  <section class="scr" id="s-kids"></section>
  <section class="scr" id="s-cab"></section>
- <nav class="tabs" id="tabs" style="display:none"><button data-tab="home" class="on"><i>🏠</i><span data-tab-label>Главная</span></button><button data-tab="map"><i>🗺️</i><span data-tab-label>Карта</span></button><button data-tab="chat"><i>💬</i><span data-tab-label>Чат</span></button><button data-tab="kids"><i>🧸</i><span data-tab-label>Дети</span></button><button data-tab="cab"><i>👤</i><span data-tab-label>Кабинет</span></button></nav>
+ <nav class="tabs" id="tabs" aria-label="JoliDay" style="display:none"><button data-tab="home" class="on"><i aria-hidden="true">⌂</i><span data-unified-label>Сегодня</span></button><button data-tab="cab"><i aria-hidden="true">▤</i><span data-unified-label>Поездки</span></button><button data-tab="plan"><i aria-hidden="true">☷</i><span data-unified-label>План</span></button><button data-tab="more"><i aria-hidden="true">⋯</i><span data-unified-label>Ещё</span></button></nav>
  <div class="kstage" id="kstage"></div>
  <dialog id="interface-language" class="j-language-dialog notranslate" lang="ru" dir="ltr" aria-labelledby="j-language-title"></dialog>
  <div class="full" id="full" role="dialog" aria-modal="true" aria-label="Режим показа"><button class="x" data-fx aria-label="Закрыть">✕</button><div id="fullin"></div></div>
  <div class="toast" id="toast"></div>
 </div>
 <script src="speech.js"></script>
-<script src="journey.js?v=17"></script>
+<script src="journey.js?v=18"></script>
 <script src="experiences.js?v=10"></script>
 <script src="place-catalog.js?v=10"></script>
 <script src="trip-film.js?v=16"></script>
@@ -302,4 +303,5 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 <script src="family-map-data.js?v=14"></script>
 <script src="offline-demo.js?v=17"></script>
 <script src="ui-locales.js?v=16"></script>
-<script src="app.js?v=18"></script></body></html>
+<script src="unified.js?v=1"></script>
+<script src="app.js?v=20"></script></body></html>

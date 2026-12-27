@@ -1,78 +1,78 @@
 /* ---------- Наборы стран ---------- */
 const PACKS={
  UZ:{scene:'old',c:['#0b7285','#c9a227','#1971c2'],hi:'Assalomu alaykum!',lang:'uz-UZ',
-  emerg:[['Единый номер','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],apps:'Такси: Yandex Go, MyTaxi · Поезда: «Афросиаб» · Еда: Yandex Eats, Uzum Tezkor',
+  apps:'Такси: Yandex Go, MyTaxi · Поезда: «Афросиаб» · Еда: Yandex Eats, Uzum Tezkor',
   tips:['Хлеб не кладут вверх дном и не режут ножом — его ломают руками.','Чай наливают неполную пиалу: это знак уважения.','В мечеть — закрытые плечи и колени, женщинам платок, обувь снимают.','На базаре торгуются спокойно и с улыбкой.','Летом днём жарко: памятники лучше смотреть утром и вечером.'],
   facts:['Ташкентское метро — первое в Средней Азии, оно открылось в 1977 году.','Самарканду больше двух с половиной тысяч лет.','Скоростной поезд «Афросиаб» соединяет Ташкент и Самарканд примерно за два часа.','Плов из Узбекистана входит в список наследия ЮНЕСКО.','Узбекистан — одна из двух стран мира, где до океана нужно пересечь две границы.'],
   ph:[['Привет','Assalomu alaykum','ассалому алейкум'],['Спасибо','Rahmat','рахмат'],['Сколько стоит?','Qancha turadi?','канча туради'],['Где туалет?','Hojatxona qayerda?','ходжатхона каерда'],['Не остро','Achchiq emas','аччик эмас'],['Помогите!','Yordam bering!','ёрдам беринг'],['Счёт, пожалуйста','Hisobni bering, iltimos','хисобни беринг илтимос'],['Очень вкусно','Juda mazali','жуда мазали'],['Не понимаю','Tushunmayapman','тушунмаяпман'],['Воду, пожалуйста','Suv bering, iltimos','сув беринг илтимос']]},
  TH:{scene:'tropic',c:['#f08c00','#e64980','#1c7ed6'],hi:'สวัสดี · Sawasdee',lang:'th-TH',
-  emerg:[['Туристическая полиция','1155'],['Скорая','1669'],['Полиция','191'],['Пожарные','199']],
+
   apps:'Такси: Grab, Bolt · Еда: Grab Food',entry:['Карта прибытия TDAC — заполнить онлайн за 3 дня до прилёта','https://tdac.immigration.go.th/'],
   tips:['Голову человека не трогают — даже детей.','Ноги не направляют на людей и изображения Будды.','В храм — плечи и колени закрыты.','Торгуйтесь на рынках, но с улыбкой.','Пейте только бутилированную воду.'],
   facts:['Таиланд никогда не был колонией европейцев.','Слон — символ страны.','По буддийскому календарю сейчас 2569 год.','Тайцы едят ложкой, а вилкой подталкивают еду.','В тайском алфавите 44 согласные.'],
   ph:[['Привет','สวัสดี','саватди'],['Спасибо','ขอบคุณ','кхоп кхун'],['Сколько стоит?','เท่าไหร่','тхао рай'],['Где туалет?','ห้องน้ำอยู่ที่ไหน','хонг нам ю тхи най'],['Не остро','ไม่เผ็ด','май пет'],['Помогите!','ช่วยด้วย','чуай дуай'],['Счёт, пожалуйста','เช็คบิล','чек бин'],['Вкусно','อร่อย','арой'],['Не понимаю','ไม่เข้าใจ','май кхау чай'],['Воду, пожалуйста','ขอน้ำเปล่า','кхо нам плао']]},
  KZ:{scene:'mountain',c:['#1c7ed6','#f59f00','#0b7285'],hi:'Сәлем · Салем!',lang:'kk-KZ',
-  emerg:[['Единый номер','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101'],['Газовая служба','104']],
+
   apps:'Такси: Yandex Go, inDrive · Карты: 2GIS · Оплата: Kaspi QR · Еда: Wolt, Glovo',
   tips:['Гостя принято угощать — от чая отказываться невежливо, можно взять немного.','Хлеб (нан) не кладут вверх дном и не выбрасывают.','Старшим уступают место и здороваются первыми.','В горы (Шымбулак, Медеу, БАО) — тёплая одежда даже летом, погода меняется быстро.','В Алматы почти везде платят картой и Kaspi QR; наличные нужны на базаре.'],
   facts:['Казахстан — 9-я по площади страна мира и крупнейшая страна без выхода к океану.','Яблоко родом из Казахстана: дикая яблоня Сиверса растёт под Алматы, а «Алма-Ата» значит «отец яблок».','С Байконура в 1961 году полетел Гагарин — первый человек в космосе.','Медеу — самый высокогорный каток в мире, 1 691 м над морем.','Казахи традиционно знают своих предков до 7-го колена — «жеті ата».'],
   ph:[['Привет','Сәлеметсіз бе','салеметсиз бе'],['Спасибо','Рахмет','рахмет'],['Сколько стоит?','Қанша тұрады?','канша турады'],['Где туалет?','Дәретхана қайда?','даретхана кайда'],['Не остро','Ащы емес','ащы емес'],['Помогите!','Көмектесіңіз!','комектесиниз'],['Счёт, пожалуйста','Есепшот, өтінемін','есепшот отинемин'],['Очень вкусно','Өте дәмді','оте дамди'],['Не понимаю','Түсінбеймін','тусинбеймин'],['Воду, пожалуйста','Су беріңізші','су бериниз']]},
  TR:{scene:'old',c:['#e03131','#f08c00','#1971c2'],hi:'Merhaba!',lang:'tr-TR',
-  emerg:[['Единый номер','112'],['Полиция','155']],apps:'Такси: BiTaksi, Uber · Еда: Yemeksepeti',
+  apps:'Такси: BiTaksi, Uber · Еда: Yemeksepeti',
   tips:['В мечеть — плечи и колени закрыты, женщинам платок.','Чай предлагают везде — отказываться можно вежливо.','На базаре принято торговаться.','В ресторанах чаевые 5–10%.','Воду лучше пить бутилированную.'],
   facts:['Стамбул стоит сразу в Европе и Азии.','Турки пьют больше чая на человека, чем кто‑либо в мире.','Тюльпаны в Европу попали из Османской империи.','Святой Николай (Санта‑Клаус) жил в Анталье.','Кофе по‑турецки — объект наследия ЮНЕСКО.'],
   ph:[['Привет','Merhaba','мерхаба'],['Спасибо','Teşekkür ederim','тешеккюр эдерим'],['Сколько стоит?','Ne kadar?','не кадар'],['Где туалет?','Tuvalet nerede?','туалет нереде'],['Не остро','Acısız olsun','ачысыз олсун'],['Помогите!','İmdat!','имдат'],['Счёт, пожалуйста','Hesap lütfen','хесап лютфен'],['Очень вкусно','Çok lezzetli','чок леззетли'],['Не понимаю','Anlamıyorum','анламыёрум'],['Воду, пожалуйста','Su lütfen','су лютфен']]},
  AE:{scene:'desert',c:['#c9a227','#2b8a3e','#e03131'],hi:'مرحبا · Marhaba',lang:'ar-AE',
-  emerg:[['Полиция','999'],['Скорая','998'],['Пожарные','997']],apps:'Такси: Careem, Uber · Метро Дубая',
+  apps:'Такси: Careem, Uber · Метро Дубая',
   tips:['В общественных местах — скромная одежда.','Не пейте и не ешьте на улице в Рамадан днём.','Фото людей — только с разрешения.','Пятница — выходной день, многое открыто после молитвы.','Летом днём очень жарко — гуляйте утром и вечером.'],
   facts:['Бурдж‑Халифа — самое высокое здание мира (828 м).','В Дубае есть горнолыжный склон внутри ТЦ.','Эмираты — союз 7 эмиратов.','Полиция Дубая ездит и на суперкарах.','Финики — главное традиционное угощение.'],
   ph:[['Привет','مرحبا','мархаба'],['Спасибо','شكرا','шукран'],['Сколько стоит?','بكم؟','бикам'],['Где туалет?','أين الحمام؟','айна аль‑хаммам'],['Не остро','بدون شطة','бидун шатта'],['Помогите!','النجدة!','ан‑наджда'],['Счёт, пожалуйста','الحساب من فضلك','аль‑хисаб мин фадлак'],['Вкусно','لذيذ','лязиз'],['Не понимаю','لا أفهم','ля афхам'],['Вода','ماء','маа']]},
  EG:{scene:'desert',c:['#e8590c','#c9a227','#1971c2'],hi:'أهلا · Ahlan',lang:'ar-EG',
-  emerg:[['Туристическая полиция','126'],['Полиция','122'],['Скорая','123'],['Пожарные','180']],apps:'Такси: Uber, Careem',
+  apps:'Такси: Uber, Careem',
   tips:['Воду из‑под крана не пьют — только бутилированную.','Чаевые («бакшиш») ждут почти везде.','Торгуйтесь — первая цена часто завышена.','За фото с верблюдом могут попросить деньги.','Солнцезащита обязательна даже зимой.'],
   facts:['Пирамиде Хеопса около 4 500 лет.','Нил — одна из самых длинных рек мира.','Красное море — одно из самых тёплых морей.','Древние египтяне придумали 365‑дневный календарь.','Кошки в Египте считались священными.'],
   ph:[['Привет','أهلا','ахлан'],['Спасибо','شكرا','шукран'],['Сколько стоит?','بكام؟','бикам'],['Где туалет?','فين الحمام؟','фейн иль‑хаммам'],['Не остро','من غير شطة','мин гейр шатта'],['Помогите!','الحقوني!','илхаъуни'],['Счёт, пожалуйста','الحساب لو سمحت','иль‑хисаб лау самaхт'],['Вкусно','حلو قوي','хелв ауи'],['Не понимаю','مش فاهم','миш фахем'],['Вода','مية','мая']]},
  VN:{scene:'tropic',c:['#e03131','#fab005','#2f9e44'],hi:'Xin chào!',lang:'vi-VN',
-  emerg:[['Полиция','113'],['Пожарные','114'],['Скорая','115']],apps:'Такси и еда: Grab, Be, Xanh SM',
+  apps:'Такси и еда: Grab, Be, Xanh SM',
   tips:['Переходите дорогу медленно и ровно — мопеды объедут.','Торгуйтесь на рынках.','Пейте бутилированную воду.','Снимайте обувь при входе в дом и храм.','Наличные донги нужны почти везде.'],
   facts:['Вьетнам — один из крупнейших экспортёров кофе.','Залив Халонг — около 2 000 островов.','Суп фо едят даже на завтрак.','Мопедов во Вьетнаме больше 60 миллионов.','Пещера Шондонг — самая большая в мире.'],
   ph:[['Привет','Xin chào','син чао'],['Спасибо','Cảm ơn','кам он'],['Сколько стоит?','Bao nhiêu tiền?','бао ньеу тьен'],['Где туалет?','Nhà vệ sinh ở đâu?','ня ве шинь о дау'],['Не остро','Không cay','хонг кай'],['Помогите!','Cứu tôi với!','кыу той вой'],['Счёт, пожалуйста','Tính tiền','тинь тьен'],['Очень вкусно','Ngon quá','нгон куа'],['Не понимаю','Tôi không hiểu','той хонг хиеу'],['Вода','Nước','нык']]},
  GE:{scene:'mountain',c:['#e03131','#f8f9fa','#2b8a3e'],hi:'გამარჯობა · Gamarjoba',lang:'ka-GE',
-  emerg:[['Единый номер','112']],apps:'Такси: Bolt, Yandex Go',
+  apps:'Такси: Bolt, Yandex Go',
   tips:['Грузинское гостеприимство безгранично — готовьтесь к угощениям.','В церковь женщинам — платок и юбка.','Тосты за столом — важная традиция.','Хинкали едят руками, хвостик оставляют.','Горные дороги извилистые — берите таблетки от укачивания.'],
   facts:['Грузинскому вину около 8 000 лет.','У грузинского алфавита нет заглавных букв.','Казбек — гора высотой 5 054 м.','Хачапури бывает больше 10 видов.','Тбилиси значит «тёплый» — из‑за горячих источников.'],
   ph:[['Привет','გამარჯობა','гамарджоба'],['Спасибо','მადლობა','мадлоба'],['Сколько стоит?','რა ღირს?','ра гхирс'],['Где туалет?','სად არის ტუალეტი?','сад арис туалети'],['Помогите!','მიშველეთ!','мишвелет'],['Счёт, пожалуйста','ანგარიში, თუ შეიძლება','ангариши ту шеидзлеба'],['Вкусно','გემრიელია','гемриелиа'],['Не понимаю','ვერ გავიგე','вер гавиге'],['Вода','წყალი','цкали']]},
  US:{scene:'city',c:['#1c7ed6','#e03131','#f8f9fa'],hi:'Hello!',lang:'en-US',
-  emerg:[['Экстренный номер','911']],apps:'Такси: Uber, Lyft · Метро',
+  apps:'Такси: Uber, Lyft · Метро',
   tips:['Чаевые в ресторане — 18–20% от счёта.','Цены в магазинах обычно без налога — он добавится на кассе.','Переходите дорогу только на зелёный.','Алкоголь продают с 21 года.','Курить в общественных местах часто запрещено.'],
   facts:['Статуе Свободы почти 140 лет.','В Нью‑Йорке говорят на 800 языках.','Центральный парк больше Монако.','В США 6 часовых поясов.','Первый «гамбургер» придумали в США в XIX веке.'],
   ph:[['Привет','Hello','хэллоу'],['Спасибо','Thank you','сэнк ю'],['Сколько стоит?','How much is it?','хау мач из ит'],['Где туалет?','Where is the restroom?','уэр из зэ рэструм'],['Не остро','Not spicy, please','нот спайси плиз'],['Помогите!','Help!','хэлп'],['Счёт, пожалуйста','Check, please','чек плиз'],['Очень вкусно','Delicious','дилишес'],['Не понимаю','I don’t understand','ай доунт андерстэнд'],['Воду, пожалуйста','Water, please','уотер плиз']]},
  IT:{scene:'old',c:['#2f9e44','#f8f9fa','#e03131'],hi:'Ciao!',lang:'it-IT',
-  emerg:[['Единый номер','112']],apps:'Такси: FreeNow, itTaxi · Поезда Trenitalia',
+  apps:'Такси: FreeNow, itTaxi · Поезда Trenitalia',
   tips:['Капучино пьют до обеда.','В храмы — плечи и колени закрыты.','«Coperto» в счёте — плата за хлеб и сервис.','Музеи бронируйте заранее.','Обед с 13 до 15, ужин после 19:30.'],
   facts:['В Италии больше всего объектов ЮНЕСКО в мире.','Пиццу «Маргарита» назвали в честь королевы.','Венеция стоит на 118 островах.','Колизей вмещал около 50 000 зрителей.','Ватикан — самая маленькая страна мира.'],
   ph:[['Привет','Ciao / Buongiorno','чао / бонджорно'],['Спасибо','Grazie','грацие'],['Сколько стоит?','Quanto costa?','куанто коста'],['Где туалет?','Dov’è il bagno?','дове иль баньо'],['Помогите!','Aiuto!','аюто'],['Счёт, пожалуйста','Il conto, per favore','иль конто пер фаворе'],['Очень вкусно','Buonissimo','буониссимо'],['Не понимаю','Non capisco','нон каписко'],['Воду, пожалуйста','Acqua, per favore','акуа пер фаворе']]},
  ES:{scene:'old',c:['#e03131','#fab005','#e8590c'],hi:'¡Hola!',lang:'es-ES',
-  emerg:[['Единый номер','112']],apps:'Такси: Cabify, FreeNow, Uber',
+  apps:'Такси: Cabify, FreeNow, Uber',
   tips:['Обедают в 14–16, ужинают после 21.','Сиеста: днём часть магазинов закрыта.','Тапас — маленькие закуски, их заказывают много.','Чаевые необязательны, 5–10% приятно.','На пляже — солнцезащитный крем обязателен.'],
   facts:['Саграда Фамилия строится с 1882 года.','Испания — крупнейший производитель оливкового масла.','В Испании празднуют «битву помидорами» Томатину.','Испанский — второй язык мира по числу носителей.','Мадрид — самая высокая столица Западной Европы.'],
   ph:[['Привет','Hola','ола'],['Спасибо','Gracias','грасиас'],['Сколько стоит?','¿Cuánto cuesta?','куанто куэста'],['Где туалет?','¿Dónde está el baño?','донде эста эль баньо'],['Не остро','Sin picante','син пиканте'],['Помогите!','¡Ayuda!','аюда'],['Счёт, пожалуйста','La cuenta, por favor','ла куэнта пор фавор'],['Очень вкусно','Muy rico','муй рико'],['Не понимаю','No entiendo','но энтьендо'],['Воду, пожалуйста','Agua, por favor','агуа пор фавор']]},
  FR:{scene:'city',c:['#1c7ed6','#f8f9fa','#e03131'],hi:'Bonjour !',lang:'fr-FR',
-  emerg:[['Единый номер','112'],['Скорая (SAMU)','15'],['Полиция','17']],apps:'Такси: G7, Uber, Bolt · Метро',
+  apps:'Такси: G7, Uber, Bolt · Метро',
   tips:['Всегда начинайте с «Bonjour» — это вежливо.','Чаевые уже в счёте, можно оставить немного мелочи.','Вода из‑под крана питьевая — просите «carafe d’eau».','Музеи часто закрыты по понедельникам или вторникам.','Берегите вещи в метро.'],
   facts:['Франция — самая посещаемая страна мира.','Эйфелеву башню хотели снести через 20 лет.','Во Франции более 1 000 видов сыра.','Лувр — самый большой художественный музей мира.','Круассан на самом деле родом из Австрии.'],
   ph:[['Привет','Bonjour','бонжур'],['Спасибо','Merci','мерси'],['Сколько стоит?','Combien ça coûte ?','комбьян са кут'],['Где туалет?','Où sont les toilettes ?','у сон ле туалет'],['Помогите!','Au secours !','о скур'],['Счёт, пожалуйста','L’addition, s’il vous plaît','ладисьон силь ву пле'],['Очень вкусно','C’est délicieux','се делисьё'],['Не понимаю','Je ne comprends pas','жё нё компран па'],['Воду, пожалуйста','De l’eau, s’il vous plaît','дё ло силь ву пле']]},
  ID:{scene:'tropic',c:['#e03131','#f08c00','#2f9e44'],hi:'Halo! · Om Swastiastu',lang:'id-ID',
-  emerg:[['Единый номер','112'],['Полиция','110'],['Скорая','118']],apps:'Такси и еда: Grab, Gojek',
+  apps:'Такси и еда: Grab, Gojek',
   tips:['Левой рукой не передают вещи и деньги.','В храм — саронг и пояс (дают у входа).','Пейте бутилированную воду.','Торгуйтесь на рынках.','Обезьяны в храмах воруют очки и телефоны.'],
   facts:['Индонезия — 17 000 островов.','На Бали почти у каждого дома свой храм.','Комодский варан — самая большая ящерица мира.','Индонезия — крупнейшая мусульманская страна мира.','Кофе лювак делают при помощи зверька циветты.'],
   ph:[['Привет','Halo','хало'],['Спасибо','Terima kasih','терима каси'],['Сколько стоит?','Berapa harganya?','берапа харганья'],['Где туалет?','Di mana toilet?','ди мана туалет'],['Не остро','Tidak pedas','тидак педас'],['Помогите!','Tolong!','толонг'],['Счёт, пожалуйста','Minta bon','минта бон'],['Вкусно','Enak','энак'],['Не понимаю','Saya tidak mengerti','сая тидак менгерти'],['Вода','Air putih','аир путих']]},
  CN:{scene:'city',c:['#e03131','#fab005','#c92a2a'],hi:'你好 · Nǐ hǎo',lang:'zh-CN',
-  emerg:[['Полиция','110'],['Скорая','120'],['Пожарные','119']],apps:'Такси: DiDi · Оплата: Alipay, WeChat Pay',
+  apps:'Такси: DiDi · Оплата: Alipay, WeChat Pay',
   tips:['Установите Alipay или WeChat Pay — наличные берут не везде.','Google и WhatsApp могут не работать — заранее скачайте офлайн‑карты.','Кипячёную воду дают бесплатно почти везде.','Не втыкайте палочки вертикально в рис.','Торгуйтесь на рынках.'],
   facts:['Великая Китайская стена длиннее 20 000 км.','В Китае один часовой пояс на всю страну.','Чай, бумагу и компас изобрели в Китае.','Панды едят бамбук до 14 часов в день.','Китайский Новый год празднуют 15 дней.'],
   ph:[['Привет','你好','ни хао'],['Спасибо','谢谢','се‑се'],['Сколько стоит?','多少钱？','до шао цянь'],['Где туалет?','洗手间在哪里？','си шоу цзянь цзай нали'],['Не остро','不要辣','бу яо ла'],['Помогите!','救命！','цзю мин'],['Счёт, пожалуйста','买单','май дань'],['Вкусно','好吃','хао чи'],['Не понимаю','我听不懂','во тин бу дун'],['Вода','水','шуй']]}};
-PACKS.MV={...PACKS.ID,scene:'tropic',c:['#0c8599','#2f9e44','#e03131'],hi:'Assalaamu alaikum',lang:'en-US',emerg:[['Полиция','119'],['Скорая','102'],['Пожарные','118']],apps:'Между островами — катера и гидросамолёты',
+PACKS.MV={...PACKS.ID,scene:'tropic',c:['#0c8599','#2f9e44','#e03131'],hi:'Assalaamu alaikum',lang:'en-US',apps:'Между островами — катера и гидросамолёты',
  tips:['Мальдивы — мусульманская страна: на местных островах скромная одежда.','Алкоголь — только на курортных островах.','Риф не трогайте руками и не вставайте на кораллы.','Солнце очень сильное — крем и футболка для купания.'],
  facts:['Мальдивы — около 1 200 островов.','Это самая низкая страна мира — в среднем 1,5 м над морем.','Ночью на некоторых пляжах светится планктон.','Под водой на Мальдивах есть ресторан.'],ph:PACKS.US.ph,entry:null};
 const GEN_PH=PACKS.US.ph;
@@ -589,7 +589,7 @@ function applyTheme(){
 function sceneType(){const p=PK();if(p)return p.scene;const w=CACHE.marine;const lat=Math.abs(T.dest.lat);if(w&&lat<32)return 'tropic';if(lat<35&&/AE|SA|QA|OM|KW|BH|JO|MA|TN|DZ/.test(T.dest.cc))return 'desert';if((T.dest.pop||0)>700000)return 'city';if(w)return 'old';return 'mountain'}
 /* ---------- экраны ---------- */
 let SCR='land',leaveTranslation=null,leaveFilm=null,leaveMemory=null,leaveOffline=null;
-function show(id){if(leaveOffline){leaveOffline();leaveOffline=null}if(leaveMemory){leaveMemory();leaveMemory=null}if(leaveFilm){leaveFilm();leaveFilm=null}if($('#full').classList.contains('on'))closeFull();if(leaveTranslation){leaveTranslation();leaveTranslation=null}$('#app').dataset.screen=id;const fs=$('#fsos');if(fs)fs.style.display=T&&['home','page','map','kids','cab'].includes(id)?'flex':'none';document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));SCR=id;$('#tabs').style.display=T&&['home','page','map','kids','cab'].includes(id)?'grid':'none';if(id!=='page')onMsgCb=null;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===(id==='page'?TABOF:id)));$('#s-'+id).scrollTop=0}
+function show(id){if(leaveOffline){leaveOffline();leaveOffline=null}if(leaveMemory){leaveMemory();leaveMemory=null}if(leaveFilm){leaveFilm();leaveFilm=null}if($('#full').classList.contains('on'))closeFull();if(leaveTranslation){leaveTranslation();leaveTranslation=null}$('#app').dataset.screen=id;const fs=$('#fsos');if(fs)fs.style.display=T&&['home','page','map','kids','cab'].includes(id)?'flex':'none';document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));SCR=id;$('#tabs').style.display=T&&['home','page','map','kids','cab'].includes(id)?'grid':'none';if(id!=='page')onMsgCb=null;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===((id==='page'?TABOF:id)==='plan'?'plan':(id==='page'?TABOF:id)==='cab'?'cab':(['more','map','kids','chat'].includes(id==='page'?TABOF:id)?'more':'home'))));$('#s-'+id).scrollTop=0}
 let TABOF='home';
 /* ---------- лендинг ---------- */
 function renderLand(){
@@ -861,24 +861,27 @@ function archDay(s){const a=tc().arch;if(!a||!a.daily)return null;const k=(+s.sl
 /* ---------- главная ---------- */
 function tripState(){const now=Date.now(),tz=T.dest.tz,today=ymdTz(now,tz);const total=Math.round((dObj(T.to)-dObj(T.from))/864e5)+1;const od=T.out.dep&&zoned(T.out.dep,T.home.tz);
  if(today<T.from){const n=Math.round((dObj(T.from)-dObj(ymdTz(now,T.home.tz)))/864e5);return{k:'before',n,total,od}}if(today>T.to)return{k:'after',total};const day=Math.round((dObj(today)-dObj(T.from))/864e5)+1;return{k:'during',day,total,left:total-day}}
-function renderHome(){
- const existingSearch=$('#guide-search');
- const previousQuery=existingSearch?.value||'', hadFocus=document.activeElement===existingSearch, scroll=$('#s-home').scrollTop;
- const trip=T, cover=cityCoverState(trip), nudge=cover.recommendation;
- const labels=placeLabels();
- const wasExpanded=$('#j-all-tools')?.open;
- const stage=journeyPhase(trip).stage;
- const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['myplan','🗓️','Мой план','#e8590c'],['plan','📋','Автопрограмма','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285']]],
+function unifiedToolGroups(){
+ const G=[['Главное',[['today','☀️','Сегодня','#f59f00'],['myplan','🗓️','Мой план','#e8590c'],['plan','📋','Автопрограмма','#e8590c'],['flight','✈️','Перелёт','#1c7ed6'],['road','🧭','Дорога в отель','#d6336c'],['hotel','🏨','Отель','#5f3dc4'],['weather','🌤️','Погода','#f08c00'],['days','📅','Календарь','#d9480f'],['docs','📎','Документы','#0b7285'],['meetings','📅','Встречи и события','#d9480f'],['ideas','✦','Идеи и события','#0b7285']]],
  ['Вокруг',[['pretty','📸','Красивые места','#c2255c'],['favorites','♡','Избранное','#0b7285'],['tours','🚤','Туры','#0c8599'],['taxi','🚕','Такси','#fab005'],['trans','🗣️','Переводчик','#1098ad'],['phrases','💬','Фразы','#15aabf'],['rules','⚖️','Правила страны','#c92a2a']]],
  ['Семья',[['chat','💬','Чат семьи','#1c7ed6'],['fam','👨‍👩‍👧','Где наши','#ae3ec9'],['familyChoice','🗳️','Семейный выбор','#7048e8'],['album','📷','Фотоальбом','#e64980'],['memoryMap','📔','Дневник на карте','#f76707'],['diary','📔','Заметки поездки','#f76707'],['film','🎞️','Фильм поездки','#875535'],['card','💌','Открытка родным','#d6336c'],['roles','🧑‍🤝‍🧑','Роли','#2b8a3e'],['sun','🧴','Солнце и вода','#f59f00']]],
  ['Деньги',[['exp','💰','Расходы','#2b8a3e'],['budget','💼','Бюджет','#5c940d'],['money','💱','Курс','#2f9e44'],['prices','🏷️','Цены','#e67700'],['shop','🛍️','Tax Free и сувениры','#ae3ec9']]],
  ['Полезное',[['pack','🧳','Что взять','#d6336c'],['emb','🏛️','Посольство','#364fc7'],['notif','🔔','Напоминания','#f08c00'],['offline','⬇️','Готовность офлайн','#364fc7'],['eco','🪶','Лёгкий режим','#5c940d'],['facts','💡','О стране','#f59f00'],['print','🖨️','PDF','#495057'],['share','📲','Поделиться','#495057']]]];
+ const pg=purposeGroup();if(pg&&G[0][0]!==pg[0])G.unshift(pg);return G;
+}
+function renderHome(){
+ const scroll=$('#s-home').scrollTop;
+ const trip=T, cover=cityCoverState(trip), nudge=cover.recommendation;
+ const labels=placeLabels();
+ const stage=journeyPhase(trip).stage;
+
  $('#s-home').innerHTML=`${renderCityCover(trip,cover)}
  <div class="wrap">
  ${isDemo(T)?`<div class="j-demo-note"><span>Демонстрационная поездка · ${esc(trip.home.name)} → ${esc(trip.dest.name)}</span><button data-go="land">Выйти из примера →</button></div>
  <div class="od-home-entry"><button class="act pri" data-v="offlineDemo">${tripIcon('bag')} Офлайн-демо</button><button class="act" data-v="offlineFamily">${tripIcon('kids')} Где наши?</button></div>`:''}
  <div class="j-home-language">${languageButton()}</div>
  ${document.querySelector('meta[name="joliday-family"]')?'<a class="act pri" href="family.html">Семейная комната</a>':''}
+ ${unifiedToday(trip)}
  <div class="j-home-spread">
  ${stage==='stay'?'':journeyCard(trip)}
  <section class="j-feature j-discover-feature" aria-labelledby="j-feature-title">
@@ -894,38 +897,13 @@ function renderHome(){
  </aside>`:''}
  ${stage==='stay'?journeyCard(trip):''}
  </div>
+ ${unifiedFamilyCard(trip)}
  <div class="j-quick j-discover-quick" aria-label="Быстрый доступ">
-  ${[['myplan','План'],['trans','Переводчик'],['memoryMap','Дневник']].map(([view,label])=>`<button data-v="${view}">${tripIcon(view)}<span>${label}</span></button>`).join('')}
+  ${[['hotel','Отель'],['unifiedMap','Карта'],['ideas','Идеи']].map(([view,label])=>`<button data-v="${view}">${tripIcon(view)}<span>${label}</span></button>`).join('')}
  </div>
- <details class="j-home-tools" id="j-all-tools" ${wasExpanded||previousQuery?'open':''}><summary>${tripIcon('tools')} Все инструменты</summary>
- ${(()=>{const pg=purposeGroup();if(pg&&G[0][0]!==pg[0])G.unshift(pg);return ''})()}
- <div class="j-search"><label for="guide-search">Найти в путеводителе</label><input type="search" class="inp" id="guide-search" placeholder="Например, погода или документы" autocomplete="off"><p id="guide-empty" role="status" hidden>Ничего не нашли. Попробуйте другой запрос.</p></div>
- ${G.map(([g,L])=>`<section class="j-section"><div class="sec gsec" style="--t:${L[0][3]}">${g}</div><div class="tiles">${L.map(([k,e,t,col])=>`<button class="tile" data-v="${k}" style="--t:${col}"><span>${tripIcon(k)}</span>${t}</button>`).join('')}</div></section>`).join('')}
- ${factCard()}</details>
+ <button class="act u-more-link" data-v="more">Все инструменты →</button>
  <p class="foot">JoliDay · путеводитель для ${esc(T.people.map(x=>x.n).join(', '))}</p></div>`;
- const search=$('#guide-search');
- const filter=()=>{
-  const query=search.value.trim().toLocaleLowerCase().replaceAll('ё','е');
-  let found=false;
-  $('#s-home').querySelectorAll('.j-section').forEach(section=>{
-   const title=section.querySelector('.sec').textContent;
-   let groupMatch=false;
-   section.querySelectorAll('.tile').forEach(button=>{
-    const text=(title+' '+button.textContent).toLocaleLowerCase().replaceAll('ё','е');
-    const match=query.split(/\s+/).every(word=>text.includes(word));
-    button.hidden=!match;
-    groupMatch||=match;
-   });
-   section.hidden=!groupMatch;
-   found||=groupMatch;
-  });
-  $('#guide-empty').hidden=found;
- };
- search.value=previousQuery;
- search.oninput=filter;
- filter();
  bindCityCover(trip,cover);
- if(hadFocus)search.focus({preventScroll:true});
  $('#s-home').scrollTop=scroll;
 }
 setInterval(()=>{if(!T)return;const a=$('#ck1'),b=$('#ck2');if(a)a.textContent=hm(Date.now(),T.dest.tz);if(b)b.textContent=hm(Date.now(),T.home.tz);setCityDials();refreshCityCover()},20000);
@@ -946,11 +924,11 @@ function openGuide(){
   loadAll().then(()=>{if(SCR==='home'&&T===trip)renderHome()}).catch(()=>{});
  }
 }
-function page(title,html,tab){TABOF=tab||'home';$('#s-page').onclick=null;$('#s-page').innerHTML=`<div class="ph"><button class="bk" data-back aria-label="Назад">←</button><h2>${titleWithIcon(title)}</h2></div><div class="pg">${html}</div>`;show('page');history.pushState({p:1},'')}
+function page(title,html,tab){TABOF=tab||((TABOF==='more'&&SCR==='page')?'more':'home');$('#s-page').onclick=null;$('#s-page').innerHTML=`<div class="ph"><button class="bk" data-back aria-label="Назад">←</button><h2>${titleWithIcon(title)}</h2></div><div class="pg">${html}</div>`;show('page');history.pushState({p:1},'')}
 addEventListener('popstate',()=>{if(SCR==='page'||SCR==='map'||SCR==='kids'||SCR==='cab'){if($('#kstage').classList.contains('on')){kClose();return}openGuide()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){history.back();return}
  const v=e.target.closest('[data-v]');if(v){const name=v.dataset.v;if(Object.hasOwn(VIEWS,name)&&typeof VIEWS[name]==='function')VIEWS[name]();return}
- const t=e.target.closest('[data-tab]');if(t){const k=t.dataset.tab;if(k==='home')openGuide();else if(k==='map')openMap('');else if(k==='chat')VIEWS.chat();else if(k==='kids')openKids();else{renderCab();show('cab')}}});
+ const t=e.target.closest('[data-tab]');if(t){const k=t.dataset.tab;if(k==='home')openGuide();else if(k==='map')openMap('');else if(k==='chat')VIEWS.chat();else if(k==='kids')openKids();else if(k==='plan')VIEWS.myplan();else if(k==='more')VIEWS.more();else{renderCab();show('cab')}}});
 
 /* ---------- кнопки мест ---------- */
 const gm=(lat,lng)=>`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
@@ -980,7 +958,7 @@ const VIEWS={
  weather(){const c=tc(),f=c.fc;let h='';const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);
   if(f){const D=f.d.daily;h+=`<div class="sec">Ближайшие дни</div>`+D.time.map((s,i)=>{const w=WMO(D.weather_code[i]);const inT=s>=T.from&&s<=T.to;return `<div class="li" style="${inT?'outline:2px solid var(--c1)':''}"><div style="display:flex;align-items:center;gap:12px"><span class="j-day-weather">${weatherArt(weatherKind(D.weather_code[i]))}</span><div style="flex:1"><b>${WDF[dObj(s).getDay()]}, ${fmtD(s)}${inT?' · 🧳':''}</b><small>${w[1]} · ${Math.round(D.temperature_2m_max[i])}° / ${Math.round(D.temperature_2m_min[i])}° · дождь ${D.precipitation_probability_max[i]??0}% · УФ ${Math.round(D.uv_index_max[i]||0)}</small></div></div></div>`}).join('')}
   if(c.arch&&c.arch.daily)h=`<div class="li"><b>📊 Как было в эти дни в прошлом году</b><p>Точный прогноз появится за 2 недели до поездки.</p></div>`+days.map(s=>{const a=archDay(s);return a?`<div class="li"><b>${fmtD(s)}</b><small>${a.mx}° / ${a.mn}° · осадки ${a.r} мм</small></div>`:''}).join('')+h;
-  if(c.marine){const M=c.marine.d;h=`<div class="card"><b>🌊 Море сейчас</b><p style="margin:6px 0 0;font-weight:700">Вода ${Math.round(M.current.sea_surface_temperature)}° · волна ${M.current.wave_height} м ${M.current.wave_height<.8?'— спокойно, можно купаться 👍':M.current.wave_height<1.5?'— умеренно, малышей держите у берега':'— высокие волны, лучше не купаться ⚠️'}</p></div>`+h}
+  if(c.marine){const M=c.marine.d?.current||{},temp=M.sea_surface_temperature,wave=M.wave_height;h=`<div class="card"><b>🌊 Морские данные (прогноз)</b><p style="margin:6px 0 0;font-weight:700">Вода ${Number.isFinite(temp)?Math.round(temp)+'°':'нет данных'} · волна ${Number.isFinite(wave)&&wave>=0?wave+' м':'нет данных'}</p>${Number.isFinite(wave)&&wave>=1.5?'<p class="foot">Прогнозируются высокие волны.</p>':''}<p class="foot">Высота волн не подтверждает безопасность купания: возможны опасные течения и другие риски даже при небольших волнах. Проверяйте официальные местные предупреждения, пляжные флаги и указания спасателей. При запрете или сомнениях не входите в воду.</p></div>`+h}
   page('☀️ Погода',h||'<div class="empty">Нужен интернет</div>')},
  sights(){const S=[...cityHighlights(T).map(x=>({t:x.n,x:x.x,lat:x.lat,lng:x.lng,guide:true})),...(tc().sights||[]).filter(x=>suggestedPlace(x.t))];page('🏛️ Интересные места',S.length?S.map(x=>{const m=dist(T.dest.lat,T.dest.lng,x.lat,x.lng);return `<div class="li"><div class="sight"><div><b>${esc(x.t)}</b><small>${dTxt(m)} от центра</small><p>${esc(x.x)}</p></div></div>${pbtns({n:x.t,lat:x.lat,lng:x.lng,e:'🏛️'})}${x.guide?'':`<a class="act" style="width:100%;margin-top:6px" href="https://${x.l==='en'?'en':'ru'}.wikipedia.org/wiki/${encodeURIComponent(x.t)}" target="_blank">📖 Подробнее в Википедии</a>`}</div>`}).join('')+'<p class="foot">Описания — Википедия.</p>':'<div class="empty">Места появятся, когда будет интернет</div>')},
  days(sel){const tz=T.dest.tz,today=ymdTz(Date.now(),tz);const days=[];for(let s=T.from;s<=T.to;s=addD(s,1))days.push(s);sel=sel||(days.includes(today)?today:days[0]);const hol=tc().hol||[];
@@ -1032,10 +1010,10 @@ const VIEWS={
    play(false);
   };
  },
- sos(){const p=PK(),h=T.hotel||{};page('🆘 Экстренная помощь',`${emergList().map(([n,t])=>`<a class="li" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit" href="tel:${t}"><b>${esc(n)}</b><span style="font-size:24px;font-weight:800;color:#e03131">📞 ${t}</span></a>`).join('')}
+ sos(){page('🆘 Экстренная помощь',`${emergNumbersHTML()}
   ${T.op?`<a class="li" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit" href="tel:${T.op.tel.replace(/[^\d+]/g,'')}"><b>🧳 ${esc(T.op.name)}</b><span style="font-weight:800;color:#1c7ed6">📞 ${esc(T.op.tel)}</span></a>`:''}<button class="bigbtn" style="background:#e03131;color:#fff;margin:6px 0 10px" data-sossend>🆘 Отправить SOS семье с моим местом</button><button class="act pri" style="width:100%;margin-top:6px" data-v="hotel">🏨 Адрес отеля — показать таксисту</button><button class="act" style="width:100%;margin-top:8px" data-v="emb">🏛️ Посольство и консульство ${flagE(T.cit||T.home.cc)}</button>
     <div class="acts2"><button class="act" data-nv="med">🏥 Больницы</button><button class="act" data-nv="pharm">💊 Аптеки</button><button class="act" data-nv="police">👮 Полиция</button><button class="act" data-nv="fire">🚒 Пожарные</button></div>
-  <p class="foot">Если номер не отвечает — звоните 112: с мобильного он работает в большинстве стран.</p>`)},
+  <p class="foot">JoliDay не является экстренной службой. Семейный SOS не заменяет обращение за экстренной помощью.</p>`)},
  hotel(){const h=T.hotel||{name:'Отель не указан'};page('🏨 Наш отель',`<div class="card"><b class="serif" style="font-size:22px">${esc(h.name)}</b><p style="margin:6px 0 0;color:var(--mut);font-weight:600">${esc(h.addr||'')}</p>${isDemo(T)&&publicWebsite(h.web)?`<a class="act" href="${esc(publicWebsite(h.web))}" target="_blank" rel="noopener noreferrer">Об отеле ↗</a>`:''}</div>
   ${h.lat?pbtns({n:h.name,local:h.name,addr:h.addr,lat:h.lat,lng:h.lng,e:'🏨'}):''}
   <button class="act pri" style="width:100%;margin-top:10px" data-hfull>Покажи водителю</button>
@@ -1133,11 +1111,42 @@ function updateSavedExamples(){
  if(changed)saveTrips();
 }
 /* ---------- экстренные номера по странам ---------- */
-const EMG={KZ:[['Единый','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],RU:[['Единый','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],UZ:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],KG:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],AZ:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],AM:[['Единый','112']],BY:[['Полиция','102'],['Скорая','103'],['Пожарные','101']],
- SA:[['Полиция','999'],['Скорая','997'],['Пожарные','998']],QA:[['Единый','999']],OM:[['Единый','9999']],BH:[['Единый','999']],KW:[['Единый','112']],JO:[['Единый','911']],MA:[['Полиция','19'],['Скорая и пожарные','15']],TN:[['Полиция','197'],['Скорая','190'],['Пожарные','198']],
- MY:[['Единый','999']],SG:[['Полиция','999'],['Скорая и пожарные','995']],PH:[['Единый','911']],JP:[['Полиция','110'],['Скорая и пожарные','119']],KR:[['Полиция','112'],['Скорая и пожарные','119']],IN:[['Единый','112']],LK:[['Полиция','119'],['Скорая','1990']],
- CA:[['Единый','911']],MX:[['Единый','911']],BR:[['Полиция','190'],['Скорая','192'],['Пожарные','193']],AR:[['Единый','911']],GB:[['Единый','999'],['Также','112']],CH:[['Полиция','117'],['Скорая','144'],['Пожарные','118'],['Единый','112']],RS:[['Полиция','192'],['Скорая','194'],['Пожарные','193']],AU:[['Единый','000']],NZ:[['Единый','111']],ZA:[['Полиция','10111'],['Скорая','10177']]};
-function emergList(){const p=PK();if(p)return p.emerg;return EMG[T.dest.cc]||[['Единый номер (с мобильного)','112']]}
+// Verified official emergency directories, scoped to the trip country only (checked 2026-12-27).
+// Never substitute a generic number. A stored destination does NOT establish physical location.
+// Only include numbers whose role is confirmed in the linked primary source.
+const VERIFIED_EMERGENCY={
+ KZ:{name:'Казахстан',numbers:[['Единый номер','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],sources:['https://www.gov.kz/article/19305?lang=en']},
+ UZ:{name:'Узбекистан',numbers:[['Экстренная служба','112'],['Полиция','102'],['Скорая','103'],['Пожарные','101']],sources:['https://gov.uz/ru/fvv/news/view/163002','https://gov.uz/en/pages/useful_info']},
+ AZ:{name:'Азербайджан',numbers:[['МЧС (экстренная помощь)','112']],sources:['https://fhn.gov.az/ru/kontakty/telefonnaia-sluzba-112']},
+ TH:{name:'Таиланд',numbers:[['Полиция / экстренное происшествие','191'],['Экстренная медицинская помощь','1669'],['Пожарные','199']],sources:['https://thailand.go.th/public/index.php/useful-information-detail/003_003']},
+ AE:{name:'ОАЭ',numbers:[['Полиция','999'],['Скорая','998'],['Гражданская оборона / пожарные','997']],sources:['https://u.ae/en/Media/Emergencies']},
+ US:{name:'США',numbers:[['Единый номер','911']],sources:['https://www.911.gov/calling-911/']},
+ HK:{name:'Гонконг',numbers:[['Полиция, пожарные, скорая','999']],sources:['https://www.hkengage.gov.hk/en/essentials/basics/emergency-ambulance-services/']},
+ GB:{name:'Великобритания',numbers:[['Единый номер','999'],['Единый номер','112']],sources:['https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers']},
+ GE:{name:'Грузия',numbers:[['Единый номер','112']],sources:['https://112.gov.ge/?lang=en&page_id=1715']},
+ TR:{name:'Турция',numbers:[['Единый номер','112']],sources:['https://112.gov.tr/kurumlar/112.gov.tr/IcSite/ankara/ACIL_DURUM_KILAVUZU.pdf']}
+};
+// 27 EU member states explicitly listed; no inference from region/country name.
+const EU_EMERGENCY_NAMES={AT:'Австрия',BE:'Бельгия',BG:'Болгария',HR:'Хорватия',CY:'Кипр',CZ:'Чехия',DK:'Дания',EE:'Эстония',FI:'Финляндия',FR:'Франция',DE:'Германия',GR:'Греция',HU:'Венгрия',IE:'Ирландия',IT:'Италия',LV:'Латвия',LT:'Литва',LU:'Люксембург',MT:'Мальта',NL:'Нидерланды',PL:'Польша',PT:'Португалия',RO:'Румыния',SK:'Словакия',SI:'Словения',ES:'Испания',SE:'Швеция'};
+for(const [cc,name] of Object.entries(EU_EMERGENCY_NAMES))VERIFIED_EMERGENCY[cc]={name,numbers:[['Единый номер','112']],sources:['https://digital-strategy.ec.europa.eu/en/policies/112']};
+function emergInfo(trip=T){
+ const cc=String(trip?.dest?.cc||'').toUpperCase();
+ return Object.prototype.hasOwnProperty.call(VERIFIED_EMERGENCY,cc)?VERIFIED_EMERGENCY[cc]:null;
+}
+function emergList(trip=T){return emergInfo(trip)?.numbers||[]}
+function emergNotice(trip=T){
+ const info=emergInfo(trip);
+ const dest=info?.name||trip?.dest?.country||trip?.dest?.cc||'не указана';
+ return 'Для страны поездки: '+String(dest)+'. Звоните по указанным номерам только если находитесь там. JoliDay не определяет вашу фактическую страну. Если вы в другой стране или номер недоступен, обратитесь в местные экстренные службы либо используйте функцию «Экстренный вызов / SOS» вашего устройства.';
+}
+function emergSources(trip=T){
+ const info=emergInfo(trip);
+ return !info?'':`<p class="foot">Официальные источники (проверены 27.12.2026): ${info.sources.map((url,i)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Источник ${i+1} ↗</a>`).join(' · ')}</p>`;
+}
+function emergNumbersHTML(trip=T){
+ const list=emergList(trip);
+ return `<p class="li">${esc(emergNotice(trip))}</p>${list.length?list.map(([n,t])=>`<a class="li" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit" href="tel:${t}"><b>${esc(n)}</b><span style="font-size:24px;font-weight:800;color:#e03131">📞 ${t}</span></a>`).join(''):'<p class="li">Для этой страны нет проверенного номера в справочнике. Используйте местную экстренную службу или функцию экстренного вызова устройства.</p>'}${emergSources(trip)}`;
+}
 /* ---------- доп. категории рядом ---------- */
 Object.assign(NEAR,{fuel:['⛽','Заправки','nwr["amenity"="fuel"]',6000],police:['👮','Полиция','nwr["amenity"="police"]',10000],fire:['🚒','Пожарные','nwr["amenity"="fire_station"]',10000],culture:['🎭','Театры и кино','nwr["amenity"~"^(theatre|cinema|arts_centre)$"]',12000],museum:['🖼️','Музеи','nwr["tourism"~"^(museum|gallery)$"]',15000],night:['🌃','Бары и клубы','nwr["amenity"~"^(nightclub|bar|pub)$"]',4000],mall:['🛍️','Торговые центры и рынки','nwr["shop"="mall"];nwr["amenity"="marketplace"]',12000]});
 const RELQ={muslim:['🕌','Мечети','muslim'],christian:['⛪','Церкви','christian'],jewish:['🕍','Синагоги','jewish'],buddhist:['🛕','Буддийские храмы','buddhist'],hindu:['🛕','Индуистские храмы','hindu']};
@@ -1405,6 +1414,7 @@ function gte(){
    label.classList.add('notranslate');
   });
  }
+ applyUnifiedTabLabels();
  startJoliLocalizer(code);
  if(code!=='ru'&&globalThis.Translator){
   Translator.availability({sourceLanguage:'ru',targetLanguage:code}).then(state=>{
@@ -1472,6 +1482,7 @@ function setLang(code){
   label.textContent=navigationLabels()[index+3];
   label.translate=false;label.classList.add('notranslate');
  });
+ applyUnifiedTabLabels();
  startJoliLocalizer(code);
  void translateOnDevice(code,false);
 }
@@ -1713,7 +1724,7 @@ VIEWS.print=function(){const P=tc().pool?buildPlan():[];const h=T.hotel||{};cons
  <button id="j-print" style="padding:10px 16px;font-size:16px;margin-bottom:12px">🖨️ Печать / сохранить PDF</button><h1>${flagE(T.dest.cc)} ${esc(T.dest.name)}</h1><div>${fmtD(T.from)} — ${fmtD(T.to)} · ${esc(T.people.map(p=>p.n).join(', '))}</div>
  <h2>🏨 Отель — показать таксисту</h2><div class="big">${esc(h.name||'')}</div><div>${esc(h.addr||'')}</div>
  <h2>✈️ Рейсы</h2><table>${T.out.dep?`<tr><td>Туда</td><td>${esc(T.out.no)}</td><td>${esc(T.out.dep.replace('T',' '))} → ${esc(T.out.arr.replace('T',' '))}</td></tr>`:''}${T.back.dep?`<tr><td>Обратно</td><td>${esc(T.back.no)}</td><td>${esc(T.back.dep.replace('T',' '))} → ${esc(T.back.arr.replace('T',' '))}</td></tr>`:''}</table>
- <h2>🆘 Экстренные номера</h2><table>${emergList().map(([n,t])=>`<tr><td>${esc(n)}</td><td class="big">${t}</td></tr>`).join('')}${T.op?`<tr><td>${esc(T.op.name)}</td><td class="big">${esc(T.op.tel)}</td></tr>`:''}</table>
+ <h2>🆘 Экстренные номера</h2><p>${esc(emergNotice())}</p>${emergSources()}${emergList().length?'':'<p>Для этой страны нет проверенного номера в справочнике.</p>'}<table>${emergList().map(([n,t])=>`<tr><td>${esc(n)}</td><td class="big">${t}</td></tr>`).join('')}${T.op?`<tr><td>${esc(T.op.name)}</td><td class="big">${esc(T.op.tel)}</td></tr>`:''}</table>
  ${P.length?`<h2>🗓️ Программа</h2><table>${P.map((d,i)=>`<tr><td><b>День ${i+1}</b><br>${fmtD(d.s)}</td><td>${d.sl.map(s=>`${s[0]} <b>${esc(s[1])}:</b> ${esc(s[2])}`).join('<br>')}</td></tr>`).join('')}</table>`:''}
  <h2>🗣️ Фразы</h2><table>${(PK()?PK().ph:GEN_PH).map(x=>`<tr><td>${esc(x[0])}</td><td class="big">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table><p style="color:#888">Создано в JoliDay</p></body></html>`);w.document.close();w.opener=null;w.document.getElementById("j-print").onclick=()=>w.print()};
 
@@ -1811,7 +1822,7 @@ const LOSTPH={KZ:'Мен адасып қалдым, ата-анама қоңыр
 const TAXI={UZ:'Yandex Go — цена видна до поездки. Из аэропорта вызывайте машину в приложении.',KZ:'Yandex Go и inDrive — цена видна до поездки. В Алматы на улице «бомбилам» не садитесь; из аэропорта — только через приложение или официальную стойку такси.',TH:'Grab и Bolt — цена фиксируется в приложении. На Пхукете уличные такси без счётчика — договаривайтесь о цене заранее.',TR:'BiTaksi и Uber (вызывают обычное жёлтое такси). Просите включить счётчик — «taksimetre lütfen».',AE:'Careem и Uber; городские такси Дубая со счётчиком — честные.',EG:'Uber и Careem. Уличным таксистам называйте цену до посадки.',VN:'Grab, Be, Xanh SM. Уличные — только Mai Linh и Vinasun со счётчиком.',GE:'Bolt и Yandex Go — цена видна сразу.',US:'Uber и Lyft; жёлтое такси в Нью-Йорке со счётчиком.',IT:'FreeNow, itTaxi; из аэропортов Рима — фиксированный тариф в город.',ES:'Cabify, FreeNow, Uber; официальное такси со счётчиком.',FR:'G7, Uber, Bolt; из аэропортов Парижа — фиксированный тариф.',ID:'Grab и Gojek. На Бали в некоторых районах «местные» таксисты против приложений — встречайтесь чуть в стороне.',CN:'DiDi (есть английский). Уличные такси — со счётчиком.',MV:'На Мале — такси по фиксированной цене; между островами — катера и гидросамолёты.'};
 /* ===================== Предупреждения о погоде и событиях ===================== */
 function alertsFor(s){const f=fcDay(s),A=[];const M=tc().marine&&tc().marine.d;if(f){if(f.c>=95)A.push(['⛈️','Гроза','Держитесь подальше от воды и открытых пляжей; морские экскурсии могут отменить.']);else if(f.p>=70)A.push(['🌧️','Сильный дождь '+f.p+'%','Возьмите дождевик; на этот день — музеи, ТЦ, аквариум.']);if(f.mx>=36)A.push(['🥵','Жара '+f.mx+'°','С 11 до 16 — в тени и в помещении, много воды, детям панамы.']);if((f.uv||0)>=10)A.push(['☀️','Экстремальный УФ '+Math.round(f.uv),'Крем SPF 50+ каждые 2 часа, футболки для купания детям.']);if(f.mn<=0)A.push(['🥶','Мороз '+f.mn+'°','Тёплая одежда и обувь, скользко.'])}
- if(M&&M.daily&&M.daily.time){const i=M.daily.time.indexOf(s);const w=i>=0?M.daily.wave_height_max[i]:null;if(w>=1.5)A.push(['🌊','Высокие волны '+w+' м','Купаться опасно, особенно детям; следите за красными флагами.'])}
+ if(M&&M.daily&&M.daily.time){const i=M.daily.time.indexOf(s);const w=i>=0?M.daily.wave_height_max[i]:null;if(w>=1.5)A.push(['🌊','Высокие волны '+w+' м','Прогноз высоты волн не определяет безопасность купания. Сверяйтесь с официальными местными предупреждениями, пляжными флагами и указаниями спасателей.'])}
  (tc().hol||[]).filter(x=>x.date===s).forEach(x=>A.push(['🎉','Праздник: '+x.localName,'Возможны закрытые банки и госучреждения, пробки и толпы.']));return A}
 /* ===================== Перелёт (всё про самолёт) ===================== */
 async function airportLoad(){const c=tc();const want0=(T.out&&T.out.to)||(T.back&&T.back.from);if(c.airport&&!(want0&&c.airport.iata!==want0))return c.airport;const h=HB();const d=await OP(`[out:json][timeout:25];nwr["aeroway"="aerodrome"]["iata"](around:120000,${h.lat},${h.lng});out center tags 20;`);const L=d.elements.map(x=>{const t=x.tags||{};return{n:t['name:ru']||t['name:en']||t.name,iata:t.iata,lat:x.lat||x.center.lat,lng:x.lon||x.center.lon,big:/international|междунар/i.test((t.name||'')+(t['name:en']||''))}}).map(x=>({...x,m:dist(h.lat,h.lng,x.lat,x.lng)})).sort((a,b)=>(b.big-a.big)||(a.m-b.m));const want=(T.out&&T.out.to)||(T.back&&T.back.from);c.airport=(want&&L.find(x=>x.iata===want))||L[0]||null;saveTrips();return c.airport}
@@ -2245,10 +2256,10 @@ VIEWS.biztips=function(){const t=BIZTIP[T.dest.cc]||BIZTIP._;const P=BIZPH[T.des
  page('📇 Деловые советы',`<div class="card grad"><b>${flagE(T.dest.cc)} Бизнес в стране: ${esc(T.dest.country||'')}</b></div>${t.map(x=>`<div class="li">${esc(x)}</div>`).join('')}${T.dest.cc!=='CN'?BIZTIP._.map(x=>`<div class="li">${esc(x)}</div>`).join(''):''}
  <div class="sec">💬 Фразы для переговоров</div>${P.map(p=>`<div class="li"><b>${esc(p[1])}</b><small>${esc(p[0])}${p[2]?' · '+esc(p[2]):''}</small></div>`).join('')}
  <a class="act pri" style="width:100%;margin-top:8px" data-v="trans">🗣️ Переводчик камерой и голосом</a>`)};
-VIEWS.meetings=function(){const M=LS.get('meet_'+T.id,[]);
- page('📋 Встречи',`<div class="card"><b>Новая встреча</b><input class="inp" id="mt_n" placeholder="С кем / компания"><div class="row"><input class="inp" type="date" id="mt_d" value="${T.from}" min="${T.from}" max="${T.to}"><input class="inp" type="time" id="mt_t" value="10:00"></div><input class="inp" id="mt_a" placeholder="Адрес или место"><textarea class="inp" id="mt_note" rows="2" placeholder="Заметки: что обсудить, что привезти"></textarea><button class="act pri" style="width:100%" id="mt_add">➕ Добавить</button></div>
- ${M.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map((m,i)=>`<div class="li"><b>${esc(m.d.slice(8))}.${esc(m.d.slice(5,7))} · ${esc(m.t)} — ${esc(m.n)}</b>${m.a?`<small>📍 ${esc(m.a)}</small>`:''}${m.note?`<small>📝 ${esc(m.note)}</small>`:''}<div class="acts">${m.a?`<a class="act pri" href="https://www.google.com/maps/dir/?api=1&origin=${HB().lat},${HB().lng}&destination=${encodeURIComponent(m.a+', '+T.dest.name)}" target="_blank">🧭 Маршрут</a>`:''}<button class="act" data-mdel="${m.id}">🗑️</button></div></div>`).join('')||'<p class="foot">Пока нет встреч. Они видны только на этом телефоне.</p>'}`);
- $('#mt_add').onclick=()=>{const n=$('#mt_n').value.trim();if(!n)return toast('Укажите, с кем встреча');M.push({id:Date.now(),n,d:$('#mt_d').value,t:$('#mt_t').value,a:$('#mt_a').value.trim(),note:$('#mt_note').value.trim()});LS.set('meet_'+T.id,M);VIEWS.meetings()}};
+VIEWS.meetings=function(){const stored=LS.get('meet_'+T.id,[]),M=Array.isArray(stored)?stored.slice():[];
+ page('📋 Встречи',`<div class="card"><b>Новая встреча или событие</b><input class="inp" id="mt_n" maxlength="120" placeholder="Название · с кем / компания"><div class="row"><input class="inp" type="date" id="mt_d" value="${T.from}" min="${T.from}" max="${T.to}"><input class="inp" type="time" id="mt_t" value="10:00"></div><input class="inp" id="mt_a" maxlength="250" placeholder="Адрес или место"><label class="lab" for="mt_duration">Длительность (минуты)</label><input class="inp" type="number" id="mt_duration" min="5" max="1440" value="60"><textarea class="inp" id="mt_note" maxlength="1000" rows="2" placeholder="Заметки: что обсудить, что привезти"></textarea><button class="act pri" style="width:100%" id="mt_add">➕ Добавить</button></div>
+ ${unifiedMeetings(T).map((m,i)=>`<div class="li"><b>${esc(m.d.slice(8))}.${esc(m.d.slice(5,7))} · ${esc(m.t)} — ${esc(m.n)}</b>${m.a?`<small>📍 ${esc(m.a)}</small>`:''}${m.note?`<small>📝 ${esc(m.note)}</small>`:''}<div class="acts">${m.a?`<a class="act pri" href="https://www.google.com/maps/dir/?api=1&origin=${HB().lat},${HB().lng}&destination=${encodeURIComponent(m.a+', '+T.dest.name)}" target="_blank">🧭 Маршрут</a>`:''}<button class="act" data-u-ics="${esc(String(m.id))}">В календарь (.ics)</button><button class="act" data-mdel="${esc(String(m.id))}">🗑️</button></div></div>`).join('')||'<p class="foot">Пока нет встреч. Они видны только на этом телефоне.</p>'}`,'plan');
+ $('#mt_add').onclick=()=>{const n=$('#mt_n').value.trim();if(!n)return toast('Введите название');const d=$('#mt_d').value,t=$('#mt_t').value,duration=Number($('#mt_duration').value);if(!d||d<T.from||d>T.to||!/^\d{2}:\d{2}$/.test(t)||!Number.isFinite(duration)||duration<5||duration>1440)return toast('Проверьте дату, время и длительность');M.push({id:Date.now(),n,d,t,duration,a:$('#mt_a').value.trim(),note:$('#mt_note').value.trim()});try{localStorage.setItem('voy_meet_'+T.id,JSON.stringify(M));VIEWS.meetings()}catch{toast('Не удалось сохранить встречу на устройстве')}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;LS.set('meet_'+T.id,LS.get('meet_'+T.id,[]).filter(m=>m.id!=b.dataset.mdel));VIEWS.meetings()});
 VIEWS.medtrip=()=>nearView('med');
 VIEWS.study=function(){const city=tc().enName||T.dest.name;page('🎓 Учёба',`${['university','language school','library','coworking'].map(q=>`<a class="act" style="width:100%;margin-bottom:6px" href="https://www.google.com/maps/search/${encodeURIComponent(q+' '+city)}" target="_blank">🗺️ ${({university:'Университеты',['language school']:'Языковые школы',library:'Библиотеки',coworking:'Где позаниматься (коворкинги)'})[q]}</a>`).join('')}`)};
@@ -2269,7 +2280,7 @@ function sosDialog(lat,lng){
   <a class="act" style="width:100%;margin-top:8px" href="https://wa.me/?text=${body}" target="_blank" rel="noopener noreferrer">Отправить в WhatsApp</a>
   ${navigator.share?'<button class="act" style="width:100%;margin-top:8px" id="j-sos-share">Другое приложение</button>':''}
   <p class="foot">Выберите, кому отправить, и нажмите отправку в открывшемся приложении.</p>
-  <a class="act" style="width:100%" href="tel:112">📞 112</a></div>`);
+  <p class="foot">Семейный SOS не заменяет обращение за экстренной помощью.</p>${emergNumbersHTML()}</div>`);
  const share=$('#j-sos-share');if(share)share.onclick=()=>navigator.share({text}).catch(()=>{});
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-sossend]')){if(!me())return pickMe(()=>VIEWS.sos());const trip=T,user=me(trip)?.uid;const go=(p)=>{if(T!==trip||me(trip)?.uid!==user)return;const lat=p?+p.coords.latitude.toFixed(5):null,lng=p?+p.coords.longitude.toFixed(5):null;if(p||!$('#j-sos-state'))sosDialog(lat,lng);return send({k:'sos',lat,lng}).then(ok=>{const state=$('#j-sos-state');if(state)state.textContent=ok?'SOS отправлен в чат семьи. Для надёжности отправьте ещё и SMS.':'В чат SOS не ушёл. Отправьте его сами:'})};sosDialog(null,null);navigator.geolocation?navigator.geolocation.getCurrentPosition(go,()=>go(null),{timeout:10000}):go(null)}});
@@ -2289,6 +2300,7 @@ installJourneyFeatures();
 installExperiences();
 installDiscovery();
 installOfflineDemo();
+installUnified();
 VIEWS.coverExplore=()=>showExplore(cityCoverState(T).recommendation?.filter||'any');
 document.addEventListener('visibilitychange',refreshCityCover);
 (function init(){
@@ -2301,7 +2313,7 @@ document.addEventListener('visibilitychange',refreshCityCover);
   const landing=$('#s-land');
   landing.innerHTML=`<main class="j-shell j-gallery"><header><a href="?view=home">← JoliDay</a><h1>Города</h1><p>Центр, вечерние огни и известные места. У каждого снимка указан автор.</p></header>${cityGallery()}</main>`;
   if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
- }else if(new URLSearchParams(location.search).get('view')==='home'){const asked=location.hash.match(/^#open-(\w+)$/);if(asked){history.replaceState(null,'',location.pathname);openCityDemo(asked[1])}if(!asked||!curTrip())showLanding()}else if(curTrip()&&!isRetiredDemo(curTrip()))openGuide();else showLanding()}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}
+ }else if(new URLSearchParams(location.search).get('view')==='home'){const asked=location.hash.match(/^#open-(\w+)$/);if(asked){history.replaceState(null,'',location.pathname);openCityDemo(asked[1])}if(!asked){if(curTrip()&&!isDemo(curTrip())&&!isRetiredDemo(curTrip()))openGuide();else showLanding()}else if(!curTrip())showLanding()}else if(curTrip()&&!isRetiredDemo(curTrip()))openGuide();else showLanding()}catch(e){BOOTERR=e.message;console.error(e);try{renderLand();show('land')}catch(e2){rescue(e.message)}}
  let returnTo;
  try{
   returnTo=sessionStorage.getItem('joliday-language-return');

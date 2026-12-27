@@ -86,7 +86,8 @@ function plannerSaveButton(place) {
  if (!safe) return '';
  const selected = plannerState(T).favorites.some(entry=>entry.id===safe.id);
  return '<button class="act j-save-place" type="button" data-save-place="'+esc(JSON.stringify(safe))+
-  '" aria-pressed="'+selected+'">'+(selected?'В избранном':'В избранное')+'</button>';
+  '" aria-pressed="'+selected+'">'+(selected?'В избранном':'Сохранить себе')+'</button>'+
+  '<button class="act pri" type="button" data-u-plan="'+esc(JSON.stringify(safe))+'">＋ Добавить в план</button>';
 }
 
 function plannerDateInput(trip,day,id='') {
@@ -142,11 +143,14 @@ function showFavoritePlaces() {
 function showPersonalPlan() {
  const trip = T;
  let day = tripDay(trip);
- page('Мой план','<div id="j-planner"></div>');
+ page('Мой план','<div id="j-planner"></div>','plan');
  const root = $('#j-planner');
  const paint = () => {
   const places = plannerState(trip).days[day] || [];
+  const meetings=unifiedMeetings(trip).filter(m=>m.d===day);
   root.innerHTML = '<label class="lab" for="j-plan-day">День поездки</label>'+plannerDateInput(trip,day,'j-plan-day')+
+   '<div class="u-home-actions"><button class="act" data-v="meetings">＋ Встреча / событие</button><button class="act" data-v="ideas">Идеи</button></div>'+
+   meetings.map(m=>'<div class="card u-agenda-row"><span>'+esc(m.t)+'</span><div><b>'+esc(m.n)+'</b><small>Встреча · '+esc(m.a||'')+'</small><button class="act" data-u-ics="'+esc(String(m.id))+'">В календарь (.ics)</button></div></div>').join('')+
    '<ol class="j-personal-list">'+places.map((place,i)=>'<li class="card j-plan-card"><b>'+esc(place.name)+'</b>'+
     (place.address?'<p>'+esc(place.address)+'</p>':'')+
     '<label class="j-planner-time">Время (по желанию)<input class="inp" type="time" data-plan-time="'+i+'" value="'+esc(place.time||'')+'"></label>'+
