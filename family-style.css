@@ -83,7 +83,7 @@ html,body{background:var(--fc-bg);font-family:var(--display);color:var(--fc-ink)
 #app .j-discover-quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #app .j-discover-quick button{font-size:11px;min-width:0;min-height:72px;padding:7px 3px}
 #app .j-discover-quick button svg{width:23px!important;height:23px!important;background:transparent!important;border:0!important;padding:0!important;color:var(--fc-teal)}
-#app #tabs{inset:auto 0 0!important;width:100%!important;padding:6px 8px calc(5px + var(--safe-b))!important;margin:0!important;border:0!important;border-top:1px solid var(--fc-line)!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;gap:2px;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#app #tabs{transform:none!important;inset:auto 0 0!important;width:100%!important;padding:6px 8px calc(5px + var(--safe-b))!important;margin:0!important;border:0!important;border-top:1px solid var(--fc-line)!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;gap:2px;grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #app #tabs button{min-width:0;min-height:52px!important;padding:4px 2px!important;gap:4px!important;border:0!important;color:var(--fc-muted)!important;background:transparent!important;box-shadow:none!important;font-weight:650}
 #app #tabs button i{width:46px;max-width:100%;height:28px;display:grid;place-items:center;border-radius:99px}
 #app #tabs button i svg{width:20px;height:20px}
