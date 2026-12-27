@@ -3,8 +3,9 @@ const unifiedNavLocales={
  ru:['Сегодня','Поездки','План','Ещё'],en:['Today','Trips','Plan','More'],kk:['Бүгін','Сапарлар','Жоспар','Тағы'],az:['Bu gün','Səfərlər','Plan','Daha'],uz:['Bugun','Safarlar','Reja','Yana'],
  tr:['Bugün','Seyahatler','Plan','Daha'],de:['Heute','Reisen','Plan','Mehr'],fr:["Aujourd’hui",'Voyages','Plan','Plus'],es:['Hoy','Viajes','Plan','Más'],it:['Oggi','Viaggi','Piano','Altro'],ar:['اليوم','الرحلات','الخطة','المزيد'],zh:['今天','旅行','计划','更多'],ko:['오늘','여행','계획','더 보기'],ja:['今日','旅行','計画','その他'],pt:['Hoje','Viagens','Plano','Mais'],uk:['Сьогодні','Подорожі','План','Більше'],ky:['Бүгүн','Сапарлар','План','Дагы'],tg:['Имрӯз','Сафарҳо','Нақша','Бештар'],be:['Сёння','Паездкі','План','Яшчэ']
 };
+const familyMapLabels={ru:'Карта',en:'Map',kk:'Карта',az:'Xəritə',uz:'Xarita',tr:'Harita',de:'Karte',fr:'Carte',es:'Mapa',it:'Mappa',ar:'الخريطة',zh:'地图',ko:'지도',ja:'地図',pt:'Mapa',uk:'Карта',ky:'Карта',tg:'Харита',be:'Карта'};
 function applyUnifiedTabLabels(){
- const code=interfaceLanguage()[0],labels=unifiedNavLocales[code]||unifiedNavLocales.en;
+ const code=interfaceLanguage()[0],old=unifiedNavLocales[code]||unifiedNavLocales.en,labels=[old[0],old[2],familyMapLabels[code]||familyMapLabels.en,old[3]];
  document.querySelectorAll('[data-unified-label]').forEach((el,i)=>{el.textContent=labels[i];el.translate=false;el.classList.add('notranslate')});
 }
 function unifiedMeetings(trip=T){
@@ -31,13 +32,14 @@ function unifiedFamilyIdea(trip){
 }
 function unifiedPlaceButton(trip,place){
  const p=plannerPlace(place);if(!p)return '';
- return `<button type="button" class="act pri u-add-idea" data-u-plan="${esc(JSON.stringify(p))}">＋ Добавить в план</button>`;
+ const selected=(plannerState(trip).days[tripDay(trip)]||[]).some(x=>x.id===p.id);
+ return `<button type="button" class="act pri u-add-idea" aria-pressed="${selected}" data-u-plan="${esc(JSON.stringify(p))}">${selected?'✓ В плане':'Добавить в план'}</button>`;
 }
 function unifiedFamilyCard(trip){
  const place=unifiedFamilyIdea(trip);
  if(!place)return `<section class="u-feature"><div class="u-card-copy"><p class="u-kicker">Для всей семьи</p><h3>Найдите занятие вместе</h3><p>Подберите места по интересам и времени.</p><button class="act pri" data-v="explore">Подобрать варианты</button></div></section>`;
  const guide=cityGuide(trip.dest),photo=guide?.key==='astana'&&/Хазрет Султан/.test(place.n)?guide.photos.find(p=>p.src.endsWith('astana-mosque.webp')):guide?.photos?.[0];
- return `<section class="u-feature">${photo?`<figure><img src="${esc(photo.src)}" alt="${esc(photo.name)}" loading="lazy"><figcaption>${esc(photo.name)} · ${photoCredit(photo)}</figcaption></figure>`:''}<div class="u-card-copy"><p class="u-kicker">Для всей семьи · идея</p><h3>${esc(place.n)}</h3><p>${esc(place.x||'Место из путеводителя. Уточните расписание и правила посещения.')}</p>${unifiedPlaceButton(trip,place)} <button class="act" data-v="ideas">Другие идеи</button></div></section>`;
+ return `<section class="fc-family"><h2>Идея для всей семьи</h2><div class="u-feature">${photo?`<figure><img src="${esc(photo.src)}" alt="${esc(photo.name)}" loading="lazy"><figcaption>${esc(photo.name)} · ${photoCredit(photo)}</figcaption></figure>`:''}<div class="u-card-copy"><h3>${esc(place.n)}</h3><p>${esc(place.x||'Место из путеводителя. Уточните расписание и правила посещения.')}</p>${unifiedPlaceButton(trip,place)} <button class="act" data-v="ideas">Другие идеи</button></div></div></section>`;
 }
 function unifiedToday(trip){
  const day=tripDay(trip),agenda=unifiedAgenda(trip,day);
@@ -51,7 +53,7 @@ function unifiedIdeas(){
 }
 function unifiedMore(){
  const trip=T,groups=unifiedToolGroups();
- page('Ещё',`<div class="u-more-head"><h3>Все инструменты</h3><p>Важное собрано на главной, остальные возможности — здесь.</p></div><div class="u-more-feature"><button class="act" data-v="unifiedMap">Карта</button><button class="act" data-v="chat">Чат семьи</button><button class="act" data-v="unifiedKids">Детям</button><button class="act" data-v="docs">Мои файлы</button><a class="act" href="vault.html">Паспорта</a><button class="act" data-v="installHelp">Как установить</button></div><div class="j-home-language">${languageButton()}</div>
+ page('Ещё',`<div class="u-more-head"><h3>Все инструменты</h3><p>Важное собрано на главной, остальные возможности — здесь.</p></div><div class="fc-trip-actions"><button class="act pri" data-go="quick">${tripIcon('plus')} Новая поездка</button><button class="act" data-go="cab">${tripIcon('bag')} Мои поездки</button></div><div class="u-more-feature"><button class="act" data-v="unifiedMap">${tripIcon('map')} Карта</button><button class="act" data-v="chat">Чат семьи</button><button class="act" data-v="unifiedKids">Детям</button><button class="act" data-v="docs">Мои файлы</button><a class="act" href="vault.html">Паспорта</a><button class="act" data-v="installHelp">Как установить</button></div><div class="j-home-language">${languageButton()}</div>
  ${isDemo(trip)?'<div class="od-home-entry"><button class="act pri" data-v="offlineDemo">Офлайн-демо</button><button class="act" data-v="offlineFamily">Где наши?</button></div>':''}
  <div class="j-search"><label for="u-guide-search">Найти инструмент</label><input type="search" class="inp" id="u-guide-search" placeholder="Погода, документы, переводчик…" autocomplete="off"><p id="u-guide-empty" hidden role="status">Ничего не нашли.</p></div>
  <div id="u-tools">${groups.map(([g,L])=>`<section class="j-section"><div class="sec gsec" style="--t:${L[0][3]}">${g}</div><div class="tiles">${L.map(([k,e,t,col])=>`<button class="tile" data-v="${k}" style="--t:${col}"><span>${tripIcon(k)}</span>${t}</button>`).join('')}</div></section>`).join('')}</div>${factCard()}<a class="act" href="privacy.html">Конфиденциальность</a>`,'more');
@@ -73,7 +75,7 @@ function unifiedDownloadMeeting(m){
  a.href=url;a.download='JoliDay-встреча.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function installUnified(){
- VIEWS.more=unifiedMore;VIEWS.ideas=unifiedIdeas;VIEWS.installHelp=unifiedInstall;VIEWS.unifiedMap=()=>openMap('');VIEWS.unifiedKids=()=>openKids();
+ VIEWS.familyOfflineLanding=()=>showFull(`<div class="j-phrase-dialog"><div class="big">Скачать для работы офлайн</div><p class="ru">Выберите сохранённую поездку или создайте новую. В разделе «Готовность офлайн» можно проверить, какие данные этой поездки доступны без интернета.</p><div class="fc-trip-actions"><button class="act pri" data-go="quick">Создать поездку</button><button class="act" data-go="cab">Мои поездки</button></div></div>`);VIEWS.familyInside=()=>showExplore('inside');VIEWS.more=unifiedMore;VIEWS.ideas=unifiedIdeas;VIEWS.installHelp=unifiedInstall;VIEWS.unifiedMap=()=>openMap('');VIEWS.unifiedKids=()=>openKids();
  document.addEventListener('click',event=>{
   const button=event.target.closest('[data-u-plan]');if(button&&T){
    let place;try{place=JSON.parse(button.dataset.uPlan)}catch{return}

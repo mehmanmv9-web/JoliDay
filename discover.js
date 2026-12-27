@@ -25,9 +25,9 @@ const tripIconPaths={
  flight:'M2 12l8 2 5 7h2l-2-8 6-6a2 2 0 0 0-3-3l-6 6-8-2z',walk:'M11 5a2 2 0 1 0 .01 0m0 4-3 5-4 2m7-7 4 4h4m-8-4-1 7 5 5m-5-5-4 5',
  diary:'M6 3h13v18H6a3 3 0 0 1 0-6h13M6 3a3 3 0 0 0-3 3v12m6-9h7',
  photo:'M3 7h5l2-3h4l2 3h5v13H3z M9 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
- tools:'M4 4h6v6H4z m10 0h6v6h-6z M4 14h6v6H4z m10 0h6v6h-6z'
+ plus:'M12 5v14M5 12h14',more:'M4 12h.01M12 12h.01M20 12h.01',tools:'M4 4h6v6H4z m10 0h6v6h-6z M4 14h6v6H4z m10 0h6v6h-6z'
 };
-const tripIconName={time:'clock',favorites:'favorite',weather:'sun',sun:'sun',docs:'diary',plan:'plan',exp:'budget',money:'budget',prices:'budget',card:'photo',budget:'budget',offline:'bag',pack:'bag',facts:'diary',rules:'help',emb:'help',notif:'clock',share:'chat',taxi:'map',sights:'sight',myplan:'plan',today:'plan',days:'plan',trans:'language',phrases:'language',road:'map',driver:'map',near:'sight',pretty:'photo',album:'photo',film:'photo',explore:'time',memoryMap:'diary',familyChoice:'kids',fam:'kids',tours:'walk'};
+const tripIconName={unifiedMap:'map',unifiedKids:'kids',meetings:'plan',ideas:'sight',installHelp:'help',time:'clock',favorites:'favorite',weather:'sun',sun:'sun',docs:'diary',plan:'plan',exp:'budget',money:'budget',prices:'budget',card:'photo',budget:'budget',offline:'bag',pack:'bag',facts:'diary',rules:'help',emb:'help',notif:'clock',share:'chat',taxi:'map',sights:'sight',myplan:'plan',today:'plan',days:'plan',trans:'language',phrases:'language',road:'map',driver:'map',near:'sight',pretty:'photo',album:'photo',film:'photo',explore:'time',memoryMap:'diary',familyChoice:'kids',fam:'kids',tours:'walk'};
 const journalMoods={
  '😍':['delighted','В восторге'],'😊':['happy','Радостно'],'🤩':['surprise','Удивительно'],'😴':['rest','Устали'],
  '🥵':['sun','Жарко'],'🌧️':['rain','Дождливо'],'🎉':['party','Праздник'],'🍽️':['food','Вкусно'],'🏖️':['beach','Отдых']

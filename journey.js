@@ -87,7 +87,7 @@ function plannerSaveButton(place) {
  const selected = plannerState(T).favorites.some(entry=>entry.id===safe.id);
  return '<button class="act j-save-place" type="button" data-save-place="'+esc(JSON.stringify(safe))+
   '" aria-pressed="'+selected+'">'+(selected?'В избранном':'Сохранить себе')+'</button>'+
-  '<button class="act pri" type="button" data-u-plan="'+esc(JSON.stringify(safe))+'">＋ Добавить в план</button>';
+  unifiedPlaceButton(T,place);
 }
 
 function plannerDateInput(trip,day,id='') {
@@ -222,88 +222,135 @@ function showMapPlaces(category, onPlaces) {
  }
 }
 
-const offlineCore = ['index.html','city-guides.js?v=1','kz-ornament.svg','city/astana.webp','city/astana-night.webp','city/dubai.webp','city/dubai-night.webp','city/newyork.webp','city/newyork-night.webp','city/tashkent.webp','city/samarkand.webp','city/samarkand-square.webp','city/almaty.webp','city/almaty-night.webp','app.js?v=18','ui-locales.js?v=16','document-reader.html','editorial.css?v=20','journey.js?v=17','experiences.js?v=10','place-catalog.js?v=10','trip-film.js?v=16','city-cover.js?v=18','discover.js?v=17', 'offline-near.js?v=14', 'family-map-data.js?v=14', 'offline-demo.js?v=17', 'offline-qr.js','speech.js','vault.html','vault-language.js','vault.css','vault.js'];
-
-async function readOfflineReadiness(trip) {
- let shell=false, documents=null;
- try {
-  const reg=await navigator.serviceWorker?.getRegistration();
-  if (reg && navigator.serviceWorker.controller && window.caches) {
-   const names=(await caches.keys()).filter(name=>name.startsWith('joliday:'+reg.scope+':core-'));
-   for (const name of names) {
-    const cache=await caches.open(name);
-    const available=await Promise.all(offlineCore.map(path=>cache.match(new URL(path,reg.scope))));
-    if (available.every(Boolean)) {shell=true;break}
-   }
-  }
- } catch (error) {}
- try {
-  documents=(await docList(trip.id)).filter(entry=>entry.blob instanceof Blob && entry.blob.size>0).length;
- } catch (error) {}
- const favorites=plannerState(trip).favorites.length;
- const hasStoredHotel=Boolean(trip.hotel?.localAddress || trip.hotel?.addr);
- const hasPlan=Boolean(trip.cache?.pool?.d?.length || Object.values(plannerState(trip).days).some(list=>list.length));
- const nearby=Object.values(trip.cache?.near||{}).filter(category=>Array.isArray(category?.d)).length;
- return {shell,documents,hasStoredHotel,hasPlan,favorites,nearby};
+/* Offline readiness is reported by the active service worker, not a stale duplicate manifest. */
+async function offlineWorkerCommand(type,onProgress){
+ if(!navigator.serviceWorker||!window.caches||!window.MessageChannel)throw Error('Офлайн-хранилище не поддерживается этим браузером.');
+ // An installed worker can cache assets even before it controls this tab.
+ let reg=await navigator.serviceWorker.getRegistration();
+ if(!reg?.active)reg=await Promise.race([navigator.serviceWorker.ready,new Promise(resolve=>setTimeout(()=>resolve(null),9000))]);
+ if(!reg?.active)throw Error('Офлайн-модуль ещё устанавливается. Откройте JoliDay снова и повторите.');
+ const channel=new MessageChannel();
+ return new Promise((resolve,reject)=>{
+  let finished=false;
+  const cleanup=()=>{finished=true;clearTimeout(timer);channel.port1.close()};
+  const timer=setTimeout(()=>{if(finished)return;cleanup();reject(Error('Офлайн-модуль не ответил. Обновите страницу и попробуйте снова.'))},type==='JOLIDAY_OFFLINE_DOWNLOAD'?105000:7000);
+  channel.port1.onmessage=event=>{
+   const data=event.data;
+   if(finished||!data)return;
+   if(data.kind==='progress'){onProgress?.(data);return;}
+   if(data.kind==='result'&&data.protocol===1){cleanup();resolve({...data,controlled:Boolean(navigator.serviceWorker.controller)});return;}
+   if(data.kind==='error'){cleanup();reject(Error(data.message||'Не удалось проверить офлайн-пакет.'))}
+  };
+  try{reg.active.postMessage({type},[channel.port2])}
+  catch(error){cleanup();reject(error)}
+ });
 }
-
+function countLocalTripData(trip,persisted){
+ if(!trip)return {tripSaved:false,documents:null,hasStoredHotel:false,hasPlan:false,planned:0,meetings:0,favorites:0,nearby:0,places:0,autoPlaces:0,weather:false,rates:false};
+ const planner=plannerState(trip),days=Object.values(planner.days||{}).filter(Array.isArray);
+ const planned=days.reduce((sum,list)=>sum+list.length,0);
+ const localCache=persisted?.cache||{};
+ const categories=Object.values(localCache.near||{}).filter(c=>Array.isArray(c?.d)&&c.d.length>0);
+ const meetings=LS.get('meet_'+trip.id,[]);
+ return {tripSaved:Boolean(persisted),hasStoredHotel:Boolean(persisted?.hotel?.localAddress||persisted?.hotel?.addr),
+  hasPlan:planned>0,planned,meetings:Array.isArray(meetings)?meetings.length:0,favorites:planner.favorites.length,
+  nearby:categories.length,places:categories.reduce((n,c)=>n+c.d.length,0),autoPlaces:Array.isArray(localCache.pool?.d)?localCache.pool.d.length:0,
+  weather:Boolean(localCache.fc?.d),rates:Boolean(localCache.rates?.r),documents:null};
+}
+async function readOfflineReadiness(trip){
+ let assets=null,assetError='';
+ try{assets=await offlineWorkerCommand('JOLIDAY_OFFLINE_STATUS')}catch(error){assetError=error.message}
+ const saved=LS.get('trips',[]),persisted=trip&&Array.isArray(saved)?saved.find(t=>t.id===trip.id):null;
+ const data=countLocalTripData(trip,persisted);
+ if(trip)try{data.documents=(await docList(trip.id)).filter(entry=>entry.blob instanceof Blob&&entry.blob.size>0).length}catch{}
+ return {...data,assets,assetError,shell:Boolean(assets?.coreReady&&assets?.controlled)};
+}
 async function offlineProbe() {
- if (!navigator.onLine) return false;
- try {
+ if(!navigator.onLine)return false;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
+ try{
   const url=new URL('editorial.css',location.href);
   url.searchParams.set('joliday-check',Date.now());
-  const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(3500)});
+  const response=await fetch(url,{cache:'no-store',signal:controller.signal});
   return response.ok;
- } catch (error) {return false}
+ }catch{return false}finally{clearTimeout(timer)}
 }
-
-function showOfflineReadiness() {
- const trip=T;
- page('Готово к поездке','<p class="j-section-note">Включите авиарежим и нажмите «Проверить». JoliDay покажет, какие сведения действительно сохранены в этом браузере.</p>'+
+function showOfflineReadiness(autoDownload=false) {
+ const trip=T||null;
+ page('Скачать для работы офлайн', '<div class="card"><b style="font-size:20px">Ваш путеводитель без интернета</b><p>Скачайте приложение, разговорник, фото городов, карту-демо и другие встроенные ресурсы. Полный набор — примерно до 9 МБ; уже сохранённые ресурсы повторно не скачиваются. Если открыта поездка, проверим её сохранённые данные и документы на этом устройстве.</p>'+
+  '<button class="bigbtn" style="width:100%;min-height:64px;font-size:18px;font-weight:900;background:#145b50;color:white;margin-top:8px" id="j-off-save">⬇ Скачать для работы офлайн</button>'+
+  '<div id="j-off-progressbox" hidden><progress id="j-off-progress" style="width:100%;margin-top:14px" value="0" max="1" aria-label="Скачанные ресурсы"></progress><p id="j-off-count" role="status"></p></div>'+
+  '<button class="act" style="width:100%;margin-top:10px" id="j-off-check">Проверить сохранённое</button>'+
+  '<p class="foot" id="j-off-note" role="status"></p></div>'+
   '<div class="card" id="j-offline-report" aria-live="polite"><p>Проверяем сохранённые данные…</p></div>'+
-  '<div class="acts2"><button class="act pri" id="j-off-check">Проверить</button><button class="act" id="j-off-save">Обновить для офлайна</button></div>'+
-  '<p class="foot" id="j-off-note" role="status"></p><div class="li"><b>Паспорта</b><p>Хранилище доступно отдельно. Проверьте нужную копию после разблокировки.</p><a class="act" href="vault.html">Хранилище паспортов</a></div>'+
-  '<p class="foot">Живые карты, навигация и чат семьи требуют интернета. Набор доступных голосов зависит от телефона.</p>');
- const report=$('#j-offline-report'), note=$('#j-off-note'), save=$('#j-off-save'), check=$('#j-off-check');
- let checkId=0;
+  '<div class="li"><b>Паспорта и документы</b><p>Оригиналы не отправляются в сеть. Хранилище паспортов отдельное: проверьте нужную копию после разблокировки. Локальные файлы остаются в этом браузере.</p><a class="act" href="vault.html">Хранилище паспортов</a></div>'+
+  '<div class="li"><b>Что не работает без интернета</b><p>Живые карты и навигация, новые места и цены, актуальная погода, отправка семейного чата/SOS через интернет, внешние билеты и услуги. Сохранённый прогноз — не текущий. Звонки зависят от сети. Офлайн-карта района в примерах — демо, а не карта любой страны.</p></div>'+
+  '<p class="foot">Добавьте JoliDay на экран «Домой», проверьте его в авиарежиме. Не очищайте данные сайта. Браузер может освобождать хранилище при нехватке места. Чувствительные файлы не копируются в публичный кэш.</p>',trip?'more':'home');
+ const report=$('#j-offline-report'),note=$('#j-off-note'),save=$('#j-off-save'),check=$('#j-off-check'),progressbox=$('#j-off-progressbox'),progress=$('#j-off-progress'),count=$('#j-off-count');
+ let checkId=0,busy=false;
+ const displayProgress=(state)=>{
+  if(!progressbox.isConnected||!Number.isFinite(state?.total)||state.total<=0)return;
+  progressbox.hidden=false;progress.max=state.total;progress.value=Math.min(state.done,state.total);
+  count.textContent=state.done+' из '+state.total+' ресурсов сохранено'+(state.failed?' · не удалось '+state.failed:'');
+ };
  const paint=async probe=>{
   const checkRun=++checkId;
-  const [state,online] = await Promise.all([readOfflineReadiness(trip),probe?offlineProbe():Promise.resolve(null)]);
-  if (!report.isConnected||checkRun!==checkId) return;
+  const [state,online]=await Promise.all([readOfflineReadiness(trip),probe?offlineProbe():Promise.resolve(null)]);
+  if(!report.isConnected||checkRun!==checkId)return state;
+  const a=state.assets;
+  if(a)displayProgress(a);
   const row=(label,ready,details)=>'<li><span>'+label+'</span><strong class="'+(ready?'j-ready':'')+'">'+details+'</strong></li>';
-  report.innerHTML='<p class="j-step">'+(online===null?'Состояние на устройстве':online?'Интернет доступен':'Сервер недоступен · проверены локальные данные')+'</p>'+
-   '<ul class="j-offline-list">'+row('Приложение и разговорник',state.shell,state.shell?'Сохранены':'Офлайн-кэш не готов')+
-   row('Адрес отеля',state.hasStoredHotel,state.hasStoredHotel?'Сохранён':'Адрес не указан')+
-   row('План поездки',state.hasPlan,state.hasPlan?'Сохранён':'Пока нет мест')+
-   row('Избранные места',state.favorites>0,state.favorites?String(state.favorites)+' сохранено':'Пока пусто')+
-   row('Категории мест поблизости',state.nearby>0,state.nearby?String(state.nearby)+' сохранено':'Пока нет')+
-   row('Документы поездки',state.documents>0,state.documents===null?'Не удалось проверить':state.documents?String(state.documents)+' сохранено':'Копий нет')+'</ul>';
+  report.innerHTML='<p class="j-step">'+(online===null?'Проверено на устройстве':online?'Интернет доступен':'Сервер недоступен · проверены локальные данные')+'</p>'+
+   '<ul class="j-offline-list">'+
+   row('Приложение и разговорник',state.shell,state.shell?'Сохранены':a?.coreReady?'Ресурсы сохранены · переоткройте приложение':'Офлайн-кэш не готов')+
+   row('Все встроенные ресурсы и фото',a?.allReady,a?a.done+' / '+a.total:'Не удалось проверить')+
+   (trip?row('Поездка на устройстве',state.tripSaved,state.tripSaved?'Сохранена':'Не найдена в локальном хранилище')+
+   row('Адрес отеля',state.hasStoredHotel,state.hasStoredHotel?'Сохранён':'Не указан')+
+   row('План поездки',state.hasPlan,state.planned+' мест')+
+   row('Встречи и события',state.meetings>0,String(state.meetings))+
+   row('Избранные места',state.favorites>0,String(state.favorites))+
+   row('Подборки мест поблизости',state.nearby>0,state.nearby+' категорий · '+state.places+' записей')+
+   row('Места автопрограммы',state.autoPlaces>0,String(state.autoPlaces))+
+   row('Последний прогноз / курс',state.weather||state.rates,[state.weather?'Погода сохранена':'Погоды нет',state.rates?'курс сохранён':'курса нет'].join(' · '))+
+   row('Документы поездки',state.documents>0,state.documents===null?'Не удалось проверить':state.documents+' локальных копий'):'')+
+   '</ul>'+(trip?'':'<p>Откройте или создайте поездку, чтобы проверить её план и документы.</p>')+
+   (state.assetError?'<p class="foot">'+esc(state.assetError)+'</p>':'')+
+   (a?.allReady&&!state.shell?'<p class="foot">Закройте и снова откройте JoliDay, затем проверьте в авиарежиме.</p>':'');
+  if(!busy&&a?.allReady)save.textContent='↻ Обновить для работы офлайн';
+  return state;
  };
  check.onclick=()=>paint(true);
  save.onclick=async()=>{
-  if (!await offlineProbe()) {note.textContent='Подключитесь к интернету для обновления.';return}
-  if (!save.isConnected||save.disabled||T!==trip) return;
-  save.disabled=true;
-  note.textContent='Обновляем сведения о поездке…';
-  try {
-   await Promise.allSettled([loadAll(),embLoad()]);
-   const categories=Object.keys(NEAR);
-   for(let i=0;i<categories.length;i+=2){
-    if(!save.isConnected||T!==trip||!navigator.onLine)break;
-    note.textContent='Сохраняем места поблизости · '+Math.min(i+2,categories.length)+' из '+categories.length+' категорий';
-    await Promise.allSettled(categories.slice(i,i+2).map(key=>nearLoad(key)));
-   }
-   await paint(false);
-   if (note.isConnected)note.textContent='Проверка завершена. В отчёте указано, что удалось сохранить.';
-  } finally {save.disabled=false}
+  if(busy)return;
+  busy=true;save.disabled=true;check.disabled=true;checkId++;
+  try{
+   // Save only data already loaded by normal app usage. Never start bulk map/geocode/API refreshes here.
+   if(trip&&T?.id===trip.id)saveTrips();
+   note.textContent='Проверяем и сохраняем встроенные ресурсы…';
+   // Request durable browser storage only from this explicit download action; unsupported/declined is normal.
+   let storagePersistent=false;
+   try{storagePersistent=Boolean(await navigator.storage?.persist?.())}catch{}
+   await offlineWorkerCommand('JOLIDAY_OFFLINE_STATUS'); // fail fast if an older worker has not updated yet
+   const result=await offlineWorkerCommand('JOLIDAY_OFFLINE_DOWNLOAD',displayProgress);
+   displayProgress(result);
+   const state=await paint(false);
+   if(!note.isConnected)return;
+   if(result.allReady&&state?.shell)note.textContent='Все встроенные ресурсы сохранены. '+(trip?(state.tripSaved?'Локальная поездка найдена. ':'Поездка в локальном хранилище не найдена. '):'')+'Проверьте повторное открытие в авиарежиме.';
+   else if(result.allReady)note.textContent='Ресурсы сохранены. Переоткройте JoliDay и проверьте офлайн.';
+   else note.textContent='Скачано частично: '+result.done+' из '+result.total+'. Подключитесь к интернету и повторите. Сохранённые ресурсы не удаляются.';
+   if(!storagePersistent)note.textContent+=' Браузер не подтвердил постоянное хранение.';
+  }catch(error){if(note.isConnected)note.textContent=error.message||'Не удалось скачать. Попробуйте ещё раз при подключении.';await paint(false)}
+  finally{busy=false;save.disabled=false;check.disabled=false;const state=await paint(false);if(state?.assets?.allReady&&save.isConnected)save.textContent='↻ Обновить для работы офлайн'}
  };
  paint(false);
+ if(autoDownload&&!navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType))void save.onclick();
 }
 
 function installJourneyFeatures() {
  VIEWS.myplan=showPersonalPlan;
  VIEWS.favorites=showFavoritePlaces;
- VIEWS.offline=showOfflineReadiness;
+ VIEWS.offline=()=>showOfflineReadiness(false);
+ VIEWS.offlineDownload=()=>showOfflineReadiness(true);
  document.addEventListener('click', event=>{
   const button=event.target.closest('[data-save-place]');
   if (!T||!button) return;

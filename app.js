@@ -584,30 +584,31 @@ function showTripInvitation(encoded){
 const PK=()=>{const pack=PACKS[T.dest.cc];return pack?{...pack,...cityGuide(T.dest)?.pack}:null};
 /* ---------- тема ---------- */
 function applyTheme(){
- document.querySelector('meta[name=theme-color]').content='#f5f0e4';
+ document.querySelector('meta[name=theme-color]').content='#fdf6f0';
 }
 function sceneType(){const p=PK();if(p)return p.scene;const w=CACHE.marine;const lat=Math.abs(T.dest.lat);if(w&&lat<32)return 'tropic';if(lat<35&&/AE|SA|QA|OM|KW|BH|JO|MA|TN|DZ/.test(T.dest.cc))return 'desert';if((T.dest.pop||0)>700000)return 'city';if(w)return 'old';return 'mountain'}
 /* ---------- экраны ---------- */
 let SCR='land',leaveTranslation=null,leaveFilm=null,leaveMemory=null,leaveOffline=null;
-function show(id){if(leaveOffline){leaveOffline();leaveOffline=null}if(leaveMemory){leaveMemory();leaveMemory=null}if(leaveFilm){leaveFilm();leaveFilm=null}if($('#full').classList.contains('on'))closeFull();if(leaveTranslation){leaveTranslation();leaveTranslation=null}$('#app').dataset.screen=id;const fs=$('#fsos');if(fs)fs.style.display=T&&['home','page','map','kids','cab'].includes(id)?'flex':'none';document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));SCR=id;$('#tabs').style.display=T&&['home','page','map','kids','cab'].includes(id)?'grid':'none';if(id!=='page')onMsgCb=null;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===((id==='page'?TABOF:id)==='plan'?'plan':(id==='page'?TABOF:id)==='cab'?'cab':(['more','map','kids','chat'].includes(id==='page'?TABOF:id)?'more':'home'))));$('#s-'+id).scrollTop=0}
+function show(id){if(leaveOffline){leaveOffline();leaveOffline=null}if(leaveMemory){leaveMemory();leaveMemory=null}if(leaveFilm){leaveFilm();leaveFilm=null}if($('#full').classList.contains('on'))closeFull();if(leaveTranslation){leaveTranslation();leaveTranslation=null}$('#app').dataset.screen=id;const fs=$('#fsos');if(fs)fs.style.display=['land','home','page','map','kids','cab'].includes(id)?'flex':'none';document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));SCR=id;$('#tabs').style.display=T&&['home','page','map','kids','cab'].includes(id)?'grid':'none';if(id!=='page')onMsgCb=null;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===((id==='page'?TABOF:id)==='plan'?'plan':(id==='page'?TABOF:id)==='cab'?'more':((id==='page'?TABOF:id)==='map'?'map':(['more','kids','chat','cab'].includes(id==='page'?TABOF:id)?'more':'home')))));$('#s-'+id).scrollTop=0}
 let TABOF='home';
 /* ---------- лендинг ---------- */
 function renderLand(){
  $('#s-land').innerHTML=`
  <header class="j-header j-shell">
-   <div class="j-brand notranslate"><span class="j-mark" aria-hidden="true"></span>JoliDay</div>
+   <div class="j-brand notranslate" role="img" aria-label="JoliDay"><span class="j-mark" aria-hidden="true"></span>JoliDay</div>
    <nav class="j-toplinks" aria-label="JoliDay">
-     ${TRIPS.length?`<button data-go="cab">Мои поездки</button>`:''}
+     <button data-go="cab">${tripIcon('bag')} Мои поездки</button>
      <a href="vault.html">Паспорта</a>
      ${languageButton()}
    </nav>
  </header>
  <main class="j-main j-shell">
-   <section class="j-hero" aria-labelledby="j-title">
+   <div class="fc-land-intro"><p class="fc-eyebrow">Персональный путеводитель</p><h1 id="j-title">Всё готово к поездке</h1><p>Даты, отель и места рядом. Всё для путешествия всей семьи.</p><div class="fc-chips"><span>С детьми</span><span>По работе</span><span>Отдых</span></div><div class="fc-trip-actions"><button class="act pri" data-go="quick">${tripIcon('plus')} Создать поездку</button><button class="act" data-go="cab">${tripIcon('bag')} Мои поездки</button></div><button class="act pri fc-offline" data-v="offlineDownload">${tripIcon('offline')} Скачать для работы офлайн</button></div>
+   <section class="j-hero" aria-labelledby="fc-land-photo-title">
      <div class="j-hero-photos" aria-hidden="true">${cityGuides.map((city,i)=>`<img ${i?'data-src':'fetchpriority="high" class="on" src'}="${heroPhoto(city).src}" data-hero-photo="${city.key}" alt="" decoding="async">`).join('')}</div>
      <div class="j-hero-copy">
        <p class="j-eyebrow">Ваш путеводитель</p>
-       <h1 id="j-title">Всё готово<br> <em>к поездке.</em></h1>
+       <h2 id="fc-land-photo-title">Откройте город</h2>
        <p class="j-lead">Даты, отель и места рядом в одном путеводителе для всей семьи.</p>
        <div class="j-actions">
          <button class="j-primary" data-go="quick">Создать поездку&nbsp; →</button>
@@ -633,7 +634,7 @@ function renderLand(){
  </main>`;
  showHeroCity(cityGuides[0].key);
 }
-const heroPhoto=city=>city.photos.find(photo=>photo.time==='night')||city.photos[0];
+const heroPhoto=city=>city.photos.find(photo=>photo.time==='day')||city.photos[0];
 function showHeroCity(key){
  const city=cityGuides.find(item=>item.key===key), now=$('#j-hero-now');
  if(!city||!now)return;
@@ -875,34 +876,26 @@ function renderHome(){
  const labels=placeLabels();
  const stage=journeyPhase(trip).stage;
 
- $('#s-home').innerHTML=`${renderCityCover(trip,cover)}
+ $('#s-home').innerHTML=`<div class="fc-home">
+ <header class="fc-header"><img src="joliday-logo-light.webp" alt="JoliDay" class="fc-brand"></header>
+ <div class="fc-title"><h1>${esc(trip.dest.name)}${trip.people.length>1?' с семьёй':''}</h1><p>${isDemo(trip)?'Идеи для вашего дня · демо':esc(trip.title||'Ваша поездка')}</p></div>
+ ${familyCompactWeather(trip,cover)}
+ <div class="fc-chips" role="group" aria-label="Быстрый подбор"><button data-discover="kids">${tripIcon('kids')} С детьми</button><button data-v="familyInside">Под крышей</button><button data-v="explore">Есть час</button></div>
+ ${renderCityCover(trip,cover)}
  <div class="wrap">
+ <section class="fc-mood"><h2>Выберите настроение</h2><div class="fc-mood-grid">${[['food','Поесть'],['sight','Гулять'],['kids','С детьми']].map(([key,label])=>`<button data-discover="${key}">${tripIcon(key)}<span>${label}</span></button>`).join('')}</div></section>
+ ${unifiedFamilyCard(trip)}
+ <button class="act pri fc-offline" data-v="offlineDownload">${tripIcon('offline')} Скачать для работы офлайн</button>
+ <div class="fc-trip-actions"><button class="act pri" data-go="quick">${tripIcon('plus')} Новая поездка</button><button class="act" data-go="cab">${tripIcon('bag')} Мои поездки</button><button class="act" data-edit2>${tripIcon('diary')} Изменить поездку</button><button class="act" data-v="myplan">${tripIcon('plan')} Мой план</button></div>
  ${isDemo(T)?`<div class="j-demo-note"><span>Демонстрационная поездка · ${esc(trip.home.name)} → ${esc(trip.dest.name)}</span><button data-go="land">Выйти из примера →</button></div>
- <div class="od-home-entry"><button class="act pri" data-v="offlineDemo">${tripIcon('bag')} Офлайн-демо</button><button class="act" data-v="offlineFamily">${tripIcon('kids')} Где наши?</button></div>`:''}
- <div class="j-home-language">${languageButton()}</div>
+ <div class="od-home-entry"><button class="act" data-v="offlineDemo">${tripIcon('bag')} Офлайн-демо</button><button class="act" data-v="offlineFamily">${tripIcon('kids')} Где наши?</button></div>`:''}
  ${document.querySelector('meta[name="joliday-family"]')?'<a class="act pri" href="family.html">Семейная комната</a>':''}
  ${unifiedToday(trip)}
- <div class="j-home-spread">
- ${stage==='stay'?'':journeyCard(trip)}
- <section class="j-feature j-discover-feature" aria-labelledby="j-feature-title">
-  <div class="j-feature-copy"><h2 id="j-feature-title">${labels.title}</h2>
-   <div class="j-home-categories">
-    ${[['food','Поесть'],['shop','Магазины'],['kids','С детьми'],['sight','Гулять']].map(([key,label])=>`<button type="button" data-discover="${key}">${tripIcon(key==='sight'?'walk':key)}<span>${key==='food'&&interfaceLanguage()[0]==='ru'?label:labels[key]||esc(label)}</span></button>`).join('')}
-   </div>
-   <button class="j-feature-cta" data-v="explore">${tripIcon('time')} У нас есть час <span aria-hidden="true">↗</span></button>
-  </div>
- </section>
- ${nudge&&['rain','storm','snow','heat'].includes(cover.condition)?`<aside class="j-weather-nudge" data-weather="${cover.condition}">
-   <span>${esc(nudge.text)}</span><button class="act" data-v="coverExplore">Поменять маршрут <span aria-hidden="true">↗</span></button>
- </aside>`:''}
- ${stage==='stay'?journeyCard(trip):''}
- </div>
- ${unifiedFamilyCard(trip)}
- <div class="j-quick j-discover-quick" aria-label="Быстрый доступ">
-  ${[['hotel','Отель'],['unifiedMap','Карта'],['ideas','Идеи']].map(([view,label])=>`<button data-v="${view}">${tripIcon(view)}<span>${label}</span></button>`).join('')}
- </div>
- <button class="act u-more-link" data-v="more">Все инструменты →</button>
- <p class="foot">JoliDay · путеводитель для ${esc(T.people.map(x=>x.n).join(', '))}</p></div>`;
+ ${journeyCard(trip)}
+ ${nudge&&['rain','storm','snow','heat'].includes(cover.condition)?`<aside class="j-weather-nudge" data-weather="${cover.condition}"><span>${esc(nudge.text)}</span><button class="act" data-v="coverExplore">Поменять маршрут</button></aside>`:''}
+ <div class="j-quick j-discover-quick" aria-label="Быстрый доступ">${[['hotel','Отель'],['unifiedMap','Карта'],['ideas','Идеи'],['more','Все инструменты']].map(([view,label])=>`<button data-v="${view}">${tripIcon(view)}<span>${label}</span></button>`).join('')}</div>
+ <div class="j-home-language">${languageButton()}</div>
+ <p class="foot">JoliDay · путеводитель для ${esc(T.people.map(x=>x.n).join(', '))}</p></div></div>`;
  bindCityCover(trip,cover);
  $('#s-home').scrollTop=scroll;
 }
@@ -1071,7 +1064,7 @@ function openKids(){TABOF='kids';const kids=T.people.filter(p=>p.age!=='a');cons
  $('#s-kids').innerHTML=`<div class="ph"><h2>${titleWithIcon('🧸 Для детей')}</h2></div><div class="pg"><p class="foot" style="margin-top:0">${kids.length?esc(kids.map(k=>k.e+' '+k.n).join(', '))+' — ':''}${Z.length} игр, работают без интернета.</p><div class="ktiles">${Z.map(([e,t,c],i)=>`<button class="ktile" data-kg="${i}" style="--c:${c}"><span>${tripIcon(['photo','tools','kids'][i%3])}</span><b>${t}</b></button>`).join('')}</div></div>`;show('kids');history.pushState({p:1},'');
  $('#s-kids').onclick=e=>{const b=e.target.closest('[data-kg]');if(!b)return;beep(700,.06);sayKid(Z[+b.dataset.kg][1]);Z[+b.dataset.kg][3]()}}
 /* ---------- кабинет ---------- */
-function renderCab(){TABOF='cab';$('#s-cab').innerHTML=`<div class="ph"><button class="bk" data-go="land" aria-label="На стартовую страницу">←</button><h2>Мои поездки</h2></div><div class="pg">${TRIPS.map(t=>`<div class="trip ${t.id===CUR?'on':''}"><span class="f">${flagE(t.dest.cc)}</span><div style="flex:1;min-width:0"><b>${esc(t.title||t.dest.name)}</b><small>${fmtD(t.from)} — ${fmtD(t.to)} · ${t.people.length} чел.</small></div><button class="act" data-open="${t.id}">Открыть</button></div>`).join('')}
+function renderCab(){TABOF='cab';$('#s-cab').innerHTML=`<div class="ph"><button class="bk" data-go="land" aria-label="На стартовую страницу">←</button><h2>Мои поездки</h2></div><div class="pg"><button class="act pri fc-new-trip" data-go="quick">${tripIcon('plus')} Создать поездку</button>${TRIPS.map(t=>`<div class="trip ${t.id===CUR?'on':''}"><span class="f">${flagE(t.dest.cc)}</span><div style="flex:1;min-width:0"><b>${esc(t.title||t.dest.name)}</b><small>${fmtD(t.from)} — ${fmtD(t.to)} · ${t.people.length} чел.</small></div><button class="act" data-open="${t.id}">Открыть</button></div>`).join('')}
  ${T?`<div class="acts2" style="margin-top:12px"><button class="act" data-edit2>✏️ Изменить поездку</button><button class="act" data-del>🗑️ Удалить</button></div>`:''}
  <button class="act pri" style="width:100%;margin-top:10px" data-go="quick">＋ Новая поездка</button><button class="act" style="width:100%;margin-top:8px" data-up>📎 Новая поездка из билета и ваучера</button><a class="act" style="width:100%;margin-top:8px" href="vault.html">Хранилище паспортов</a><div class="j-home-language">${languageButton()}</div><p class="foot">Поездки хранятся только на этом телефоне. Чтобы открыть на другом — «Поделиться» и отправить ссылку себе.</p></div>`}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){CUR=o.dataset.open;saveTrips();openGuide();return}
@@ -1189,9 +1182,9 @@ function buildPlan(){const c=tc();const pool=(c.pool&&c.pool.d||[]).slice();cons
 VIEWS.plan=function(){const c=tc();if(!c.pool){page('🗓️ Программа по дням','<div class="spin"></div><p class="foot">Подбираем лучшие места на ваши даты… При первом открытии это занимает до минуты, потом программа сохранится и откроется сразу.</p>');Promise.all([poolLoad().catch(()=>{tc().pool={t:0,d:[]}}),nearLoad('food').catch(()=>[]),T.rel==='muslim'?nearLoad('halal').catch(()=>[]):0]).then(()=>{if(SCR==='page'){history.back();setTimeout(VIEWS.plan,80)}}).catch(()=>{const el=$('#s-page .pg');if(el)el.innerHTML='<div class="empty">Нужен интернет, чтобы составить программу. Потом она сохранится.</div>'});return}
  if(!(c.near&&c.near.food))nearLoad('food').catch(()=>{});const P=buildPlan();
  page('🗓️ Программа по дням',`<p class="foot" style="margin-top:0">Составлено автоматически под ваши даты, погоду${T.people.some(p=>p.age!=='a')?', детей':''} и интересы. Нажмите на место — маршрут и карта.</p>`+P.map((d,i)=>`<div class="card"><b class="serif" style="font-size:19px">День ${i+1} · ${WDF[dObj(d.s).getDay()]}, ${fmtD(d.s)}</b>${d.f?`<p style="margin:4px 0 6px;font-weight:700;color:var(--mut)">${WMO(d.f.c)[0]} ${d.f.mx}° · дождь ${d.f.p??0}%</p>`:''}${d.hol.map(h=>`<p style="margin:4px 0;font-weight:800;color:#e64980">🎉 ${esc(h.localName)}</p>`).join('')}
- ${d.sl.map(([e,t,x,o])=>`<div style="border-top:1px dashed #eee;padding:8px 0"><b>${e} ${esc(t)}</b><p style="margin:3px 0 0;font-weight:${o?'800':'600'}">${o?(KI[o.k]||'📍')+' ':''}${esc(x)}${o&&o.m?` <small style="display:inline;color:var(--mut)">· ${dTxt(o.m)} от отеля</small>`:''}</p>${o&&o.x?`<small>${esc(o.x.length>140?o.x.slice(0,140)+'…':o.x)}</small>`:''}${o?pbtns({...o,e:KI[o.k]||'📍',walk:o.m<2000})+bookBtns(o):''}${o&&o.alt&&o.alt.length?`<div class="alts"><small>Ещё варианты:</small>${o.alt.map(x=>`<a href="${gplace(x)}" target="_blank">${KI[x.k]||'📍'} ${esc(x.n)}</a>`).join('')}</div>`:''}</div>`).join('')}</div>`).join('')+`<div class="acts2"><button class="act" data-v="sights">🏛️ Все места</button><button class="act" data-v="near">📍 Что рядом</button></div><p class="foot">Места — OpenStreetMap и Википедия. Часы работы уточняйте на месте.</p>`,'home')};
+ ${d.sl.map(([e,t,x,o])=>`<div style="border-top:1px dashed #eee;padding:8px 0"><b>${e} ${esc(t)}</b><p style="margin:3px 0 0;font-weight:${o?'800':'600'}">${o?(KI[o.k]||'📍')+' ':''}${esc(x)}${o&&o.m?` <small style="display:inline;color:var(--mut)">· ${dTxt(o.m)} от отеля</small>`:''}</p>${o&&o.x?`<small>${esc(o.x.length>140?o.x.slice(0,140)+'…':o.x)}</small>`:''}${o?pbtns({...o,e:KI[o.k]||'📍',walk:o.m<2000})+bookBtns(o):''}${o&&o.alt&&o.alt.length?`<div class="alts"><small>Ещё варианты:</small>${o.alt.map(x=>`<a href="${gplace(x)}" target="_blank">${KI[x.k]||'📍'} ${esc(x.n)}</a>`).join('')}</div>`:''}</div>`).join('')}</div>`).join('')+`<div class="acts2"><button class="act pri" data-v="tourEditor">Сделать программу своей</button><button class="act" data-v="sights">Все места</button><button class="act" data-v="near">Что рядом</button></div><p class="foot">Места — OpenStreetMap и Википедия. Часы работы уточняйте на месте.</p>`,'home')};
 /* ---------- плавающая SOS ---------- */
-(function(){const b=document.createElement('button');b.id='fsos';b.innerHTML='SOS<small>помощь</small>';b.style.display='none';$('#app').appendChild(b);b.onclick=()=>VIEWS.sos()})();
+(function(){const b=document.createElement('button');b.id='fsos';b.innerHTML='SOS';b.setAttribute('aria-label','SOS — экстренная помощь');b.style.display='none';$('#app').appendChild(b);b.onclick=()=>{if(T&&SCR!=='land')VIEWS.sos();else showFull('<div class="j-phrase-dialog"><div class="big">Экстренная помощь</div><p class="ru">Страна вашего фактического нахождения не определена. В экстренной ситуации используйте функцию «Экстренный вызов / SOS» вашего устройства или обратитесь в местные экстренные службы.</p></div>')}})();
 
 /* ---------- 📎 Загрузка билетов и ваучеров: разбор прямо в телефоне ---------- */
 const IATA={ALA:'Алматы',NQZ:'Астана',TSE:'Астана',CIT:'Шымкент',SCO:'Актау',GUW:'Атырау',AKX:'Актобе',KGF:'Караганда',UKK:'Усть-Каменогорск',PWQ:'Павлодар',KSN:'Костанай',URA:'Уральск',KZO:'Кызылорда',DMB:'Тараз',SVO:'Москва',DME:'Москва',VKO:'Москва',LED:'Санкт-Петербург',KZN:'Казань',AER:'Сочи',OVB:'Новосибирск',SVX:'Екатеринбург',TAS:'Ташкент',SKD:'Самарканд',FRU:'Бишкек',OSS:'Ош',GYD:'Баку',TBS:'Тбилиси',BUS:'Батуми',EVN:'Ереван',DYU:'Душанбе',ASB:'Ашхабад',MSQ:'Минск',IST:'Стамбул',SAW:'Стамбул',AYT:'Анталья',DLM:'Даламан',BJV:'Бодрум',ADB:'Измир',DXB:'Дубай',DWC:'Дубай',AUH:'Абу-Даби',SHJ:'Шарджа',RKT:'Рас-эль-Хайма',HRG:'Хургада',SSH:'Шарм-эль-Шейх',CAI:'Каир',RMF:'Марса-Алам',HKT:'Пхукет',BKK:'Бангкок',DMK:'Бангкок',USM:'Самуи',CNX:'Чиангмай',KBV:'Краби',UTP:'Паттайя',CXR:'Нячанг',SGN:'Хошимин',HAN:'Ханой',PQC:'Фукуок',DAD:'Дананг',DPS:'Бали',MLE:'Мале',CMB:'Коломбо',GOI:'Гоа',GOX:'Гоа',DEL:'Дели',PEK:'Пекин',PKX:'Пекин',PVG:'Шанхай',URC:'Урумчи',SYX:'Санья',HAK:'Хайкоу',ICN:'Сеул',NRT:'Токио',HND:'Токио',KUL:'Куала-Лумпур',SIN:'Сингапур',DOH:'Доха',JED:'Джидда',MED:'Медина',RUH:'Эр-Рияд',CDG:'Париж',ORY:'Париж',FCO:'Рим',MXP:'Милан',LIN:'Милан',BCN:'Барселона',MAD:'Мадрид',LHR:'Лондон',LGW:'Лондон',STN:'Лондон',FRA:'Франкфурт',MUC:'Мюнхен',BER:'Берлин',VIE:'Вена',PRG:'Прага',BUD:'Будапешт',ATH:'Афины',HER:'Ираклион',RHO:'Родос',LCA:'Ларнака',PFO:'Пафос',TIV:'Тиват',AMS:'Амстердам',ZRH:'Цюрих',GVA:'Женева',WAW:'Варшава',HEL:'Хельсинки',JFK:'Нью-Йорк',EWR:'Нью-Йорк',LGA:'Нью-Йорк',LAX:'Лос-Анджелес',MIA:'Майами',LAS:'Лас-Вегас',SFO:'Сан-Франциско',ORD:'Чикаго',CUN:'Канкун',ZNZ:'Занзибар',MRU:'Маврикий',SEZ:'Сейшелы',PMI:'Пальма-де-Майорка',AGP:'Малага',TFS:'Тенерифе',NCE:'Ницца',VCE:'Венеция',NAP:'Неаполь',SPU:'Сплит',DBV:'Дубровник',TGD:'Подгорица'};
@@ -2301,6 +2294,7 @@ installExperiences();
 installDiscovery();
 installOfflineDemo();
 installUnified();
+installTourEditor();
 VIEWS.coverExplore=()=>showExplore(cityCoverState(T).recommendation?.filter||'any');
 document.addEventListener('visibilitychange',refreshCityCover);
 (function init(){

@@ -150,25 +150,18 @@ function renderCoverWeather(state,trip){
   </section>`;
 }
 
+function familyCompactWeather(trip,state){
+ const cityClock=(id,city)=>`<span class="fc-clock">${tripIcon('clock')} <span>${esc(city.name)} <b id="${id}">${hm(Date.now(),city.tz)}</b></span></span>`;
+ const weather=state.temp!==null?`${state.temp}° ${state.code!==null?esc(WMO(state.code)[1]):''}`:'Погода —';
+ return `<div class="fc-status">${cityClock('ck1',trip.dest)}${trip.home.tz!==trip.dest.tz?cityClock('ck2',trip.home):''}<button data-v="weather" aria-label="Погода в городе">${tripIcon('weather')} <span>${weather}</span></button></div>`;
+}
 function renderCityCover(trip,state){
- const dest=trip.dest, pack=PK(), now=Date.now();
  const photo=!ECO()?cityCoverPhoto(trip,state):null;
- const family=trip.people.map(person=>`<span title="${esc(person.n)}">${esc(person.e)}</span>`).join('');
- const lodging=trip.hotel?.name&&!trip.hotel.approx?trip.hotel.name:dest.country;
- return `<div class="hero j-city-cover" data-period="${state.period}" data-weather="${state.condition}" data-cover-key="${esc(state.key)}">
+ const pack=PK();
+ return `<div class="hero j-city-cover fc-cover" data-period="${state.period}" data-weather="${state.condition}" data-cover-key="${esc(state.key)}">
   <div class="j-city-art" aria-hidden="true">${sceneSVG(sceneType(),!state.light,pack?.c||['#16463f','#875535','#27685d'])}</div>
-  ${photo?`<img class="j-city-photo" data-time="${photo.time}" src="${esc(photo.src)}" alt="" decoding="async" fetchpriority="high">`:''}
-  <div class="j-city-atmosphere" aria-hidden="true"></div>
-  <div class="j-cover-masthead notranslate"><span class="j-mark" aria-hidden="true"></span>JoliDay</div>
-  <div class="clk">${cityDial('ck1',dest.tz,dest.name)}${trip.home.tz!==dest.tz?cityDial('ck2',trip.home.tz,trip.home.name):''}</div>
-  <div class="j-city-content">
-   <div class="j-city-intro">
-    <div class="j-city-period"><span>${flagE(dest.cc)} ${coverLabels[state.period]}</span></div>
-    <h1>${esc(dest.name)}</h1>
-    <div class="j-city-meta">${family?`<div class="fam">${family}</div>`:''}<span>${esc([lodging,trip.title].filter(Boolean).join(' · '))}</span></div>
-   </div>
-   ${renderCoverWeather(state,trip)}
-  </div>
+  ${photo?`<img class="j-city-photo" data-time="${photo.time}" src="${esc(photo.src)}" alt="${esc(photo.name)}" decoding="async" fetchpriority="high">`:''}
+  <button class="fc-photo-link" data-v="unifiedMap"><b>Городская прогулка</b><span>Соберите удобный маршрут ${tripIcon('map')}</span></button>
   ${photo?'<button class="j-city-credit" type="button" data-cover-credit hidden>Автор фото</button>':''}
  </div>`;
 }

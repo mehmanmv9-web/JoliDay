@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://tile.openstreetmap.org https://maps.googleapis.com; media-src 'self' blob: data:; font-src 'self'; frame-src 'self' https://maps.google.com https://www.google.com; worker-src 'self'; connect-src 'self' https://*.open-meteo.com https://date.nager.at https://*.wikipedia.org https://www.wikidata.org https://open.er-api.com https://overpass-api.de https://overpass.kumi.systems https://maps.mail.ru https://nominatim.openstreetmap.org https://ntfy.sh https://joliday-relay.vercel.app; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="joliday-relay" content="https://joliday-relay.vercel.app/api/send">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JoliDay — персональный путеводитель и планировщик путешествий</title>
 <meta name="description" content="JoliDay помогает подготовить поездку: маршрут, билеты, отель, карта, места рядом, план дня, переводчик и развлечения для всей семьи.">
 <link rel="canonical" href="https://mehmanmv9-web.github.io/JoliDay/">
@@ -25,7 +25,7 @@
 <meta name="twitter:description" content="JoliDay помогает подготовить поездку: маршрут, билеты, отель, карта, места рядом, план дня, переводчик и развлечения для всей семьи.">
 <meta name="twitter:image" content="https://mehmanmv9-web.github.io/JoliDay/icon-512.png">
 <meta name="twitter:image:alt" content="Логотип JoliDay: дорога и солнце">
-<meta name="theme-color" content="#f5f0e4"><meta name="google-maps-browser-key" content=""><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="JoliDay">
+<meta name="theme-color" content="#fdf6f0"><meta name="google-maps-browser-key" content=""><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="JoliDay">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--c1:#7048e8;--c2:#e64980;--c3:#1c7ed6;--ink:#14213d;--mut:#6b7486;--bg:#f6f3ee;--card:#fff;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
@@ -249,7 +249,9 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 </style>
 <link rel="stylesheet" href="editorial.css?v=20">
 <noscript><style>#s-land{display:block}</style></noscript>
-<link rel="stylesheet" href="unified.css?v=1">
+<link rel="stylesheet" href="unified.css?v=2">
+<link rel="stylesheet" href="family-style.css?v=1">
+<link rel="stylesheet" href="tour-editor.css?v=1">
 </head>
 <body><div class="app" id="app"><div class="amb" aria-hidden="true"></div><div class="amb2" aria-hidden="true"><i></i><i></i><i></i></div>
  <section class="scr" id="s-land">
@@ -285,23 +287,24 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
  <section class="scr" id="s-map"><div class="ph"><h2>🗺️ Карта</h2></div><div class="chiprow pg" id="mapcats"></div><div id="map"></div><div class="acts2 pg" id="mapgo" style="margin-top:8px"></div><section class="pg" id="j-map-places"></section></section>
  <section class="scr" id="s-kids"></section>
  <section class="scr" id="s-cab"></section>
- <nav class="tabs" id="tabs" aria-label="JoliDay" style="display:none"><button data-tab="home" class="on"><i aria-hidden="true">⌂</i><span data-unified-label>Сегодня</span></button><button data-tab="cab"><i aria-hidden="true">▤</i><span data-unified-label>Поездки</span></button><button data-tab="plan"><i aria-hidden="true">☷</i><span data-unified-label>План</span></button><button data-tab="more"><i aria-hidden="true">⋯</i><span data-unified-label>Ещё</span></button></nav>
+ <nav class="tabs" id="tabs" aria-label="JoliDay" style="display:none"><button data-tab="home" class="on"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-6h6v6"/></svg></i><span data-unified-label>Сегодня</span></button><button data-tab="plan"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v16H5z M8 3v4m8-4v4M5 10h14m-10 5h6"/></svg></i><span data-unified-label>План</span></button><button data-tab="map"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15"/></svg></i><span data-unified-label>Карта</span></button><button data-tab="more"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h.01M12 12h.01M20 12h.01"/></svg></i><span data-unified-label>Ещё</span></button></nav>
  <div class="kstage" id="kstage"></div>
  <dialog id="interface-language" class="j-language-dialog notranslate" lang="ru" dir="ltr" aria-labelledby="j-language-title"></dialog>
  <div class="full" id="full" role="dialog" aria-modal="true" aria-label="Режим показа"><button class="x" data-fx aria-label="Закрыть">✕</button><div id="fullin"></div></div>
  <div class="toast" id="toast"></div>
 </div>
 <script src="speech.js"></script>
-<script src="journey.js?v=18"></script>
+<script src="journey.js?v=20"></script>
 <script src="experiences.js?v=10"></script>
 <script src="place-catalog.js?v=10"></script>
 <script src="trip-film.js?v=16"></script>
 <script src="city-guides.js?v=1"></script>
-<script src="city-cover.js?v=18"></script>
-<script src="discover.js?v=17"></script>
+<script src="city-cover.js?v=19"></script>
+<script src="discover.js?v=18"></script>
 <script src="offline-near.js?v=14"></script>
 <script src="family-map-data.js?v=14"></script>
 <script src="offline-demo.js?v=17"></script>
 <script src="ui-locales.js?v=16"></script>
-<script src="unified.js?v=1"></script>
-<script src="app.js?v=20"></script></body></html>
+<script src="unified.js?v=2"></script>
+<script src="tour-editor.js?v=1"></script>
+<script src="app.js?v=21"></script></body></html>
