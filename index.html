@@ -6,8 +6,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://tile.openstreetmap.org https://maps.googleapis.com; media-src 'self' blob: data:; font-src 'self'; frame-src 'self' https://maps.google.com https://www.google.com; worker-src 'self'; connect-src 'self' https://*.open-meteo.com https://date.nager.at https://*.wikipedia.org https://www.wikidata.org https://open.er-api.com https://overpass-api.de https://overpass.kumi.systems https://maps.mail.ru https://nominatim.openstreetmap.org https://ntfy.sh https://joliday-relay.vercel.app; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="joliday-relay" content="https://joliday-relay.vercel.app/api/send">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<title>JoliDay</title>
-<meta name="description" content="Купили путёвку? Введите поездку — и получите красочный путеводитель для всей семьи: погода, карта, места рядом с отелем, календарь, рейс, фразы, игры для детей.">
+<title>JoliDay — персональный путеводитель и планировщик путешествий</title>
+<meta name="description" content="JoliDay помогает подготовить поездку: маршрут, билеты, отель, карта, места рядом, план дня, переводчик и развлечения для всей семьи.">
+<link rel="canonical" href="https://mehmanmv9-web.github.io/JoliDay/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JoliDay">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="JoliDay — персональный путеводитель и планировщик путешествий">
+<meta property="og:description" content="JoliDay помогает подготовить поездку: маршрут, билеты, отель, карта, места рядом, план дня, переводчик и развлечения для всей семьи.">
+<meta property="og:url" content="https://mehmanmv9-web.github.io/JoliDay/">
+<meta property="og:image" content="https://mehmanmv9-web.github.io/JoliDay/icon-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Логотип JoliDay: дорога и солнце">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="JoliDay — персональный путеводитель и планировщик путешествий">
+<meta name="twitter:description" content="JoliDay помогает подготовить поездку: маршрут, билеты, отель, карта, места рядом, план дня, переводчик и развлечения для всей семьи.">
+<meta name="twitter:image" content="https://mehmanmv9-web.github.io/JoliDay/icon-512.png">
+<meta name="twitter:image:alt" content="Логотип JoliDay: дорога и солнце">
 <meta name="theme-color" content="#f5f0e4"><meta name="google-maps-browser-key" content=""><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="JoliDay">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -231,9 +248,35 @@ html.eco .amb{display:none}html.eco .amb2 i{animation:none}
 .tagl{font:700 11px -apple-system,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;align-self:flex-end;margin:0 0 6px 4px}
 </style>
 <link rel="stylesheet" href="editorial.css?v=20">
+<noscript><style>#s-land{display:block}</style></noscript>
 </head>
 <body><div class="app" id="app"><div class="amb" aria-hidden="true"></div><div class="amb2" aria-hidden="true"><i></i><i></i><i></i></div>
- <section class="scr" id="s-land"></section>
+ <section class="scr" id="s-land">
+  <header class="j-header j-shell">
+    <div class="j-brand notranslate"><span class="j-mark" aria-hidden="true"></span>JoliDay</div>
+    <nav class="j-toplinks" aria-label="Информация о JoliDay"><a href="privacy.html">Конфиденциальность</a></nav>
+  </header>
+  <main class="j-main j-shell">
+    <section class="j-hero" aria-labelledby="j-title">
+      <div class="j-hero-photos" aria-hidden="true"><img class="on" src="city/astana-night.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="j-hero-copy">
+        <p class="j-eyebrow">Ваш путеводитель</p>
+        <h1 id="j-title">Всё готово<br> <em>к поездке.</em></h1>
+        <p class="j-lead">Даты, отель и места рядом в одном путеводителе для всей семьи.</p>
+        <noscript><p>Для создания поездки и работы интерактивной карты включите JavaScript в браузере.</p></noscript>
+      </div>
+    </section>
+    <section class="j-cities-section" aria-labelledby="j-cities-title">
+      <div class="j-section-head"><h2 id="j-cities-title">Готовые примеры поездок</h2><a href="?view=cities">Фото городов и авторы ↗</a></div>
+      <p>Персональный путеводитель помогает собрать маршрут, расписание, отель и подходящие места для семьи в одном месте.</p>
+    </section>
+    <ul class="j-benefits">
+      <li><h2>Перед вылетом</h2><p>Билеты, чек-лист и время до рейса.</p></li>
+      <li><h2>На месте</h2><p>Отель, карта, план дня и переводчик.</p></li>
+      <li><h2>Без связи</h2><p>Сохранённые документы, фразы и игры доступны в дороге.</p></li>
+    </ul>
+  </main>
+ </section>
  <section class="scr" id="s-wiz"></section>
  <section class="scr" id="s-build"></section>
  <section class="scr" id="s-home"></section>
